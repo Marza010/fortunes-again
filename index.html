@@ -13399,6 +13399,7 @@ ov.appendChild(box);document.body.appendChild(ov);
 let max=30,open=-1,CP=-1;/* CP = aura whose auto-delete rules are being copied */
 const cpBar=el("div","display:none;align-items:center;gap:6px;margin:6px 0 0;padding:6px 8px;border-radius:8px;background:#2a2447;font-size:11px");
 const cpTxt=el("span","flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"),cpX=el("button",BS+";min-width:0;padding:4px 8px;background:#3a3a46","Cancel");cpX.onclick=()=>{CP=-1;draw()};cpBar.append(cpTxt,cpX);box.insertBefore(cpBar,list);
+let DIM=0;/* Advanced Auto Delete: 0 = Dimension 1 auras, 1 = Dimension 2 auras */const dimBar=el("div","display:flex;gap:6px;margin:6px 0 0"),dimBtns=[["Dimension 1",0],["Dimension 2",1]].map(([t,i])=>{const b=el("button",BS+";min-width:0;flex:1;padding:9px 8px");b.textContent=t;b.onclick=()=>{DIM=i;max=30;open=-1;list.scrollTop=0;draw()};dimBar.appendChild(b);return[b,i]});box.insertBefore(dimBar,find);
 const cpName=k=>{const s=q(k);return s?(s.txt&&!/^-?[\d,.]+/.test(s.txt)?s.txt:s.n):D[k]};
 function paste(k){if(CP<0||CP===k)return;const src=R[D[CP]];if(src&&(src.a||Object.keys(src.v||{}).length))R[D[k]]=JSON.parse(JSON.stringify(src));else delete R[D[k]];save();draw()}
 const entry=k=>R[D[k]]||(R[D[k]]={v:{}});
@@ -13432,8 +13433,8 @@ function row(k){const w=el("div","border-bottom:1px solid #333;padding:6px 0"),h
   ba.title="Accept every variant with this RNG or higher";bd.title="Delete every variant with this RNG or lower";
   ba.onclick=()=>bulk(k,v,"a");bd.onclick=()=>bulk(k,v,"d");br.append(ba,bd);w.appendChild(br)}
  return w}
-function draw(){refFV();cpBar.style.display=CP>=0?"flex":"none";if(CP>=0)cpTxt.textContent="Copied rules of “"+cpName(CP)+"” — tap Paste on any other aura";const top=list.scrollTop,f=find.value.trim().toLowerCase();list.textContent="";
- const ks=[];for(let k=0;k<A.length+SEC.length;k++){const s=q(k);if(s&&(s.rm||s.hid||s.xi))continue;if(f&&!((got(k,-1)&&D[k].toLowerCase().includes(f))||lock(k,-1).toLowerCase().includes(f)))continue;ks.push(k)}
+function draw(){dimBtns.forEach(([b,i])=>{b.style.background=DIM===i?"#6a4fd0":"#3a3a46"});refFV();cpBar.style.display=CP>=0?"flex":"none";if(CP>=0)cpTxt.textContent="Copied rules of “"+cpName(CP)+"” — tap Paste on any other aura";const top=list.scrollTop,f=find.value.trim().toLowerCase();list.textContent="";
+ const ks=[];for(let k=0;k<A.length+SEC.length;k++){const s=q(k);if(s&&(s.rm||s.hid||s.xi))continue;if((k>=A.length&&!!(s&&(s.d2||s.idx2)))!==(DIM===1))continue;/* Dimension tab */if(f&&!((got(k,-1)&&D[k].toLowerCase().includes(f))||lock(k,-1).toLowerCase().includes(f)))continue;ks.push(k)}
  {const na=ks.filter(k=>k<A.length),se=ks.filter(k=>k>=A.length).sort((x,y)=>(SEC[x-A.length].srng-SEC[y-A.length].srng)||(x-y));ks.length=0;ks.push(...na,...se)}/* secrets: most common (lowest SRNG) to rarest */
  ks.slice(0,max).forEach(k=>list.appendChild(row(k)));
  if(ks.length>max){const m=el("button",BS+";width:100%;margin-top:8px;background:#3a3a46","Show more ("+(ks.length-max)+")");m.onclick=()=>{max+=30;draw()};list.appendChild(m)}
