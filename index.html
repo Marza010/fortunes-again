@@ -10473,6 +10473,14 @@ function loadWholeGame(){
 }
 try{loadWholeGame();
 }catch(__e){console.error("[init-guard]",__e)}
+/* Dimension 2 auras are NOT free anymore: ONE time, the free ones (D2 auras with no serial = never rolled) are removed from the inventory and from the Index (it shows them locked again). Rolled ones keep working */
+window.d2FreeCleanup=()=>{try{const FK2="rngD2FreeRemoved_v1";if(localStorage.getItem(FK2))return 0;const fr=new Set();SEC.forEach((q,i)=>{if((q.d2||q.idx2)&&!q.adminOnly)fr.add(A.length+i)});
+ const gone=inv.filter(o=>fr.has(o.k)&&!o.s2&&!o.adm&&!o.tr&&!o.ghost);
+ if(gone.length){const rs=new Set(gone),keep=inv.filter(o=>!rs.has(o));inv.length=0;keep.forEach(o=>inv.push(o));try{if(eq&&rs.has(eq))eq=inv[0]||null}catch(_){}try{if(sel&&rs.has(sel))sel=null}catch(_){}}
+ const have=new Set(inv.map(o=>o.k));fr.forEach(k=>{if(have.has(k)||!D[k])return;UNL.delete(D[k]);[...UV].forEach(u=>{if(String(u).startsWith(D[k]+"|"))UV.delete(u)})});
+ localStorage.setItem("rngUnl",JSON.stringify([...UNL]));localStorage.setItem("rngUnlV",JSON.stringify([...UV]));localStorage.setItem(FK2,"1");
+ try{upd()}catch(_){}try{saveWholeGame()}catch(_){}try{if(gone.length)toast(gone.length+" free Dimension 2 auras removed")}catch(_){}return gone.length}catch(__e){console.error("[d2-cleanup]",__e);return 0}};
+try{window.d2FreeCleanup()}catch(__e){console.error("[d2-cleanup]",__e)}
 /* FREE START: every Dimension 2 aura is given once to the inventory (new game, or an old save the first time it loads) */
 try{const FK="rngD2FreeGiven_v4";let GV=[];try{GV=JSON.parse(localStorage.getItem(FK)||"[]")}catch(_){}const GS=new Set(GV),have=new Set(inv.map(o=>o.k));let ch=0;SEC.forEach((q,i)=>{return;/* Dimension 2 auras are NOT free anymore (owned auras are never removed) */if((!q.d2&&!q.idx2)||q.rm||q.adminOnly||GS.has(q.n))return;GS.add(q.n);ch=1;if(have.has(A.length+i))return;/* v2: ALL Dimension 2 auras are free, secrets included (sacred., DO NOT SLEEP) */const o={r:q.rng,k:A.length+i,v:-1,b:q.rng,score:q.srng};try{o.r=rp(nm(q.rng,1))}catch(_){}inv.push(o);try{idxAdd(o)}catch(_){}});if(ch){inv.sort((a,b)=>b.score-a.score);try{upd()}catch(_){}try{saveWholeGame()}catch(_){}localStorage.setItem(FK,JSON.stringify([...GS]))}}catch(__e){console.error("[free-d2]",__e)}
 try{document.addEventListener("visibilitychange",()=>{if(document.hidden)saveWholeGame()});
