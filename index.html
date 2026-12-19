@@ -1467,12 +1467,14 @@ try{(()=>{const AB="'Arial Black',Arial,sans-serif",SE="Alegreya,Georgia,serif",
 try{FXD["The Gate Guardian"]=["#fff4c8","#ff6ad8"]}catch(_){}
 window.isD2=k=>false;/* Dimension 2 auras are NOT free: they show in the Index only once found */
 window.isSK=k=>k>=A.length&&!(SEC[k-A.length]&&SEC[k-A.length].d2);/* true only for REAL secrets: Dimension 2 auras are never secrets */
+try{["Moon Keeper","Sun Keeper","TON 618"].forEach(n=>{const q=SEC.find(x=>x.n===n);if(q){q.idx2=1;q.fromD1=1;q.noroll=1}})}catch(__e){console.error("[move-d2]",__e)}/* space auras moved from Dimension 1 to Dimension 2 (secrets, still real secrets): Dimension 2 Index, rolled only in Dimension 2 (rollD2). Owned copies are kept */
 window.XD=1;try{const bx=document.querySelectorAll("#xdm button");const sy=()=>bx.forEach(b=>{const on=+b.dataset.xd===window.XD;b.style.background=on?"#7c3aed":"#2b2b33";b.style.opacity=on?"1":".75"});bx.forEach(b=>b.onclick=()=>{window.XD=+b.dataset.xd;sy();try{idxRender()}catch(_){}});sy()}catch(_){}
 /* Index: the number of a locked box is fitted into the box. If the Index was drawn while hidden (or before the layout was ready) the text stayed at 100px and overflowed: it is fitted again after every draw and whenever the panel changes size */
 window.xlkFit=()=>{try{document.querySelectorAll("#xp .lk > span").forEach(sp=>{const d=sp.parentNode;sp.style.fontSize="100px";const r=sp.getBoundingClientRect(),W=d.clientWidth-8,H=d.clientHeight-8;if(r.width&&W>0)sp.style.fontSize=Math.max(5,Math.min(100*W/r.width,100*H/r.height,44))+"px"})}catch(_){}};
 try{const xp=document.getElementById("xp");if(xp&&window.ResizeObserver)new ResizeObserver(()=>window.xlkFit()).observe(xp)}catch(_){}
 let ix=null;
 window.rollD2=()=>{if(!ix)ix=L.map(a=>({b:a[1],k:A.length+SEC.findIndex(q=>q.n===a[0])}));
+ for(const nn of ["Sun Keeper","TON 618","Moon Keeper"]){const mi=SEC.findIndex(q=>q.n===nn);if(mi>=0&&Math.random()<secP(mi))return{b:SEC[mi].rng,k:A.length+mi}}/* space secrets moved from Dimension 1: rolled by their SRNG, rarest first */
  {const si=SEC.findIndex(q=>q.n==="sacred.");if(si>=0&&Math.random()<secP(si))return{b:1,k:A.length+si}}/* sacred.: by its SRNG (same curve as cursed.) */
  {const ai2=SEC.findIndex(q=>q.n==="ASTERION");if(ai2>=0&&Math.random()<secP(ai2))return{b:21.77,k:A.length+ai2}}/* ASTERION: by its SRNG */
  const Lk=LK*EN.lk,u=1/(1-Math.random()),x=Lk>=1?Lk*u:Math.pow(u,.6+.4*Math.max(0,Lk));
@@ -3244,7 +3246,28 @@ const X0=30000,X1=39000,RX1=1500,RX2=X0+300,TP=Math.PI*2,Oq={};
 ["draw","front","h","wall","inRiver","mine","tapDown","splash","perch","cap","ceil"].forEach(k=>Oq[k]=WORLD[k]);
 const un=()=>{try{return localStorage.getItem("rngW2")==="1"}catch(_){return false}},fuel=()=>{try{return +localStorage.getItem("rngW2f")||0}catch(_){return 0}};
 const h2=x=>{const u=x-X0;let y=Math.sin(u/420)*14+Math.sin(u/130+1)*6+Math.sin(u/1100)*30,i0=Math.round((u-350)/700);for(let i=i0-1;i<=i0+1;i++){const c=700*i+350+((i*137)%200+200)%200,r=90+((i*53)%60+60)%60,d=Math.abs(u-c)/r;if(d<1)y+=34*(d*d-1);y+=6*Math.exp(-Math.pow((d-1.1)*8,2))}const e=Math.min(u,9000-u);if(e<400)y*=Math.max(0,e/400);return y};
-const rk=(x,y,tm,s)=>{g.save();g.translate(x,y);g.scale(s,s);const f=10+Math.random()*10;g.fillStyle="#ff9a1a";g.beginPath();g.moveTo(-9,-4);g.lineTo(0,-4+f+14);g.lineTo(9,-4);g.fill();g.fillStyle="#ffe45a";g.beginPath();g.moveTo(-5,-4);g.lineTo(0,-4+f+4);g.lineTo(5,-4);g.fill();g.fillStyle="#d0242c";g.beginPath();g.moveTo(-20,-30);g.lineTo(-34,0);g.lineTo(-12,-6);g.moveTo(20,-30);g.lineTo(34,0);g.lineTo(12,-6);g.fill();g.fillStyle="#f4f6ff";g.beginPath();g.ellipse(0,-60,20,56,0,0,TP);g.fill();g.fillStyle="#d0242c";g.beginPath();g.moveTo(-20,-90);g.quadraticCurveTo(0,-150,20,-90);g.fill();g.fillStyle="#5ab8ff";g.beginPath();g.arc(0,-70,9,0,TP);g.fill();g.strokeStyle="#8a93aa";g.lineWidth=3;g.stroke();g.restore()};
+const rk=(x,y,tm,s)=>{/* ROCKET: one connected shape (fins tuck behind the body, nose cone is clipped inside the body outline, nozzle and flame start inside the body) */
+g.save();g.translate(x,y);g.scale(s,s);const f=10+Math.random()*10;
+g.fillStyle="rgba(0,0,0,.28)";g.beginPath();g.ellipse(0,2,32,5,0,0,TP);g.fill();
+{const gl=g.createRadialGradient(0,4,2,0,8,52);gl.addColorStop(0,"rgba(255,200,90,.55)");gl.addColorStop(1,"rgba(255,120,20,0)");g.fillStyle=gl;g.beginPath();g.arc(0,8,52,0,TP);g.fill()}
+g.fillStyle="#ff7a1a";g.beginPath();g.moveTo(-11,-6);g.quadraticCurveTo(-13,8+f*.5,0,f+26);g.quadraticCurveTo(13,8+f*.5,11,-6);g.closePath();g.fill();
+g.fillStyle="#ffd34a";g.beginPath();g.moveTo(-7,-6);g.quadraticCurveTo(-8,5+f*.4,0,f+14);g.quadraticCurveTo(8,5+f*.4,7,-6);g.closePath();g.fill();
+g.fillStyle="#fff7cf";g.beginPath();g.moveTo(-3.5,-6);g.quadraticCurveTo(-4,2+f*.3,0,f+5);g.quadraticCurveTo(4,2+f*.3,3.5,-6);g.closePath();g.fill();
+g.fillStyle="#5a6178";g.strokeStyle="#3a4054";g.lineWidth=2;g.beginPath();g.moveTo(-12,-12);g.lineTo(12,-12);g.lineTo(16,-1);g.lineTo(-16,-1);g.closePath();g.fill();g.stroke();
+g.fillStyle="#2c3144";g.fillRect(-14,-4,28,3);
+for(const d of[-1,1]){g.fillStyle="#c9232b";g.strokeStyle="#7a1015";g.lineWidth=2;g.lineJoin="round";g.beginPath();g.moveTo(d*14,-70);g.bezierCurveTo(d*24,-56,d*34,-34,d*37,-6);g.lineTo(d*35,-1);g.lineTo(d*14,-12);g.closePath();g.fill();g.stroke();g.fillStyle="rgba(255,255,255,.18)";g.beginPath();g.moveTo(d*16,-62);g.bezierCurveTo(d*24,-50,d*31,-34,d*34,-12);g.lineTo(d*30,-12);g.bezierCurveTo(d*26,-34,d*22,-48,d*16,-58);g.closePath();g.fill()}
+const body=()=>{g.beginPath();g.moveTo(0,-154);g.bezierCurveTo(13,-134,20,-112,20,-92);g.lineTo(20,-22);g.quadraticCurveTo(20,-12,14,-12);g.lineTo(-14,-12);g.quadraticCurveTo(-20,-12,-20,-22);g.lineTo(-20,-92);g.bezierCurveTo(-20,-112,-13,-134,0,-154);g.closePath()};
+body();{const gr=g.createLinearGradient(-20,0,20,0);gr.addColorStop(0,"#c3cadd");gr.addColorStop(.35,"#ffffff");gr.addColorStop(1,"#8f98b4");g.fillStyle=gr;g.fill()}
+g.save();body();g.clip();
+g.fillStyle="#c9232b";g.beginPath();g.moveTo(-24,-160);g.lineTo(24,-160);g.lineTo(24,-104);g.quadraticCurveTo(0,-94,-24,-104);g.closePath();g.fill();
+g.fillStyle="rgba(255,255,255,.25)";g.beginPath();g.moveTo(-9,-134);g.quadraticCurveTo(-13,-118,-13,-106);g.lineTo(-8,-106);g.quadraticCurveTo(-8,-120,-4,-136);g.closePath();g.fill();
+g.fillStyle="#c9232b";g.fillRect(-24,-42,48,9);g.fillStyle="#7a1015";g.fillRect(-24,-42,48,2);
+g.fillStyle="rgba(10,14,50,.16)";g.fillRect(8,-160,16,160);
+g.restore();
+body();g.strokeStyle="#6f7893";g.lineWidth=2.5;g.lineJoin="round";g.stroke();
+g.fillStyle="#8a93aa";g.beginPath();g.arc(0,-72,12,0,TP);g.fill();g.strokeStyle="#4e566e";g.lineWidth=2;g.stroke();
+{const wg=g.createRadialGradient(-3,-75,1,0,-72,9);wg.addColorStop(0,"#d8f2ff");wg.addColorStop(.5,"#5ab8ff");wg.addColorStop(1,"#1f5fc0");g.fillStyle=wg;g.beginPath();g.arc(0,-72,8.5,0,TP);g.fill();g.fillStyle="rgba(255,255,255,.75)";g.beginPath();g.ellipse(-3,-75,2.6,1.6,-.6,0,TP);g.fill()}
+g.restore()};
 const W2draw=tm=>{const gy=GY-cam.y,s=g.createLinearGradient(0,0,0,VH);s.addColorStop(0,"#02030a");s.addColorStop(1,"#14163a");g.fillStyle=s;g.fillRect(0,0,VW,VH);
 for(let i=0;i<150;i++){const k=1+i%3,x=((i*97.3-cam.x*.04*k)%VW+VW)%VW,y=(i*53.7)%(VH*.8);g.fillStyle="rgba(255,255,255,"+(.4+.5*Math.abs(Math.sin(tm*1.3+i)))+")";g.fillRect(x,y,k*.8,k*.8)}
 const ex=VW*.72-cam.x*.02,ey=70;g.fillStyle="#1e5fc4";g.beginPath();g.arc(ex,ey,46,0,TP);g.fill();g.fillStyle="#3aa05a";g.beginPath();g.arc(ex-12,ey-8,17,0,TP);g.arc(ex+16,ey+14,12,0,TP);g.fill();g.fillStyle="rgba(255,255,255,.55)";g.beginPath();g.ellipse(ex+6,ey-18,22,5,.3,0,TP);g.fill();g.fillStyle="rgba(0,0,20,.35)";g.beginPath();g.arc(ex+16,ey+4,46,0,TP);g.fill();
@@ -10536,7 +10559,7 @@ function loadWholeGame(){
 try{loadWholeGame();
 }catch(__e){console.error("[init-guard]",__e)}
 /* Dimension 2 auras are NOT free anymore: ONE time, the free ones (D2 auras with no serial = never rolled) are removed from the inventory and from the Index (it shows them locked again). Rolled ones keep working */
-window.d2FreeCleanup=()=>{try{const FK2="rngD2FreeRemoved_v1";if(localStorage.getItem(FK2))return 0;const fr=new Set();SEC.forEach((q,i)=>{if((q.d2||q.idx2)&&!q.adminOnly)fr.add(A.length+i)});
+window.d2FreeCleanup=()=>{try{const FK2="rngD2FreeRemoved_v1";if(localStorage.getItem(FK2))return 0;const fr=new Set();SEC.forEach((q,i)=>{if((q.d2||q.idx2)&&!q.adminOnly&&!q.fromD1)fr.add(A.length+i)});
  const gone=inv.filter(o=>fr.has(o.k)&&!o.s2&&!o.adm&&!o.tr&&!o.ghost);
  if(gone.length){const rs=new Set(gone),keep=inv.filter(o=>!rs.has(o));inv.length=0;keep.forEach(o=>inv.push(o));try{if(eq&&rs.has(eq))eq=inv[0]||null}catch(_){}try{if(sel&&rs.has(sel))sel=null}catch(_){}}
  const have=new Set(inv.map(o=>o.k));fr.forEach(k=>{if(have.has(k)||!D[k])return;UNL.delete(D[k]);[...UV].forEach(u=>{if(String(u).startsWith(D[k]+"|"))UV.delete(u)})});
