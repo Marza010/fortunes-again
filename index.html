@@ -1119,7 +1119,7 @@ const boxProps=(d,rr,k)=>{const Q=RS[rr];if(rr>=14&&rr<=16)d.style.setProperty("
 function renderDt(){const m=$("dt");if(!sel||!inv.includes(sel)){sel=null;if(!window._xdOpen)m.style.display="none";return}window._xdOpen=false;
  const o=sel,on=o===eq,d=document.createElement("div");d.className="it"+(on?" on":"");boxProps(d,rarO(o.k,o.v,o.score),o.k);
  const rc=document.createElement("div");rc.className="rc";rc.appendChild(rarCanvas(rarO(o.k,o.v,o.score)));
- const t=document.createElement("div");t.className="tt2";t.appendChild(fit(titleCanvas(D[o.k],o.k,20,o.v),270));t.appendChild(numCanvas(ensureRngLabel(auraRngText(o.k,inventoryAuraRng(o)),o.k),o.k,16,270,o.v));if(o.hc){const hb=document.createElement("div");hb.className="hcb";hb.textContent="HARDCORE";t.appendChild(hb)}if(SN_ENABLED){const sb=snBadge(o);Object.assign(sb.style,{position:"relative",inset:"auto",left:"auto",right:"auto",top:"auto",bottom:"auto",display:"block",margin:"6px auto 0"});t.appendChild(sb)}/* serial under the RNG in the aura detail box */
+ const t=document.createElement("div");t.className="tt2";t.appendChild(fit(titleCanvas(D[o.k],o.k,20,o.v),270));t.appendChild(numCanvas(ensureRngLabel(auraRngText(o.k,inventoryAuraRng(o)),o.k),o.k,16,270,o.v));if(o.hc){const hb=document.createElement("div");hb.className="hcb";hb.textContent="HARDCORE";t.appendChild(hb)}if(SN_ENABLED&&!snHide(o)){const sb=snBadge(o);Object.assign(sb.style,{position:"relative",inset:"auto",left:"auto",right:"auto",top:"auto",bottom:"auto",display:"block",margin:"6px auto 0"});t.appendChild(sb)}/* serial under the RNG in the aura detail box */
  const ar=document.createElement("div");ar.className="ar";
  const b=document.createElement("button");b.className="eqb";b.textContent=on?"✓ Equipped":"Equip";b.disabled=on;if(rarO(o.k,o.v,o.score)===17&&!on){b.style.background="#f7bbff";b.style.color="#3a1040"}b.onclick=()=>{eq=o;upd()};
  const x=document.createElement("button");x.className="dl";x.textContent="Delete";
@@ -2230,7 +2230,7 @@ function upd(){INVC=null;invSort();
  GR.slice(0,INVLIM).forEach(g=>{const o=g.m[0],txt=ensureRngLabel(auraRngText(o.k,inventoryAuraRng(o),true),o.k),key=[TW,FGEN,devicePixelRatio,o.k,o.v,o.score,txt,o.hc?1:0,snShow(o),o.lk?1:0].join("|");
   let c=ICV.get(o);
   if(!c||c.key!==key){if(c)freeCv(c.d);const d=document.createElement("div");d.className="it";boxProps(d,rarO(o.k,o.v,o.score),o.k);
-   d.appendChild(fit(titleCanvas(D[o.k],o.k,14,o.v),TW));d.appendChild(numCanvas(txt,o.k,12,TW+10,o.v));if(o.hc){const hb=document.createElement("div");hb.className="hcb";hb.textContent="HARDCORE";d.appendChild(hb)}if(SN_ENABLED)d.appendChild(snBadge(o));// serial shown bottom-left of every inventory box
+   d.appendChild(fit(titleCanvas(D[o.k],o.k,14,o.v),TW));d.appendChild(numCanvas(txt,o.k,12,TW+10,o.v));if(o.hc){const hb=document.createElement("div");hb.className="hcb";hb.textContent="HARDCORE";d.appendChild(hb)}if(SN_ENABLED&&!snHide(o))d.appendChild(snBadge(o));// serial shown bottom-left of every inventory box
    const xb=document.createElement("span");xb.className="xn";d.appendChild(xb);const lkb=document.createElement("span");lkb.className="lkn";lkb.textContent="🔒";d.appendChild(lkb);c={key,d,b:xb,l:lkb};ICV.set(o,c)}
   const d=c.d;d.classList.toggle("on",g.m.includes(eq));d.classList.toggle("bs",BSM&&g.m.every(x=>BSEL.has(x)));
   c.l.style.display=g.m[0].lk?"block":"none";c.b.textContent=g.m.length>1?"x"+g.m.length:"";c.b.style.display=g.m.length>1?"block":"";
@@ -11340,6 +11340,7 @@ window.snHeld=()=>{const o={};try{for(const x of inv){if(!x||!x.s2||x.adm||x.nsn
 window.snDead=d=>{try{let n=0;for(let i=inv.length-1;i>=0;i--){const x=inv[i];if(!x||!x.s2||!Number.isInteger(x.sn))continue;const a=d[snKeyOf(x)];if(a&&a.indexOf(x.sn)>=0){inv.splice(i,1);n++}}if(n){try{if(typeof eq!=="undefined"&&eq&&!inv.includes(eq))eq=inv[0]||null}catch(e){}try{toast(n+" aura(s) removed: they belonged to a banned or wiped player")}catch(e){}try{saveSoon()}catch(e){}try{upd()}catch(e){}}}catch(e){}};
 setTimeout(()=>snRmSync(),2500);setInterval(()=>snRmSync(),180000);
 function snElig(o){try{const v=Math.max(Math.abs(+o.score||0),Math.abs(+o.b||0),Math.abs(+o.r||0));return v>0?v>=1e6:true}catch(e){return true}}/* only auras with RNG or SRNG of 1M or more have a serial */
+function snHide(o){return !!o&&!o.adm&&!snElig(o)&&!(o.sf&&o.sn>=0)}/* under 1M RNG/SRNG: no serial at all, nothing is drawn */
 function snShow(o){if(!o)return o;if(snOld(o))return "old";const n=o.sn;if((o.adm||o.nsn||!snElig(o))&&!(o.sf&&n>=0))return 0;if(!Number.isInteger(n)||n<0)return "\u2026";if(!SN_RANK||!Number.isInteger(n)||n<1)return o.sf?n:n-snShift(o);return snRanks().get(o)||n}/* displayed serial */
 function snOk(o){return !!SN_ENABLED&&!!o&&(snOld(o)||Number.isInteger(o.sn)&&o.sn>=0)}
 function snDone(o){try{window.dcFlush&&window.dcFlush(o,1)}catch(_){}}/* serial known: the pending Discord message can go out with it */
@@ -11372,7 +11373,7 @@ function snBadge(o){// same look as the serial tag of the equipped aura (serialT
  x.strokeStyle="rgba(0,0,0,.9)";/* every serial: thin black border */x.strokeText(tx,w/2,y);
  const fg=x.createLinearGradient(0,y-9,0,y+2);fg.addColorStop(0,dk(st.f,.62));fg.addColorStop(1,lt(st.f,.35));x.fillStyle=fg;x.fillText(tx,w/2,y);return c}
 function serialTag(x,y,e){
- if(!SN_ENABLED||!e)return;const sh=snShow(e),st=snStyle(sh),tx="#"+sh.toLocaleString("en-US");
+ if(!SN_ENABLED||!e||snHide(e))return;const sh=snShow(e),st=snStyle(sh),tx="#"+sh.toLocaleString("en-US");
  const dk=(h,f)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,"0")).join("");// border = dark shade of the serial's own colour (black stays black)
  g.save();g.textAlign="center";g.lineJoin="round";g.font="bold 11px system-ui";g.lineWidth=1.6;
  g.shadowBlur=0;g.strokeStyle="rgba(0,0,0,.9)";/* every serial: thin black border */
@@ -13611,7 +13612,7 @@ const isWhat=o=>o.v>=0&&!!V[o.v]&&V[o.v].m<0;/* ?What? rarity = negative variant
 const emb=(o,afk)=>{const sec=window.isSK(o.k),sc=sec?SEC[o.k-A.length]:null,vn=o.v>=0&&V[o.v]?(V[o.v].d||V[o.v].n).replace(/[{}]/g,""):"",an=(sc&&sc.n&&!/^-?[\d,.]+/.test(sc.n)?sc.n:D[o.k]),val=sec?o.score:o.r,tv=val<0?(sec?sc.srng:(Number.isFinite(+o.b)?+o.b:A[o.k][1])):val,nm=(vn?vn+" ":"")+an;
  let d="**"+who()+"** just rolled **"+nm+"**"+(o.hc?" 🔴 **HARDCORE**":"")+" ("+full(o.hc?val/250:val)+(sec?" SRNG":" RNG")+")";
  try{d+="\n\n🎲 They have **"+Number(rolls).toLocaleString("en-US")+"** rolls"}catch(_){}
- try{if(o.sn>0){const n=o.sn;d+="\n\nThis is the **"+((x)=>{const a=x%100,b=x%10,suf=a>=11&&a<=13?"th":b===1?"st":b===2?"nd":b===3?"rd":"th";return x.toLocaleString("en-US")+suf})(n)+"** "+nm}}catch(_){}
+ try{if(o.sn>0&&!snHide(o)){const n=o.sn;d+="\n\nThis is the **"+((x)=>{const a=x%100,b=x%10,suf=a>=11&&a<=13?"th":b===1?"st":b===2?"nd":b===3?"rd":"th";return x.toLocaleString("en-US")+suf})(n)+"** "+nm}}catch(_){}
  const cl=!afk&&window._dcCL;if(cl&&cl.m>0&&(cl.m!==1||cl.an)){const cv=cl.v>=0&&V[cl.v]?(V[cl.v].d||V[cl.v].n).replace(/[{}]/g,""):"",cn=(cl.an?cl.an+" ":"")+(cv?cv+" ":"")+(cl.m!==1?(cl.m>=1e6?idxN(cl.m):String(Math.round(cl.m*100)/100))+"x ":"")+"Clover";d+="\n\n🍀 This roll has been boosted with "+(/^[aeiou]/i.test(cn)?"an":"a")+" **"+cn+"**"}
  return{author:{name:who()},title:(o.cheat?"🚨 ADMIN / CHEAT — ":"")+(isWhat(o)?"?What?":tierName(tv))+" "+(sec?"Secret":"Aura")+" Rolled",description:d+(o.cheat?"\n\n🚨 **This roll was obtained via the admin panel (illegitimate / cheat)**":""),color:o.cheat?0xff0000:(isWhat(o)?0xa81c1c:tierColor(tv)||(sec?0xa855f7:0x3fb8ff)),timestamp:new Date().toISOString()}};
 const always=o=>{if(o.k<A.length)return false;const n=SEC[o.k-A.length].n;return String(C.a||"").split(",").some(x=>x.trim()!==""&&x.trim()===n)};
@@ -13905,6 +13906,19 @@ window.lbDraw=tm=>{{const nb0=nearest(),want=nb0&&!pnl.classList.contains("show"
  g.restore();
  if(n){g.save();g.font="bold 12px system-ui";g.textAlign="center";g.lineJoin="round";g.lineWidth=3;g.strokeStyle="rgba(0,0,20,.85)";g.fillStyle="#fff";const t="Press E";g.strokeText(t,x,y-96*z-8);g.fillText(t,x,y-96*z-8);g.restore()}}};
 })();
+</script>
+<div id="feIntro" style="display:none;position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff;align-items:center;justify-content:center;text-align:center;flex-direction:column;font-family:Orbitron,'Russo One','Arial Black',system-ui,sans-serif;opacity:0;transition:opacity 1.2s ease">
+<div class="feI1" style="font-size:clamp(14px,4.2vw,26px);letter-spacing:.18em;color:#9ca3af;opacity:0;transition:opacity 1.4s ease .3s">Bootleg Fortune's End:</div>
+<div class="feI2" style="font-size:clamp(34px,12vw,88px);font-weight:900;letter-spacing:.08em;margin:10px 0;background:linear-gradient(180deg,#fff,#7dd3fc 55%,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(125,211,252,.55));opacity:0;transform:scale(.92);transition:opacity 1.4s ease 1.4s,transform 2.4s ease 1.4s">A NEW ERA</div>
+<div class="feI3" style="font-size:clamp(14px,4.4vw,28px);letter-spacing:.12em;color:#fcd34d;opacity:0;transition:opacity 1.4s ease 2.8s">(Fortune's Again)</div>
+<div class="feI4" style="position:absolute;bottom:9%;font-size:13px;letter-spacing:.2em;color:#6b7280;opacity:0;transition:opacity 1s ease 4s">TAP TO CONTINUE</div>
+</div>
+<script>
+/* Intro: shown once, the first time you enter the game after this version. Change INTRO_VER to show it again after a new version. */
+(function(){var INTRO_VER="anewera1",K="feIntroSeen";var el=document.getElementById("feIntro");if(!el)return;var seen="";try{seen=localStorage.getItem(K)||""}catch(e){}if(seen===INTRO_VER)return;
+var done=false;function end(){if(done)return;done=true;try{localStorage.setItem(K,INTRO_VER)}catch(e){}el.style.opacity="0";setTimeout(function(){el.style.display="none"},1200)}
+el.style.display="flex";requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.opacity="1";[".feI1",".feI2",".feI3",".feI4"].forEach(function(s){var n=el.querySelector(s);if(n){n.style.opacity="1";n.style.transform="none"}})})});
+el.addEventListener("click",end);el.addEventListener("touchend",end);setTimeout(end,12000)})();
 </script>
 </body>
 </html>
