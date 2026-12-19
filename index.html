@@ -13458,7 +13458,7 @@ function row(k){const w=el("div","border-bottom:1px solid #333;padding:6px 0"),h
  return w}
 function draw(){dimBtns.forEach(([b,i])=>{b.style.background=DIM===i?"#6a4fd0":"#3a3a46"});refFV();cpBar.style.display=CP>=0?"flex":"none";if(CP>=0)cpTxt.textContent="Copied rules of “"+cpName(CP)+"” — tap Paste on any other aura";const top=list.scrollTop,f=find.value.trim().toLowerCase();list.textContent="";
  const ks=[];for(let k=0;k<A.length+SEC.length;k++){const s=q(k);if(s&&(s.rm||s.hid||s.xi))continue;if((k>=A.length&&!!(s&&(s.d2||s.idx2)))!==(DIM===1))continue;/* Dimension tab */if(f&&!((got(k,-1)&&D[k].toLowerCase().includes(f))||lock(k,-1).toLowerCase().includes(f)))continue;ks.push(k)}
- {const na=ks.filter(k=>k<A.length),se=ks.filter(k=>k>=A.length).sort((x,y)=>(SEC[x-A.length].srng-SEC[y-A.length].srng)||(x-y));ks.length=0;ks.push(...na,...se)}/* secrets: most common (lowest SRNG) to rarest */
+ {const na=ks.filter(k=>k<A.length),se=ks.filter(k=>k>=A.length),d2b=k=>{const z=SEC[k-A.length];return DIM===1&&z&&z.d2&&!z.hs&&!z.idx2&&!z.hidx};/* Dimension 2: the base auras (Regular 1, Mundane 5, Odd 25...) come first in order of RNG, then sacred./asterion/secrets by SRNG */const bs=se.filter(d2b).sort((x,y)=>(SEC[x-A.length].rng-SEC[y-A.length].rng)||(x-y)),rs=se.filter(k=>!d2b(k)).sort((x,y)=>(SEC[x-A.length].srng-SEC[y-A.length].srng)||(x-y));ks.length=0;ks.push(...na,...bs,...rs)}/* secrets: most common (lowest SRNG) to rarest */
  ks.slice(0,max).forEach(k=>list.appendChild(row(k)));
  if(ks.length>max){const m=el("button",BS+";width:100%;margin-top:8px;background:#3a3a46","Show more ("+(ks.length-max)+")");m.onclick=()=>{max+=30;draw()};list.appendChild(m)}
  list.scrollTop=top}
