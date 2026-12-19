@@ -3289,6 +3289,13 @@ const st="position:fixed;left:50%;transform:translateX(-50%);top:30%;z-index:500
 const rb=document.createElement("button");rb.style.cssText=st;document.body.appendChild(rb);
 
 
+/* STAY IN DIMENSION 2: the world (and the x position) is saved; when the page is reloaded you come back in Dimension 2 */
+{const DK="rngDim2",admOn=()=>{try{const a0=document.getElementById("adm");return !!(a0&&a0._on&&a0._on())}catch(_){return false}};let rdy=false,want=null;
+try{const sv=JSON.parse(localStorage.getItem(DK)||"null");if(sv&&sv.d&&isFinite(+sv.x)&&+sv.x>=X0&&+sv.x<=X1)want=+sv.x}catch(_){}
+const tryGo=()=>{try{if(want==null||window.DIM2||typeof P==="undefined"||!P)return;if(!(un()||admOn()))return;go2(want)}catch(_){}};
+if(want==null)rdy=true;else{[700,1600,3200].forEach(t=>setTimeout(tryGo,t));setTimeout(()=>{rdy=true},3800)}
+const sv2=()=>{if(window._noSave||!rdy||typeof P==="undefined"||!P)return;try{localStorage.setItem(DK,JSON.stringify(window.DIM2?{d:1,x:Math.round(P.x)}:{d:0}))}catch(_){}};
+setInterval(sv2,1000);addEventListener("pagehide",sv2);document.addEventListener("visibilitychange",()=>{if(document.hidden)sv2()})}
 window.dim2Go=()=>go2(X0+330);rb.onclick=()=>{if(window.DIM2)go2(RX1+120);else if(un())go2(X0+330);else if(window.dim2Sac)window.dim2Sac()};
 const tpm=$("tpm");if(tpm){const t=document.createElement("button");t.type="button";t.style.position="relative";const lk='<svg viewBox="0 0 24 24" width="22" height="22" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 2px #000)" fill="#fff"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.7V19h-2v-1.3A2 2 0 0 1 12 14z"/></svg>';
 let tk=-1;const admD2=()=>{try{const a=document.getElementById("adm");return !!(a&&a._on&&a._on())}catch(_){return false}};/* admin panel unlocked: the Teleport menu button opens Dimension 2 (the rocket is unchanged) */
@@ -10529,7 +10536,7 @@ function loadWholeGame(){
   inv.forEach(o=>{if(o.k<A.length)return;const i=Array.isArray(d.ns)?SEC.findIndex(q=>q.n===d.ns[o.k-A.length]):-1;if(i>=0)o.k=A.length+i;else if(!fixSec(o)&&Number.isFinite(o.score))o._bad=1});/* must run BEFORE the realign below */
   /* FIX: a secret that cannot be matched by name or by its SRNG used to keep its old position number and turned into a DIFFERENT aura (e.g. random 4Leaf / Sunken in the inventory after a game update). Now it is dropped instead of being swapped. */
   inv=inv.filter(o=>!o._bad);
-  inv.forEach(o=>{if(o.k>=A.length){const q=SEC[o.k-A.length],m=o.v>=0&&V[o.v]?V[o.v].m:1;o.b=q.rng;o.r=rp(nm(q.rng,m)*(o.hc?250:1));o.score=Math.min(nmS(q.srng,m)*(o.hc?250:1),1.7e308)}});// secrets saved with an older RNG/SRNG are realigned to the current values
+  inv.forEach(o=>{if(o.k>=A.length){const q=SEC[o.k-A.length],m=o.v>=0&&V[o.v]?V[o.v].m:1;if(q&&q.d2&&!q.hs&&!q.idx2&&!q.hidx&&!o.hc&&Number.isFinite(+o.b)&&+o.b>=q.rng){/* Dimension 2 base auras: the rolled RNG (e.g. Regular 3.33, an aura of 39.3 RNG) is kept when the game is reloaded */o.b=+o.b;o.r=rp(nm(o.b,m));o.score=o.r;return}o.b=q.rng;o.r=rp(nm(q.rng,m)*(o.hc?250:1));o.score=Math.min(nmS(q.srng,m)*(o.hc?250:1),1.7e308)}});// secrets saved with an older RNG/SRNG are realigned to the current values
   // Top RNG counts normal auras only. One-time repair of old saves: if the saved Top RNG is exactly the displayed RNG of a secret (any variant), it came from a secret, so it falls back to your best normal aura in the inventory
   try{if(localStorage.getItem("rngTopRfix")!=="1"){if(topR>0){let fromSec=false;for(const q of SEC){for(const m of[1,...V.map(z=>z.m)]){if(rp(nm(q.rng,m))===topR){fromSec=true;break}}if(fromSec)break}if(fromSec)topR=inv.reduce((mx,o)=>o.k<A.length&&o.r>mx?o.r:mx,0)}localStorage.setItem("rngTopRfix","1")}}catch(_){}
   {const ir=SEC.findIndex(q=>q.n==="Iridescent"&&!q.rm),dp=SEC.findIndex(q=>q.n==="Iridescent"&&q.rm);if(ir>=0&&dp>=0)inv.forEach(o=>{if(o.k===A.length+dp)o.k=A.length+ir})}// duplicate Iridescent -> original
