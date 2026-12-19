@@ -468,13 +468,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 #gate .gst{font-size:13px;min-height:18px;color:#8fd0ff}
 #gate button{border:0;border-radius:10px;padding:12px 18px;font:700 15px system-ui,sans-serif;color:#fff;background:#3b82f6;cursor:pointer;width:100%}
 #gate button:disabled{opacity:.55;cursor:default}</style>
-<div id="gate"><div class="gc"><div style="font-size:42px">🌐</div><div class="gt">Public room required</div><div class="gs">The game only works while you are connected to the public room. You can’t play until you connect.</div><div class="gst" id="gst">Not connected</div><button id="gbtn" type="button">Connect to the public room</button></div></div>
+<div id="gate"><div class="gc"><div style="font-size:42px">🌐</div><div class="gt" id="ggt">Public room required</div><div class="gs" id="ggs">The game only works while you are connected to the public room. You can’t play until you connect.</div><div class="gst" id="gst">Not connected</div><button id="gbtn" type="button">Connect to the public room</button></div></div>
 <script>
 window.__gateOn=true;
 (function(){
  var G=document.getElementById("gate"),ST=document.getElementById("gst"),B=document.getElementById("gbtn");
- window.gateSync=function(msg){var on=true;try{on=!MP.id}catch(e){}window.__gateOn=on;G.style.display=on?"flex":"none";if(!on)return;var busy=false,txt=msg;try{busy=!!(MP.want||MP.ws);if(txt==null){var s=document.getElementById("mps");txt=s?s.textContent:""}}catch(e){}ST.textContent=txt||"Not connected";B.disabled=busy;B.textContent=busy?"Connecting…":"Connect to the public room"};
- B.onclick=function(){try{mpLs("rngMPoff",null);MP.slot=1;MP.fail=0;MP.tries=0;MP.room="public";mpLs("rngMPpriv",null);mpConnect()}catch(e){console.warn("gate connect",e)}window.gateSync()};
+ var GT=document.getElementById("ggt"),GS=document.getElementById("ggs");window.gateSync=function(msg){var li=false;try{li=!!(window.__dcName&&window.__dcName())}catch(e){}var on=true;try{on=!MP.id}catch(e){}if(!li)on=true;window.__gateOn=on;G.style.display=on?"flex":"none";if(!on)return;if(!li){GT.textContent="Discord login required";GS.textContent="You can only play if you are logged in with Discord. Your Discord name is your player name in the game and in the Discord messages.";ST.textContent=msg||"Not logged in";B.disabled=false;B.textContent="Login with Discord";return}GT.textContent="Public room required";GS.textContent="The game only works while you are connected to the public room. You can’t play until you connect.";var busy=false,txt=msg;try{busy=!!(MP.want||MP.ws);if(txt==null){var s=document.getElementById("mps");txt=s?s.textContent:""}}catch(e){}ST.textContent=txt||"Not connected";B.disabled=busy;B.textContent=busy?"Connecting…":"Connect to the public room"};
+ B.onclick=function(){try{if(!(window.__dcName&&window.__dcName())){var lb=document.querySelector(".acin");if(lb)lb.click();return}}catch(e){}try{mpLs("rngMPoff",null);MP.slot=1;MP.fail=0;MP.tries=0;MP.room="public";mpLs("rngMPpriv",null);mpConnect()}catch(e){console.warn("gate connect",e)}window.gateSync()};
  /* keyboard: while the gate is up the game never sees a key */
  ["keydown","keyup","keypress"].forEach(function(ev){window.addEventListener(ev,function(e){if(window.__gateOn&&!(e.target instanceof Node&&G.contains(e.target)))e.stopImmediatePropagation()},true)});
  setInterval(function(){try{window.gateSync()}catch(e){}},500);
@@ -535,7 +535,7 @@ let c="#16162b";try{const v=localStorage.getItem(key);if(/^#[0-9a-f]{6}$/i.test(
 #sxl button{display:flex;align-items:center;gap:8px;border:1px solid #fff2;border-radius:999px;background:#0006;color:#fff;padding:5px 6px 5px 12px;font:700 13px system-ui;cursor:pointer}
 #sxl i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ff4d5e;font-style:normal;font-size:13px;line-height:1}
 </style>
-<div class="sd"><span>Secret auto delete: delete secrets with SRNG below</span><input id="sds" value="0" inputmode="text" autocomplete="off" spellcheck="false"></div><div class="sd"><span>Your name (shown in the Discord messages)</span><input id="dcp" placeholder="Player" autocomplete="off" spellcheck="false"></div>
+<div class="sd"><span>Secret auto delete: delete secrets with SRNG below</span><input id="sds" value="0" inputmode="text" autocomplete="off" spellcheck="false"></div>
 <details class="sd" id="dcbox" hidden style="display:none"><summary>Discord webhook (post big rolls to a channel)</summary>
 <div class="sd"><span>Webhook URL for secrets (stays only in this browser; keep it private)</span><input id="dcu" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false"></div>
 <div class="sd"><span>Post secrets with SRNG at or above (0 = never)</span><input id="dcs" value="1B" inputmode="text" autocomplete="off" spellcheck="false"></div>
@@ -10734,6 +10734,7 @@ try{if(A&&localStorage.getItem(OWK)===null)setOwn(A.name)}catch(_){}// accounts 
   er=r=>errT(r.err)+(r.info?" ["+r.info+"]":""),
   errT=e=>({discord:"Discord login failed. Try again.",denied:"Discord login was cancelled.",expired:"The Discord login expired. Try again.",net:"Server unreachable. Is the Worker updated?",exists:"That name is already taken.",badname:"Name: 3-20 letters, numbers, _ . -",badpw:"Password: 6-64 characters.",badlogin:"Wrong name or password.",locked:"Too many wrong passwords. Try again in 5 minutes.",auth:"Session expired. Log in again.",older:"The cloud save is further ahead than this device. Use Load from account, or Save to account to overwrite it.",toobig:"The save is too big.",bad:"The server refused the request.",server:"Server error.",banned:"You are banned from this game."}[e]||"Error: "+e),
   ui=()=>{an.style.display=ap.style.display=q("acup").style.display="none";q("acin").style.display=A?"none":"";q("acsv").style.display=q("acld").style.display=q("acout").style.display=A?"":"none";if(A&&!ast.textContent)st("Logged in as "+dnOf(A.name)+".")},
+  __dcx=(window.__dcName=()=>A?(A.dn||dnOf(A.name)):"",window.__dcAuth=()=>A?{name:A.name,tok:A.tok}:null),
   hz=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))|0;return x.length+":"+(h>>>0)},
   /* anti-dupe: this device may only save / trade if the cloud save is still exactly the one it last saved or loaded (nobody changed the account from another device) */
   inSync=async()=>{if(!A)return true;const r=await api("load",{name:A.name,tok:A.tok});if(r.err==="auth"){A=null;asv();ui();return true}if(!r.ok){st(er(r));return false}if((r.wv||0)>(A.wv||0)){setLw(A.name,r.wv);const a=A;A=null;asv();ui();try{api("logout",{name:a.name,tok:a.tok},true)}catch(_){}st("This account was reset by an admin. Clearing this device…");window.admWipeRecv({},{name:"Admin"});return false}if(r.none)return true;if(A.sync&&typeof r.data==="string"&&hz(r.data)===A.sync)return true;stopAuto=true;const m="This account was changed from another device. Auto-save is paused: use Load from account (or Save to account to overwrite).";st(m);try{toast(m)}catch(_){}return false},
@@ -10757,8 +10758,9 @@ try{if(A&&localStorage.getItem(OWK)===null)setOwn(A.name)}catch(_){}// accounts 
    let v=null;try{const o=JSON.parse(localStorage.getItem("rngDcV")||"null");if(o&&Date.now()-o.t<900000)v=o.v;localStorage.removeItem("rngDcV")}catch(_){}
    if(!v){st(errT("expired"));return}
    st("Logging in with Discord…");const r=await api("discord/exchange",{code:m[1],v});if(!r.ok){st(er(r));try{toast(er(r))}catch(_){}return}
-   await finish(r);try{toast("Logged in as "+(r.dn||r.name))}catch(_){}};
+   await finish(r);try{toast("Logged in as "+(r.dn||r.name))}catch(_){}try{mpLs("rngMPoff",null);MP.slot=1;MP.fail=0;MP.tries=0;MP.room="public";mpConnect()}catch(_){}};
   setTimeout(dcBack,1500);
+  setTimeout(async()=>{try{if(!A)return;const r=await api("check",{name:A.name,tok:A.tok});if(r&&r.err==="auth"){A=null;asv();ui()}else if(r&&r.ok&&r.dn){A.dn=r.dn;setDn(A.name,r.dn);asv()}}catch(_){}},2200);
   sure(q("acsv"),"Save to account",async()=>{st("Saving…");stopAuto=false;if(await up(true))st("Saved to your account.")});
   sure(q("acld"),"Load from account",async()=>{if(!A)return;st("Loading…");const r=await api("load",{name:A.name,tok:A.tok});if(!r.ok){if(r.err==="auth"){A=null;asv();ui()}st(er(r));return}if(r.none){st("No cloud save yet. Tap Save to account first.");return}let o;try{o=await read(r.data)}catch(e){st("The cloud save is invalid. Nothing was changed.");return}A.sync=hz(r.data);asv();setOwn(A.name);replace(o)});
   q("acout").onclick=async()=>{if(!A||window._outBusy)return;window._outBusy=true;try{
@@ -10940,7 +10942,7 @@ try{MP.room="public";
 }catch(__e){console.error("[init-guard]",__e)}try{MP.fail=0;
 }catch(__e){console.error("[init-guard]",__e)}
 try{MP.anon=MP.name;
-}catch(__e){console.error("[init-guard]",__e)}const mpWho=()=>((document.getElementById("dcp")||{}).value||"").trim().slice(0,40)||MP.anon;
+}catch(__e){console.error("[init-guard]",__e)}const mpWho=()=>((window.__dcName&&window.__dcName())||"").trim().slice(0,40)||MP.anon;
 const mpSave=()=>{try{localStorage.setItem("rngMP",JSON.stringify({name:MP.name,room:MP.room,url:MP.url,auto:MP.want}))}catch(e){}};
 const mpDefUrl=()=>/^https?:$/.test(location.protocol)?(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws":"";
 const mpFin=x=>isFinite(x)?x:(x>0?1.7e308:-1.7e308);
@@ -11192,7 +11194,7 @@ function mpWsRelay(room){
    if(!ws.readyState){if(tries>=3){_wsBad++;ws.close();return}}else if(!down)down=Date.now();
    setTimeout(connect,Math.min(10000,800*tries))};
   to=setTimeout(bad,9000);
-  try{s=sock=new WebSocket(WS_URL+(WS_URL.indexOf("?")<0?"?":"&")+"room="+rm+"&did="+encodeURIComponent(window.fxDid?window.fxDid():""))}catch(e){bad();return}
+  try{s=sock=new WebSocket(WS_URL+(WS_URL.indexOf("?")<0?"?":"&")+"room="+rm+"&did="+encodeURIComponent(window.fxDid?window.fxDid():"")+(()=>{const a=window.__dcAuth&&window.__dcAuth();return a?"&acct="+encodeURIComponent(a.name)+"&tok="+encodeURIComponent(a.tok):""})())}catch(e){bad();return}
   s.onopen=()=>{if(fin||dead)return;clearTimeout(to);isUp=true;tries=0;opened()};
   s.onmessage=e=>{if(!fin&&!dead)onMsg(e.data)};
   s.onerror=bad;s.onclose=bad;
@@ -11204,6 +11206,7 @@ function mpWsRelay(room){
  ws.close=()=>{if(dead)return;dead=true;ws.readyState=3;clearInterval(hb);clearInterval(pg);try{pub({t:"leave"})}catch(e){}const S=sock;setTimeout(()=>{try{S&&S.close()}catch(_){}},250);setTimeout(()=>ws.onclose&&ws.onclose(),0)};
  setTimeout(connect,0);return ws}
 function mpConnect(){
+ if(!(window.__dcName&&window.__dcName())){try{mpStatus("Log in with Discord to play")}catch(_){}try{window.gateSync&&window.gateSync()}catch(_){}return}
  if(MP.ws)return;MP.room="public";MP.name=mpWho();const url="p2p";if(!url){mpStatus("Type the server address first");return}
  MP.want=true;mpSave();mpStatus("Connecting…");mpUI();let ws;
  try{MP.pub=MP.room.toLowerCase()==="public";ws=((WS_URL&&WS_URL.indexOf("INSERISCI")<0&&_wsBad<2)?mpWsRelay:(window.mqtt&&window.mqtt.connect&&!(_mqBad>=2&&window.Peer))?mpMqtt:mpPeer)(MP.pub?"public":MP.room)}catch(e){MP.want=false;mpStatus("Invalid server address");mpUI();return}
@@ -13587,8 +13590,8 @@ const num=t=>{t=String(t||"").trim();if(t==="")return 0;try{const n=parseRng(t);
 const F={dcu:"url",dcv:"url2",dcw:"url3",dcx:"url4",dcy:"nn4",dcz:"url5",dcq:"nn5",dcb:"url6",dcj:"nn6",dce:"en",dcs:"s",dcn:"nn2",dcp:"p",dca:"a"};
 const sv=()=>{for(const id in F){const e=$(id);if(e)C[F[id]]=e.value.trim()}try{localStorage.setItem(KEY,JSON.stringify(C))}catch(_){}for(const id of["dcu","dcv","dcw","dcx","dcz","dcb"]){const e=$(id);if(e)e.style.borderColor=C[F[id]]&&!OK(C[F[id]])?"#ff4d5e":""}};
 for(const id in F){const e=$(id);if(!e)continue;e.value=C[F[id]]||"";e.addEventListener("input",sv)}sv();
-const who=()=>C.p||"A player";/* the player name shown in every message */
-{const ask=()=>{if(C.p||C.asked)return;C.asked=1;let n=null;try{n=prompt("What is your name? It will appear in the Discord messages (you can change it later in Settings, Discord webhook).")}catch(_){}n=(n||"").trim().slice(0,40);if(n){C.p=n;const e=$("dcp");if(e)e.value=n}try{localStorage.setItem(KEY,JSON.stringify(C))}catch(_){}};setTimeout(ask,1200)}
+const who=()=>{try{return(window.__dcName&&window.__dcName())||"A player"}catch(_){return"A player"}};/* the player name shown in every message */
+/* name prompt removed: the name is the Discord name */
 const Q={},T={};
 const botName=url=>url===U8||url===U9||url===U10||url===U11?"Troll Face":url===U7?undefined:url===C.url6?"Npesta":url===C.url5?"RobTop":url===C.url4?"wPopoff":url===C.url2?"Zoink":url===C.url3?"Trick":"Doggie";/* sender name per channel: secrets Doggie, normal auras Zoink, enchants Trick */
 const post=async(url,embeds)=>{const body={username:botName(url),embeds};for(let i=0;i<3;i++){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.status===429){let w=2;try{w=(await r.json()).retry_after||2}catch(_){}await new Promise(f=>setTimeout(f,Math.ceil(w*1000)+200));continue}return r.ok}return false};
