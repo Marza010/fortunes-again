@@ -13429,6 +13429,7 @@ function catchUp(ms0,go){
   if(i<total)setTimeout(step,AFKSLOW?64:6);else finish()}catch(e){console.error(e);i=total;finish()}};
  step()}
 function check(){if(!pend||running)return;
+ if(window.__gateOn){setTimeout(check,1500);return}/* the AFK rolls wait until you are logged in with Discord and connected (the time away is already saved) */
  if(busy){setTimeout(check,1500);return}
  if(typeof window.enRecalc!=="function"&&(window._afkWait=(window._afkWait||0)+1)<20){setTimeout(check,1500);return}
  const el=pend;pend=0;try{catchUp(el)}catch(e){afkFix();console.error("AFK",e);try{toast("AFK error: "+(e&&e.message||e))}catch(_){}}}
