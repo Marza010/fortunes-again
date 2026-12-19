@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* DATA RESET v2: the account system is now Discord only and ALL old data + serials were reset. Every old local save is erased ONCE (only the device / multiplayer identity is kept). */
+try{if(localStorage.getItem("rngDataV")!=="2"){var __keep={rngDid:1,rngMPuid:1,rngMP:1,rngMPoff:1,rngMPmin:1,rngMPpriv:1,rngDataV:1},__ks=Object.keys(localStorage);for(var __i=0;__i<__ks.length;__i++){var __k=__ks[__i];if(__keep[__k])continue;if(/^(rng|fe_|gsPing)/.test(__k))localStorage.removeItem(__k)}localStorage.setItem("rngDataV","2")}}catch(e){}
+</script>
 <script>window.addEventListener("error",function(e){if(e&&/Unexpected token .</.test(e.message||"")){e.preventDefault();e.stopImmediatePropagation()}},true);</script>
 <script>try{Object.keys(localStorage).forEach(k=>{if(!/^rng/.test(k))return;const v=localStorage.getItem(k);if(v&&(v.includes('"Dataminer I"')||v.includes('"Dataminer"')))localStorage.setItem(k,v.split('"Dataminer I"').join('"dataminer"').split('"Dataminer"').join('"dataminer"'))})}catch(e){}</script>
 <script>try{Object.keys(localStorage).forEach(k=>{if(!/^rng/.test(k))return;const v=localStorage.getItem(k);if(v&&v.includes('"SERENDIPITY'))localStorage.setItem(k,v.split('"SERENDIPITY').join('"+SERENDIPITY+'))})}catch(e){}</script>
@@ -458,6 +461,25 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 <style>.serials-disabled .snb{display:none!important}</style>
 </head>
 <body>
+<!-- PUBLIC-ROOM GATE: the game only runs while you are connected to the public room. Until then everything is paused and covered by this screen -->
+<style>#gate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(6,8,16,.97);color:#fff;font:600 15px system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+#gate .gc{max-width:340px;width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+#gate .gt{font-size:22px;font-weight:800}#gate .gs{font-size:13px;opacity:.75;line-height:1.45}
+#gate .gst{font-size:13px;min-height:18px;color:#8fd0ff}
+#gate button{border:0;border-radius:10px;padding:12px 18px;font:700 15px system-ui,sans-serif;color:#fff;background:#3b82f6;cursor:pointer;width:100%}
+#gate button:disabled{opacity:.55;cursor:default}</style>
+<div id="gate"><div class="gc"><div style="font-size:42px">🌐</div><div class="gt">Public room required</div><div class="gs">The game only works while you are connected to the public room. You can’t play until you connect.</div><div class="gst" id="gst">Not connected</div><button id="gbtn" type="button">Connect to the public room</button></div></div>
+<script>
+window.__gateOn=true;
+(function(){
+ var G=document.getElementById("gate"),ST=document.getElementById("gst"),B=document.getElementById("gbtn");
+ window.gateSync=function(msg){var on=true;try{on=!MP.id}catch(e){}window.__gateOn=on;G.style.display=on?"flex":"none";if(!on)return;var busy=false,txt=msg;try{busy=!!(MP.want||MP.ws);if(txt==null){var s=document.getElementById("mps");txt=s?s.textContent:""}}catch(e){}ST.textContent=txt||"Not connected";B.disabled=busy;B.textContent=busy?"Connecting…":"Connect to the public room"};
+ B.onclick=function(){try{mpLs("rngMPoff",null);MP.slot=1;MP.fail=0;MP.tries=0;MP.room="public";mpLs("rngMPpriv",null);mpConnect()}catch(e){console.warn("gate connect",e)}window.gateSync()};
+ /* keyboard: while the gate is up the game never sees a key */
+ ["keydown","keyup","keypress"].forEach(function(ev){window.addEventListener(ev,function(e){if(window.__gateOn&&!(e.target instanceof Node&&G.contains(e.target)))e.stopImmediatePropagation()},true)});
+ setInterval(function(){try{window.gateSync()}catch(e){}},500);
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <canvas id="c"></canvas>
@@ -549,10 +571,10 @@ let c="#16162b";try{const v=localStorage.getItem(key);if(/^#[0-9a-f]{6}$/i.test(
 <div id="svs"></div>
 <div id="bkm"><div class="bkc"><b>Backup &amp; reset</b>
 <span>Your account saves everything: inventory, enchants, clovers, Index, achievements, rolls, stats and settings. Log out clears this device after saving; log in again and everything comes back.</span>
-<input class="acn" type="text" maxlength="20" placeholder="Name" autocomplete="username" autocapitalize="off" spellcheck="false">
-<input class="acp" type="password" maxlength="64" placeholder="Password (6+ characters)" autocomplete="current-password" autocapitalize="off" spellcheck="false">
-<button type="button" class="acin">Log in</button>
-<button type="button" class="acup">Sign up</button>
+<input class="acn" type="text" maxlength="20" placeholder="Name" autocomplete="username" autocapitalize="off" spellcheck="false" style="display:none">
+<input class="acp" type="password" maxlength="64" placeholder="Password (6+ characters)" autocomplete="current-password" autocapitalize="off" spellcheck="false" style="display:none">
+<button type="button" class="acin">Login with Discord</button>
+<button type="button" class="acup" style="display:none">Sign up</button>
 <button type="button" class="acsv" style="display:none">Save to account</button>
 <button type="button" class="acld" style="display:none">Load from account</button>
 <button type="button" class="acout" style="display:none">Log out</button>
@@ -1946,7 +1968,7 @@ function mkStrip(nc){
  return S}
 // one strip, one arrow: with n bulk rolls the n cards closest to the arrow are the rolls
 let ROLLPREV=null;
-function roll(f){
+function roll(f){if(window.__gateOn)return;
  if(busy)return;busy=true;$("rb").disabled=true;try{ac()}catch(_){}
  const unlock=()=>{busy=false;$("rb").disabled=false};{const q=f==null&&!ADFIX&&window.fxrTake?window.fxrTake():null;if(q){window._fxO=q;ADFIX=true;FXL=!!q.legit}else FXL=!!(ADFIX&&f==null&&window.ADFXL)}/* FIXED ROLL: either my own (admin panel) or one an admin sent me; FXL = legit (counts like a normal roll) */
  const CL0=CLV&&!window.DIM2&&f==null&&!window._afkShow&&!ADFIX&&!window.HC?CLV:null,CLW=CL0&&CL0.a==="m"&&window.clvLast?window.clvLast():null,SPR0=!CL0&&!window.DIM2&&f==null&&!window._afkShow&&!ADFIX&&!window.HC&&window.sprRoll?window.sprRoll():null;let CL=CLW?{m:CLW.m,v:CLW.v,a:CLW.a,adm:CLW.adm}:CL0||SPR0;window.qNoRoll=(SPR0&&SPR0.adm)?1:0;/* clovers (admin or not) are always normal rolls with a normal serial */if(CL0){CLV=null;try{window.clvUsed&&window.clvUsed(CL0,CL)}catch(_){}}// a clover is used up by the next real roll
@@ -3347,8 +3369,8 @@ function step(){
  const mv=K.r-K.l,wd=!P.air&&WORLD.inRiver(P.x);P.vx+=(mv*4.6*ZC*(wd?.72:1)*(eq&&secName()==="Slim Shady"?1.5:1)-P.vx)*.22;if(mv)P.dir=mv;if(wd&&Math.abs(P.vx)>1&&P.f%5===0)WORLD.splash();
  {const tx0=Math.max(15,Math.min(WW-15,P.x+P.vx)),tx1=WORLD.wall(P.x,tx0,P.y);if(tx1!==tx0)P.vx=0;P.x=tx1}WORLD.mine();
  const GG=GY+WORLD.h(P.x);if(!P.air){const sp=WORLD.perch(P.x,P.y);if(sp!==null)P.y=sp;else if(Math.abs(P.y-GG)<=18)P.y=GG}// walk up and down slopes
- if((K.j||K.jb>performance.now())&&!P.air){K.jb=0;P.vy=-11.8*Math.sqrt(ZC);P.air=true;puff(5,P.x,P.y)}/* K.jb = jump buffer: a quick key tap (down+up inside one frame) or a press just before landing still jumps */
- const py=P.y,was=P.air;P.vy+=.56;P.y+=P.vy;P.air=true;
+ if((K.j||K.jb>performance.now())&&!P.air){K.jb=0;P.vy=-11.8*Math.sqrt(ZC)*(window.DIM2?.78:1);P.air=true;puff(5,P.x,P.y)}/* Dimension 2 (the Moon): low gravity, longer floaty jumps *//* K.jb = jump buffer: a quick key tap (down+up inside one frame) or a press just before landing still jumps */
+ const py=P.y,was=P.air;P.vy+=window.DIM2?.25:.56;P.y+=P.vy;P.air=true;
  if(P.vy>=0){
   if(P.y>=GG){P.y=GG;P.vy=0;P.air=false}
   else for(const p of PL)if(P.x>p[0]-4&&P.x<p[0]+p[2]+4&&py<=p[1]&&P.y>=p[1]){P.y=p[1];P.vy=0;P.air=false;break}
@@ -10332,8 +10354,7 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
   }else{
    g.save();g.beginPath();g.rect(-80,-44,170,44);g.clip();
    {const bg=g.createLinearGradient(0,-36,0,-12);bg.addColorStop(0,R1);bg.addColorStop(.35,R2);bg.addColorStop(1,R3);g.fillStyle=bg;g.strokeStyle=RD;g.lineWidth=1.8;
-    g.beginPath();g.moveTo(-68,-13);g.lineTo(-70,-27);g.quadraticCurveTo(-66,-34,-56,-35);g.lineTo(-28,-36);g.lineTo(24,-36);g.quadraticCurveTo(54,-36,70,-35.5);g.quadraticCurveTo(83,-35,84,-22);g.lineTo(84,-16);g.quadraticCurveTo(83,-12,76,-12.5);g.lineTo(-64,-12.5);g.quadraticCurveTo(-68,-12.5,-68,-13);g.closePath();g.fill();g.stroke()}
-   g.fillStyle=SL;for(const wx of[-40,36]){g.beginPath();g.arc(wx,-16,19.5,0,T);g.fill()}
+    g.beginPath();g.moveTo(-68,-13);g.lineTo(-70,-27);g.quadraticCurveTo(-66,-34,-56,-35);g.lineTo(-28,-36);g.lineTo(24,-36);g.quadraticCurveTo(54,-36,70,-35.5);g.quadraticCurveTo(83,-35,84,-22);g.lineTo(84,-16);g.quadraticCurveTo(83,-12,76,-12.5);g.lineTo(-64,-12.5);g.quadraticCurveTo(-68,-12.5,-68,-13);g.closePath();g.fill();g.stroke();g.save();g.clip();g.fillStyle=SL;for(const wx of[-40,36]){g.beginPath();g.arc(wx,-16,19.5,0,T);g.fill()}g.restore()}/* wheel arches only cut into the body (clipped to it), so no half dark circles hang under the car */
    ln(alpha(R1,.9),1.8,-62,-33,20,-34.5);ln(alpha(WH,.35),1,-50,-31,10,-32);// belt highlight
    ln(R3,1.4,-26,-35,-24,-18);ln(R3,1.4,8,-35,6,-19);box(-6,-31,2,-29,RD);// door seams, handle
    box(-70,-27,-66,-21,C("#ff2a3a"));// tail light
@@ -10706,24 +10727,38 @@ try{{const KEYS=[GAME_SAVE_KEY,"rngUnl","rngUnlV","rngSet","rngEnch","rngEnUnl",
  try{const AB=((()=>{try{return typeof WS_URL==="string"?WS_URL:""}catch(_){return""}})()||"wss://fe-multiplayer.bootlegfortunesend.workers.dev").replace(/^ws/,"http").replace(/[?#].*$/,"").replace(/\/+$/,""),AK="rngAcct",an=q("acn"),ap=q("acp"),ast=q("acst"),rl=()=>typeof rolls==="number"?rolls:0;
   let A=null,lastUp="",busy=false,stopAuto=false;try{A=JSON.parse(localStorage.getItem(AK)||"null");if(!A||!A.name||!A.tok)A=null}catch(_){A=null}
   /* ANTI-DUPE: the local progress remembers which account it belongs to (set when it is saved to / loaded from an account). It can only be saved to THAT account: logging out and creating (or logging into) another account never copies it. "Reset all data" frees it. */
-const OWK="rngAcctOwner",own=()=>{try{const v=localStorage.getItem(OWK);return v&&v!=="-"?v:null}catch(_){return null}},setOwn=n=>{try{localStorage.setItem(OWK,n)}catch(_){}},mine=n=>{const o=own();return!o||o.toLowerCase()===String(n).toLowerCase()},foreign=()=>"This progress already belongs to account \u201c"+own()+"\u201d, so it can't be copied to another account. Log in to \u201c"+own()+"\u201d, or use Reset all data to start a new account.";
+const OWK="rngAcctOwner",own=()=>{try{const v=localStorage.getItem(OWK);return v&&v!=="-"?v:null}catch(_){return null}},setOwn=n=>{try{localStorage.setItem(OWK,n)}catch(_){}},mine=n=>{const o=own();return!o||o.toLowerCase()===String(n).toLowerCase()},foreign=()=>"This progress already belongs to account \u201c"+dnOf(own())+"\u201d, so it can't be copied to another account. Log in to \u201c"+dnOf(own())+"\u201d, or use Reset all data to start a new account.";
 try{if(A&&localStorage.getItem(OWK)===null)setOwn(A.name)}catch(_){}// accounts already logged in before this fix own the current progress
   const asv=()=>{try{if(A)localStorage.setItem(AK,JSON.stringify(A));else localStorage.removeItem(AK)}catch(_){}},st=t=>{ast.textContent=t},lwk=n=>"rngWv_"+String(n).toLowerCase(),lwv=n=>{try{return+localStorage.getItem(lwk(n))||0}catch(_){return 0}},setLw=(n,w)=>{try{localStorage.setItem(lwk(n),String(w|0))}catch(_){}},
   api=async(p,b,ka)=>{let r;try{r=await fetch(AB+"/acct/"+p,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({did:window.fxDid&&window.fxDid()},b)),keepalive:!!ka})}catch(e){return{err:"net",info:"no connection / blocked: "+(e&&e.message||e)}}let t="";try{t=await r.text();const j=JSON.parse(t);if(j&&j.hcw!=null)window.__hcw=j.hcw;return j}catch(e){return{err:"net",info:"HTTP "+r.status+" "+t.slice(0,100)}}},
   er=r=>errT(r.err)+(r.info?" ["+r.info+"]":""),
-  errT=e=>({net:"Server unreachable. Is the Worker updated?",exists:"That name is already taken.",badname:"Name: 3-20 letters, numbers, _ . -",badpw:"Password: 6-64 characters.",badlogin:"Wrong name or password.",locked:"Too many wrong passwords. Try again in 5 minutes.",auth:"Session expired. Log in again.",older:"The cloud save is further ahead than this device. Use Load from account, or Save to account to overwrite it.",toobig:"The save is too big.",bad:"The server refused the request.",server:"Server error.",banned:"You are banned from this game."}[e]||"Error: "+e),
-  ui=()=>{an.style.display=ap.style.display=q("acin").style.display=q("acup").style.display=A?"none":"";q("acsv").style.display=q("acld").style.display=q("acout").style.display=A?"":"none";if(A&&!ast.textContent)st("Logged in as "+A.name+".")},
+  errT=e=>({discord:"Discord login failed. Try again.",denied:"Discord login was cancelled.",expired:"The Discord login expired. Try again.",net:"Server unreachable. Is the Worker updated?",exists:"That name is already taken.",badname:"Name: 3-20 letters, numbers, _ . -",badpw:"Password: 6-64 characters.",badlogin:"Wrong name or password.",locked:"Too many wrong passwords. Try again in 5 minutes.",auth:"Session expired. Log in again.",older:"The cloud save is further ahead than this device. Use Load from account, or Save to account to overwrite it.",toobig:"The save is too big.",bad:"The server refused the request.",server:"Server error.",banned:"You are banned from this game."}[e]||"Error: "+e),
+  ui=()=>{an.style.display=ap.style.display=q("acup").style.display="none";q("acin").style.display=A?"none":"";q("acsv").style.display=q("acld").style.display=q("acout").style.display=A?"":"none";if(A&&!ast.textContent)st("Logged in as "+dnOf(A.name)+".")},
   hz=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))|0;return x.length+":"+(h>>>0)},
   /* anti-dupe: this device may only save / trade if the cloud save is still exactly the one it last saved or loaded (nobody changed the account from another device) */
   inSync=async()=>{if(!A)return true;const r=await api("load",{name:A.name,tok:A.tok});if(r.err==="auth"){A=null;asv();ui();return true}if(!r.ok){st(er(r));return false}if((r.wv||0)>(A.wv||0)){setLw(A.name,r.wv);const a=A;A=null;asv();ui();try{api("logout",{name:a.name,tok:a.tok},true)}catch(_){}st("This account was reset by an admin. Clearing this device…");window.admWipeRecv({},{name:"Admin"});return false}if(r.none)return true;if(A.sync&&typeof r.data==="string"&&hz(r.data)===A.sync)return true;stopAuto=true;const m="This account was changed from another device. Auto-save is paused: use Load from account (or Save to account to overwrite).";st(m);try{toast(m)}catch(_){}return false},
   up=async force=>{if(!A||busy)return false;if(!mine(A.name)){stopAuto=true;st(foreign());return false}busy=true;try{const d=await make();if(!force&&d===lastUp)return true;if(!force&&!(await inSync()))return false;const r=await api("save",{name:A.name,tok:A.tok,data:d,rolls:rl(),force:force?1:0,wv:A.wv||0,sns:window.snHeld?window.snHeld():undefined});if(r.ok){lastUp=d;A.sync=hz(d);if(r.wv!=null){A.wv=r.wv;setLw(A.name,r.wv)}asv();setOwn(A.name);if(r.dead&&window.snDead)window.snDead(r.dead);return true}if(r.err==="wiped"){setLw(A.name,r.wv);const a=A;A=null;asv();ui();try{api("logout",{name:a.name,tok:a.tok},true)}catch(_){}st("This account was reset by an admin. Clearing this device…");await window.admWipeRecv({},{name:"Admin"});return false}if(r.err==="auth"){A=null;asv();ui()}if(r.err==="older")stopAuto=true;st(er(r));return false}catch(e){st("Could not save.");return false}finally{busy=false}};
-  q("acin").onclick=async()=>{const n=an.value.trim(),p=ap.value;if(!n||!p){st("Enter name and password.");return}st("Logging in…");const r=await api("login",{name:n,pw:p});if(!r.ok){st(er(r));return}if((r.wv||0)>lwv(r.name)){setLw(r.name,r.wv);if(own()&&own().toLowerCase()===r.name.toLowerCase()){ap.value="";st("This account was reset by an admin. Clearing this device…");try{api("logout",{name:r.name,tok:r.tok},true)}catch(_){}A=null;await window.admWipeRecv({},{name:"Admin"});return}}ap.value="";A={name:r.name,tok:r.tok,wv:r.wv||0};asv();setLw(r.name,r.wv||0);stopAuto=!!r.has;ui();
+  /* ---- LOGIN WITH DISCORD (OAuth2 on the Worker). The Worker never gives the session in the URL: it gives a one-time code, and only THIS browser (which keeps the secret "verifier") can exchange it for the session ---- */
+  const dnOf=k=>{try{return localStorage.getItem("rngDn_"+String(k).toLowerCase())||String(k)}catch(_){return String(k)}},setDn=(k,d)=>{try{if(d)localStorage.setItem("rngDn_"+String(k).toLowerCase(),String(d))}catch(_){}},
+  b64u=u=>btoa(String.fromCharCode.apply(null,u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),
+  sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join(""),
+  finish=async r=>{const D=r.dn||r.name;
+   if((r.wv||0)>lwv(r.name)){setLw(r.name,r.wv);if(own()&&own().toLowerCase()===r.name.toLowerCase()){st("This account was reset by an admin. Clearing this device…");try{api("logout",{name:r.name,tok:r.tok},true)}catch(_){}A=null;await window.admWipeRecv({},{name:"Admin"});return}}
+   A={name:r.name,tok:r.tok,wv:r.wv||0,dn:D};setDn(r.name,D);asv();setLw(r.name,r.wv||0);stopAuto=!!r.has;ui();
    if(r.has){const fresh=rl()===0&&(()=>{try{return inv.length===0}catch(_){return true}})();
-    if(fresh){st("Logged in as "+r.name+". Loading your data…");let ld=null,o=null;try{ld=await api("load",{name:A.name,tok:A.tok});if(ld&&ld.ok&&!ld.none&&typeof ld.data==="string")o=await read(ld.data)}catch(e){o=null}
+    if(fresh){st("Logged in as "+D+". Loading your data…");let ld=null,o=null;try{ld=await api("load",{name:A.name,tok:A.tok});if(ld&&ld.ok&&!ld.none&&typeof ld.data==="string")o=await read(ld.data)}catch(e){o=null}
      if(o){A.sync=hz(ld.data);asv();setOwn(A.name);stopAuto=false;replace(o);return}}
-    st("Logged in as "+r.name+". Cloud save found ("+(+r.rolls||0).toLocaleString("en-US")+" rolls). Tap Load from account to use it; auto-save is paused until you load or save.")}
-   else{st("Logged in as "+r.name+". Saving…");if(await up(true))st("Logged in as "+r.name+". Your progress is saved to the account.")}};
-  q("acup").onclick=async()=>{const n=an.value.trim(),p=ap.value;if(!n||!p){st("Enter a name and a password.");return}if(!mine(n)){st(foreign());return}st("Creating account…");const r=await api("register",{name:n,pw:p});if(!r.ok){st(er(r));return}ap.value="";A={name:r.name,tok:r.tok,wv:r.wv||0};asv();setLw(r.name,r.wv||0);stopAuto=false;ui();st("Account created. Saving…");if(await up(true))st("Account created. Your progress is saved. Remember your password: it cannot be recovered.")};
+    st("Logged in as "+D+". Cloud save found ("+(+r.rolls||0).toLocaleString("en-US")+" rolls). Tap Load from account to use it; auto-save is paused until you load or save.")}
+   else{st("Logged in as "+D+". Saving…");if(await up(true))st("Logged in as "+D+". Your progress is saved to the account.")}};
+  q("acin").onclick=async()=>{try{const v=b64u(crypto.getRandomValues(new Uint8Array(32)));localStorage.setItem("rngDcV",JSON.stringify({v,t:Date.now()}));const ch=await sha(v);st("Opening Discord…");location.href=AB+"/acct/discord/start?ch="+ch+"&did="+encodeURIComponent((window.fxDid&&window.fxDid())||"")+"&ret="+encodeURIComponent(location.href.split("#")[0])}catch(e){st("Could not start the Discord login.")}};
+  /* back from Discord: the page opens with #dcode=... (or #derr=...) */
+  const dcBack=async()=>{const h=location.hash||"",m=/[#&]dcode=([A-Za-z0-9]{20,80})/.exec(h),e=/[#&]derr=([a-z_]{1,20})/.exec(h);if(!m&&!e)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}
+   if(e){st(errT(e[1]));try{toast(errT(e[1]))}catch(_){}return}
+   let v=null;try{const o=JSON.parse(localStorage.getItem("rngDcV")||"null");if(o&&Date.now()-o.t<900000)v=o.v;localStorage.removeItem("rngDcV")}catch(_){}
+   if(!v){st(errT("expired"));return}
+   st("Logging in with Discord…");const r=await api("discord/exchange",{code:m[1],v});if(!r.ok){st(er(r));try{toast(er(r))}catch(_){}return}
+   await finish(r);try{toast("Logged in as "+(r.dn||r.name))}catch(_){}};
+  setTimeout(dcBack,1500);
   sure(q("acsv"),"Save to account",async()=>{st("Saving…");stopAuto=false;if(await up(true))st("Saved to your account.")});
   sure(q("acld"),"Load from account",async()=>{if(!A)return;st("Loading…");const r=await api("load",{name:A.name,tok:A.tok});if(!r.ok){if(r.err==="auth"){A=null;asv();ui()}st(er(r));return}if(r.none){st("No cloud save yet. Tap Save to account first.");return}let o;try{o=await read(r.data)}catch(e){st("The cloud save is invalid. Nothing was changed.");return}A.sync=hz(r.data);asv();setOwn(A.name);replace(o)});
   q("acout").onclick=async()=>{if(!A||window._outBusy)return;window._outBusy=true;try{
@@ -10959,11 +10994,11 @@ label:has(#mpu),label:has(#mpn){display:none!important}
 }catch(__e){console.error("[init-guard]",__e)}
 const mpEl=id=>document.getElementById(id);
 function mpFeed(t,rare){if(mpPubChat()){mpCWAdd(t,rare);return}const f=mpEl("mpf");if(!f)return;const d=document.createElement("div");d.textContent=t;f.appendChild(d);while(f.children.length>6)f.removeChild(f.firstChild);setTimeout(()=>{try{d.remove()}catch(e){}},8000)}
-function mpStatus(t){const s=mpEl("mps");if(s)s.textContent=t}
+function mpStatus(t){const s=mpEl("mps");if(s)s.textContent=t;try{window.gateSync&&gateSync(t)}catch(e){}}
 function mpUI(){
  const on=!!MP.id,n=MP.players.size+(on?1:0),b=mpEl("mpb");
  b.classList.toggle("on",on);b.textContent=on?"🌐 "+n:"🌐";
- mpEl("mpc").textContent=(MP.want||MP.ws)?"Disconnect":"Connect";mpCWSync();
+ mpEl("mpc").textContent=(MP.want||MP.ws)?"Disconnect":"Connect";mpCWSync();try{window.gateSync&&gateSync()}catch(e){}
  if(on){mpStatus("● Connected · room “"+MP.room+"” · "+n+" online");mpEl("mpl").textContent=[MP.name+" (you)",...[...MP.players.values()].map(r=>r.name)].join(" · ")}else mpEl("mpl").textContent="";
 }
 
@@ -11277,7 +11312,7 @@ try{if(/[?&]stanza=/.test(location.search)||!mpLs("rngMPoff"))setTimeout(mpConne
 }catch(__e){console.error("[init-guard]",__e)}// silent connection for global features
 // ===== SERIALS: your serial = how many of that aura + variant have been rolled globally when you rolled it (server counter while online, local counter offline) =====
 var SN_ENABLED=true;/* serial system active (var: loadWholeGame() runs before this line and must not hit the temporal dead zone) */
-const SN_EP_HC=4,snEp=o=>o&&o.hc?SN_EP_HC:SN_EP;/* HARDCORE serials restarted from #1: older hardcore auras show "old" */const SN_EP=3;/* serial epoch: serials of auras accepted from this version on restart from #1 */
+const SN_EP_HC=6,snEp=o=>o&&o.hc?SN_EP_HC:SN_EP;/* HARDCORE serials restarted from #1: older hardcore auras show "old" */const SN_EP=5;/* serial epoch: serials of auras accepted from this version on restart from #1 */
 const SN={loc:{},base:{},pend:new Map(),q:[],rid:1};try{SN.base=JSON.parse(localStorage.getItem("rngSnBase3")||"{}")||{}}catch(e){}
 try{SN.loc=JSON.parse(localStorage.getItem("rngSerials3")||"{}")||{}}catch(e){}
 const SNA={by:new Map()};/* admin side: remote inventories received, per player id */
@@ -11436,7 +11471,7 @@ function songLoop(t){try{
   if(a.paused){if(t-o.T>600){o.T=t;songSync(o,a,rt,true,t);const p=a.play();if(p&&p.catch)p.catch(()=>{})}}else songSync(o,a,rt,false,t)}
 }catch(e){}}
 var _lerr=0;function loop(t){try{loop0(t)}catch(e){if(_lerr++<5)console.error("[loop]",e);try{LT=t}catch(_){}requestAnimationFrame(loop)}}
-function loop0(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */try{step()}catch(e){if(_lerr++<5)console.error("[step]",e)}try{draw()}catch(e){if(_lerr++<5)console.error("[draw]",e)}try{bootLolSnd(t);youSnd(t);songLoop(t)}catch(e){if(_lerr++<5)console.error("[snd]",e)}
+function loop0(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */try{if(!window.__gateOn)step()}catch(e){if(_lerr++<5)console.error("[step]",e)}try{draw()}catch(e){if(_lerr++<5)console.error("[draw]",e)}try{bootLolSnd(t);youSnd(t);songLoop(t)}catch(e){if(_lerr++<5)console.error("[snd]",e)}
  if(LT&&!document.hidden){const d=t-LT;
   if(typeof busy!=="undefined"&&busy)GRACE=t+4000;
   if(d<250&&t>GRACE){LE+=(Math.min(d,100)-LE)*.06;LS++;
