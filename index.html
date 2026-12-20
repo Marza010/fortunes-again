@@ -11868,7 +11868,7 @@ function fxRunic(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,
   for(let k=0;k<2;k++){const t=(nw*.28+k*.5+sd*.17)%1;glow(ax+(bx-ax)*t,ay+(by-ay)*t,9,WW,.9)}},
  ring=(c,half)=>{const a0=half?0:Math.PI,a1=a0+Math.PI,rx=c.r*3,ry=c.r*.9;
   for(const[m,w,col,al]of[[1,c.r*.5,F1,.28],[1,c.r*.2,F2,.95],[1,c.r*.07,WW,.9],[1.28,c.r*.1,F2,.6]]){g.strokeStyle=alpha(col,al);g.lineWidth=Math.max(1,w);g.beginPath();g.ellipse(c.x,c.y,rx*m,ry*m,c.t,a0,a1);g.stroke()}
-  for(let k=0;k<2;k++){const a=nw*1.5+k*Math.PI+c.x;if((Math.sin(a)>=0)===!!half){const ex=Math.cos(a)*rx,ey=Math.sin(a)*ry,cs=Math.cos(c.t),sn=Math.sin(c.t),px=c.x+ex*cs-ey*sn,py=c.y+ex*sn+ey*cs;glow(px,py,c.r*.9,WW,.9);spark(px,py,c.r*.28,WW)}}},
+  for(let k=0;k<2;k++){const a=nw*.8+k*Math.PI+c.t*9;/* constant offset per crystal (it used c.x, which changes while walking, so the white circles sped up) */if((Math.sin(a)>=0)===!!half){const ex=Math.cos(a)*rx,ey=Math.sin(a)*ry,cs=Math.cos(c.t),sn=Math.sin(c.t),px=c.x+ex*cs-ey*sn,py=c.y+ex*sn+ey*cs;glow(px,py,c.r*.9,WW,.9);spark(px,py,c.r*.28,WW)}}},
  crystal=(c,i)=>{const r=c.r,pl=1+Math.sin(nw*2.2+i*1.7)*.07;
   glow(c.x,c.y,r*5.5*pl,F1,.5);glow(c.x,c.y,r*2.4,W,.75);
   ring(c,0);
@@ -12126,11 +12126,11 @@ function d2Flip(fn){
  g.save();g.translate(x,0);g.scale(-1,1);g.translate(-x,0);
  g.fillText=function(t,a,b,c){this.save();this.translate(a,0);this.scale(-1,1);this.translate(-a,0);try{c===undefined?ft.call(this,t,a,b):ft.call(this,t,a,b,c)}finally{this.restore()}};
  g.strokeText=function(t,a,b,c){this.save();this.translate(a,0);this.scale(-1,1);this.translate(-a,0);try{c===undefined?st.call(this,t,a,b):st.call(this,t,a,b,c)}finally{this.restore()}};
- P.dir=1;P.vx=-ov;window.d2Mir=1;
+ P.dir=1;P.vx=-ov;window.d2Mir=1;const otd=TD;TD=1;/* TD (turn direction, used by PRISMAGOD wings/sword etc.) must follow the mirrored canvas too, otherwise it flips twice and the aura does not turn */
  try{if(typeof trail!=="undefined"&&Array.isArray(trail)){tr=trail.map(q=>q.x);trail.forEach(q=>{q.x=2*px-q.x})}}catch(e){tr=null}
  try{if(typeof LEANN==="number"){ol=LEANN;LEANN=-LEANN}}catch(e){ol=null}
  try{fn()}finally{
-  P.dir=od;P.vx=ov;window.d2Mir=0;
+  P.dir=od;P.vx=ov;window.d2Mir=0;TD=otd;
   try{if(tr)trail.forEach((q,i)=>{q.x=tr[i]})}catch(e){}
   try{if(ol!==null)LEANN=ol}catch(e){}
   delete g.fillText;delete g.strokeText;g.restore()}
@@ -13158,16 +13158,20 @@ const ABASS={"P E R L I C A":1.5,"TON 618":1.5,"PRISMAGOD":1.5},ARATE={"PRISMAGO
 function songBassOf(e){try{if(!e)return 1;const b=ABASS[auraNm(e.k)]||1,v=(e.v==null||e.v<0||!V[e.v])?1:(VBASS[vname(e.v)]||1);return b*v}catch(_){return 1}}
 function songBass(a,m){try{
  let n=a._bn;
+ if(n===false)return;/* this element cannot be routed through Web Audio (see console) */
  if(!n&&!(m>1))return;
  const ctx=AC||(window._bassCtx=window._bassCtx||new(window.AudioContext||window.webkitAudioContext)());
  if(ctx.state!=="running"){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{});if(!n)return}
  if(!n){
-  const src=ctx.createMediaElementSource(a),f=ctx.createBiquadFilter(),lim=ctx.createDynamicsCompressor();
-  f.type="lowshelf";f.frequency.value=180;f.gain.value=0;
-  lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.15;/* only catches peaks, so the boosted bass does not clip */
-  src.connect(f);f.connect(lim);lim.connect(ctx.destination);
-  n=a._bn={f,ctx,m:1}}
- if(n.m!==m){n.m=m;n.f.gain.setTargetAtTime(20*Math.log10(m),n.ctx.currentTime,.05)}
+  let src;try{src=ctx.createMediaElementSource(a)}catch(er){a._bn=false;console.warn("[bass] cannot route the song through Web Audio:",er&&er.message);return}
+  const f=ctx.createBiquadFilter(),pk=ctx.createBiquadFilter(),lim=ctx.createDynamicsCompressor();
+  f.type="lowshelf";f.frequency.value=260;f.gain.value=0;/* wide low shelf */
+  pk.type="peaking";pk.frequency.value=110;pk.Q.value=.9;pk.gain.value=0;/* extra thump */
+  lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.15;/* only catches peaks, so the boosted bass does not clip */
+  src.connect(f);f.connect(pk);pk.connect(lim);lim.connect(ctx.destination);
+  n=a._bn={f,pk,ctx,m:1};console.log("[bass] song routed through the bass filter, x"+m)}
+ if(n.m!==m){n.m=m;const db=Math.min(18,12*Math.log2(m)),T0=n.ctx.currentTime;/* x1.25 = +3.9 dB, x1.5 = +7, x2 = +12, x2.5 = +15.9, x3.75+ = +18 (max) */
+  n.f.gain.setTargetAtTime(db,T0,.05);n.pk.gain.setTargetAtTime(db*.5,T0,.05);console.log("[bass] x"+m+" = +"+db.toFixed(1)+" dB")}
 }catch(_){}}
 function songRateOf(e,zc){try{if(!e)return 1;const b=ARATE[auraNm(e.k)]||1;if(e.v==null||e.v<0||!V[e.v])return b;const n=vname(e.v);
  if(n==="unorthodox"){const z=Math.max(.25,Math.min(2,zc||1));return b*(.3+(z-.25)/1.75*1.2)}
