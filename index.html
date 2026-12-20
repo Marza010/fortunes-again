@@ -15001,8 +15001,8 @@ function lccOpen(){
   if(real.some(c=>!c||!(c.m<=LCC_MAX))||!(E.it.lcc>0)){try{toast("Something changed, try again")}catch(_){}close();return}
   busy=true;bGo.disabled=true;bGo.style.background="#a9a9a9";bCancel.style.opacity=".5";
   const adm=(window.itAdm&&window.itAdm("lcc"))||real.some(c=>c.adm)?1:0;
-  const iv=Math.floor(Math.random()*LCC_N);const ia=Math.floor(Math.random()*LCC_N);/* the 2nd pick can land on the same clover again */
-  const A0=real[iv],B0=real[ia],jp=ia===iv,/* JACKPOT: the SAME clover (same slot) is picked twice in a row -> luck x100; equal-looking but different clovers do not count */nc={id:E.cid++,m:window.lccLuck(A0.m,B0.m)*(jp?100:1),v:A0.v,a:B0.a};if(adm)nc.adm=1;
+  const iv=Math.floor(Math.random()*LCC_N);let ia;do{ia=Math.floor(Math.random()*LCC_N)}while(ia===iv);
+  const A0=real[iv],B0=real[ia],jp=A0.m===B0.m&&A0.v===B0.v&&(A0.a||"")===(B0.a||""),/* JACKPOT: the two picked clovers are identical -> luck x100 */nc={id:E.cid++,m:window.lccLuck(A0.m,B0.m)*(jp?100:1),v:A0.v,a:B0.a};if(adm)nc.adm=1;
   const ids=new Set(real.map(c=>c.id));
   E.it.lcc--;E.cl=E.cl.filter(c=>!ids.has(c.id));E.cl.push(nc);// everything is applied and saved NOW: closing the page during the animation cannot be abused
   try{save()}catch(_){}try{clvUi()}catch(_){}
