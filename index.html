@@ -13164,13 +13164,14 @@ function idxSong(name,vs){idxSongStop();try{const f=AURA_SONGS[name];if(!f||!SFX
 const VSPD={"bubblegum":2,"mint":1.4,"candycane":1.7,"rusty":0.75,"toxic":1.1,"sunset":0.9,"sakura":0.85,"mythril":0.95,"epic":1.9,"stormal":0.6,"ocean":1.2,"broken":0.8,"autumn":0.875,"jungle":0.925,"burger":0.8,"magma":1.05,"neon":1.15,"pixel":1.3,"banana":1.5,"aurora":0.825,"vampire":0.85,"lava":0.7,"plasma":1.25,"cyber":1.175,"error":0.925,"sheep":1.67,"phantom":0.5,"shit":0.9,"royal":0.85,"no":0.4,"nebula":1.15,"eclipse":0.775,"bronze":.95,"silver":.95,"amethyst":.95,"sapphire":.95,"emerald":.95,"ruby":.95,"shiny":.9,"midas":1,"chromatic":1.2,"spectral":1.7,"abyssal":.85,"dark":.65,"invisible":1.1,"bygone":.8,"flame":1.2,"overseer":.9,"tidal":1,"nautical":.7,"candy":1.8,"mythic":.9,"evil":.65,"divine":.75,"plot armor":1.35,"pearl":1.1};
 /* BASS BOOST by variant: the song of the aura gets its low frequencies multiplied (low-shelf filter, Web Audio). {SUPER} x1.25, {OMEGA} x1.5, INFINITE x1.75, COLOSSAL x2, {ASTRONOMIC} x2.25, U n i v e r s a l x2.5. The filter is only wired in when a boosted variant plays (needs a running AudioContext, otherwise the song stays as it is). */
 const VBASS={"super":1.25,"omega":1.5,"infinite":1.75,"colossal":2,"astronomic":2.25,"u n i v e r s a l":2.5};
-const ABASS={"P E R L I C A":1.5,"P R I M O R D I A L":1.5,"TON 618":1.5,"PRISMAGOD":1.5,"{The Honored}":1.5,"UNOBTAINABLE":1.5},ARATE={"PRISMAGOD":1.1,"D O P A M I N E":1.1};/* ARATE: base speed/pitch of the aura song, it multiplies with the variant speed (PRISMAGOD Shiny = 1.1 x 0.9) *//* base bass of the aura itself: it multiplies with the variant (e.g. P E R L I C A {SUPER} = 1.5 x 1.25) */
+const ABASS={"P E R L I C A":1.5,"P R I M O R D I A L":1.5,"TON 618":1.5,"PRISMAGOD":1.5,"{The Honored}":3,"UNOBTAINABLE":1.5},ARATE={"PRISMAGOD":1.1,"D O P A M I N E":1.1};/* ARATE: base speed/pitch of the aura song, it multiplies with the variant speed (PRISMAGOD Shiny = 1.1 x 0.9) *//* base bass of the aura itself: it multiplies with the variant (e.g. P E R L I C A {SUPER} = 1.5 x 1.25) */
 function songBassOf(e){try{if(!e)return 1;const b=ABASS[e.n!==undefined?e.n:auraNm(e.k)]||1,v=(e.v==null||e.v<0||!V[e.v])?1:(VBASS[vname(e.v)]||1);return b*v}catch(_){return 1}}
 function songBass(a,m){try{
  /* "bass boosted" meme sound: huge low shelf + sub thump, then a soft-clipping waveshaper (the distorted, crushed, ultra loud bass) and a limiter. The higher the multiplier the heavier it gets: x1.25 = +4 dB bass, x1.5 = +6, x2 = +10, x2.5 = +14, x3.75 = +18 (max), distortion grows with it */
  let n=a._bn;
+ const LG=/(^|\/)the-honored\.mp3/i.test(a.src||"")?2:1;/* The Honored: song twice as loud */
  if(n===false)return;/* this element cannot be routed through Web Audio (see console) */
- if(!n&&!(m>1))return;
+ if(!n&&!(m>1)&&LG===1)return;
  const ctx=AC||(window._bassCtx=window._bassCtx||new(window.AudioContext||window.webkitAudioContext)());
  if(ctx.state!=="running"){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{});if(!n)return}
  if(!n){
@@ -13181,10 +13182,10 @@ function songBass(a,m){try{
   ws.oversample="4x";pg.gain.value=1;
   lim.threshold.value=-1;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;
   src.connect(f);f.connect(pk);pk.connect(ws);ws.connect(pg);pg.connect(lim);lim.connect(ctx.destination);
-  n=a._bn={f,pk,ws,pg,ctx,m:-1};console.log("[bass] song routed through the bass boost, x"+m)}
- if(n.m!==m){n.m=m;const db=m<=1?0:Math.min(18,Math.max(2,4+8*(m-1.25))),T0=n.ctx.currentTime;
+  n=a._bn={f,pk,ws,pg,ctx,m:-1,lg:LG};console.log("[bass] song routed through the bass boost, x"+m)}
+ if(n.m!==m||n.lg!==LG){n.m=m;n.lg=LG;const db=m<=1?0:Math.min(18,Math.max(2,4+8*(m-1.25))),T0=n.ctx.currentTime;
   n.f.gain.setTargetAtTime(db,T0,.05);n.pk.gain.setTargetAtTime(db*.6,T0,.05);
-  if(m>1){const k=1+.75*(m-1),N=2048,c=new Float32Array(N),th=Math.tanh(k);for(let i=0;i<N;i++){const x=i*2/(N-1)-1;c[i]=Math.tanh(k*x)/th}n.ws.curve=c;n.pg.gain.value=1.08}else{n.ws.curve=null;n.pg.gain.value=1}
+  if(m>1){const k=1+.75*(m-1),N=2048,c=new Float32Array(N),th=Math.tanh(k);for(let i=0;i<N;i++){const x=i*2/(N-1)-1;c[i]=Math.tanh(k*x)/th}n.ws.curve=c;n.pg.gain.value=1.08*LG}else{n.ws.curve=null;n.pg.gain.value=LG}
   console.log("[bass] x"+m+" = +"+db.toFixed(0)+" dB bass")}
 }catch(_){}}
 function songRateOf(e,zc){try{if(!e)return 1;const b=ARATE[e.n!==undefined?e.n:auraNm(e.k)]||1;if(e.v==null||e.v<0||!V[e.v])return b;const n=vname(e.v);
