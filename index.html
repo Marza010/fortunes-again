@@ -3007,7 +3007,11 @@ function cvFt(x,y,txt,col,l){const gap=17/ZM,hw=(String(txt).length*7+10)/ZM/2;
 function cvHit(c){const now=performance.now();if(!c||c.dead)return;c.hit=now;c.hp-=1+((window.achPctC?window.achPctC():0)/100);c.sh=1;{const f=1-c.hp/c.max;cvChips(c,4+Math.round(f*10),f>.6?1:0)}
  if(c.hp<=0){c.dead=now;try{window.qEv&&window.qEv("cry")}catch(_){}try{window.achCry&&window.achCry()}catch(_){}cryMark(c.t);cvChips(c,26,1);const T=CRYT[c.t],r=(window.crystalDrop&&window.crystalDrop(T.luck,T.n))||[],q=cvCenter(c);if(c.t==="christmas"&&window.xmasAdd){window.xmasAdd(250,T.n);r.push({txt:"+250 \u{1F384} Christmas Points",col:"#ff6b6b"})}r.forEach((z,j)=>cvFt(q.x,q.y-34*c.s,z.txt,z.col,110+j*6))}}
 // pointer input: tap = 1 hit, hold still = a hit every 0.4 s; dragging still pans the camera
-function tapDown(cx,cy,id){if(HD&&HD.id!==id){HD.moved=true;return}HD={id,x:cx,y:cy,t:performance.now(),n:0,moved:false}}
+function tapDown(cx,cy,id){const now=performance.now();
+ /* AUTOCLICKER: never lose a click. A second finger only cancels the tap while the first one is really still down (pinch); a stale press whose pointerup never arrived (autoclickers use a new pointer id for every tap) is dropped, and a press repeated on the same id without a pointerup still counts as the click it was. */
+ if(HD&&HD.id!==id&&now-HD.t<1200){HD.moved=true;return}
+ if(HD&&HD.id===id&&!HD.moved&&!HD.n)cvHit(cvPick(HD.x,HD.y,16));
+ HD={id,x:cx,y:cy,t:now,n:0,moved:false}}
 function tapMove(cx,cy,id,mouse){if(HD&&HD.id===id&&Math.hypot(cx-HD.x,cy-HD.y)>10)HD.moved=true;if(mouse&&!HD)HOV=cvPick(cx,cy,6)}
 function tapUp(id,ok){if(!HD||HD.id!==id)return;const h=HD;HD=null;if(ok&&!h.moved&&!h.n)cvHit(cvPick(h.x,h.y,16))}
 function mine(){const now=performance.now();
