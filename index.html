@@ -9126,11 +9126,12 @@ function fxTon(tm,fr){
   rn=n=>{const q=Math.sin(n*127.1+311.7)*43758.5453;return q-Math.floor(q)},
   glow=(px,py,r,c,a)=>{const q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,alpha(c,a));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(px,py,r,0,T);g.fill()},
   add=fn=>{g.save();g.globalCompositeOperation=LO();fn();g.restore()},
-  hx=x+8,hy=y-142+Math.sin(t*1.1)*4,R=60,TILT=-.2,pul=.5+.5*Math.sin(t*1.9),
+  hx=x+8,hy=y-262+Math.sin(t*1.1)*4,R=60,TILT=-.2,SCL=3,inSc=false,sc=fn=>{if(inSc){fn();return}inSc=true;g.save();g.translate(hx,hy);g.scale(SCL,SCL);g.translate(-hx,-hy);fn();g.restore();inSc=false},pul=.5+.5*Math.sin(t*1.9),
   ramp=u=>u<.18?HT:u<.45?GD:u<.75?OR:RD,
   disc=front=>tonDisc(g,hx,hy,TILT,R*1.22,R*1.22+118,.19,30,front,t,[HT,GD,OR,RD]);
  g.save();g.lineJoin="round";
  if(!F){
+  sc(()=>{
   add(()=>{glow(hx,hy,230,OR,.2+.08*pul);glow(hx,hy,130,GD,.18)});
   // jets
   add(()=>{for(const d of[-1,1]){const q=g.createLinearGradient(hx,hy,hx,hy+d*190);q.addColorStop(0,alpha(JT,.7));q.addColorStop(1,alpha(JT,0));g.fillStyle=q;g.beginPath();g.moveTo(hx-5,hy);g.lineTo(hx-1.2,hy+d*190);g.lineTo(hx+1.2,hy+d*190);g.lineTo(hx+5,hy);g.closePath();g.fill();
@@ -9144,16 +9145,17 @@ function fxTon(tm,fr){
   g.fillStyle=BK;g.beginPath();g.arc(hx,hy,R,0,T);g.fill();
   // photon ring
   add(()=>{g.shadowColor=GD;g.shadowBlur=16;g.strokeStyle=alpha(HT,.75+.2*pul);g.lineWidth=2.2;g.beginPath();g.arc(hx,hy,R+1,0,T);g.stroke()});
+  });
   // ground: shadow + lit rim
   g.save();g.translate(x,gy+3);g.scale(1,.2);{const q=g.createRadialGradient(0,0,3,0,0,95);q.addColorStop(0,alpha(OR,.55));q.addColorStop(.5,alpha(RD,.3));q.addColorStop(1,alpha(RD,0));g.fillStyle=q;g.beginPath();g.arc(0,0,95,0,T);g.fill();
    for(let k=0;k<3;k++){const ph=(t*.35+k/3)%1;g.strokeStyle=alpha(GD,1-ph);g.lineWidth=5*(1-ph)+1;g.beginPath();g.arc(0,0,16+ph*100*DMc,0,T);g.stroke()}}g.restore();
  }
- if(F)disc(true);
+ if(F)sc(()=>disc(true));
  function dots(){ // infalling motes orbiting the disc plane: far ones behind, near ones in front
- add(()=>{for(let i=0;i<34;i++){const ph=(t*.16+i/34+rn(i)*.2)%1,r=R*1.25+(1-ph)*125,a=i*2.4+t*(1.1+(1-ph)*1.6),ca=Math.cos(a),sa=Math.sin(a);if((sa>0)!==!!F)continue;
-  const lx=ca*r,ly=sa*r*.19,cs=Math.cos(TILT),sn=Math.sin(TILT),px=hx+lx*cs-ly*sn,py=hy+lx*sn+ly*cs;g.fillStyle=alpha(i%3?GD:HT,Math.sin(ph*Math.PI)*.95);g.beginPath();g.arc(px,py,1.1+(i%3)*.6,0,T);g.fill()}});
+ sc(()=>add(()=>{for(let i=0;i<34;i++){const ph=(t*.16+i/34+rn(i)*.2)%1,r=R*1.25+(1-ph)*125,a=i*2.4+t*(1.1+(1-ph)*1.6),ca=Math.cos(a),sa=Math.sin(a);if((sa>0)!==!!F)continue;
+  const lx=ca*r,ly=sa*r*.19,cs=Math.cos(TILT),sn=Math.sin(TILT),px=hx+lx*cs-ly*sn,py=hy+lx*sn+ly*cs;g.fillStyle=alpha(i%3?GD:HT,Math.sin(ph*Math.PI)*.95);g.beginPath();g.arc(px,py,1.1+(i%3)*.6,0,T);g.fill()}}));
  // sparks lifting off the ground toward the hole
- add(()=>{for(let i=F?1:0;i<30;i+=2){const ph=(t*.2+rn(i)+i/30)%1,mx=x+Math.sin(i*5.7)*70*(1-ph*.8),my=gy-ph*(gy-hy);if(F&&Math.hypot(mx-hx,my-hy)<R+3)continue;g.fillStyle=alpha(i%3?OR:GD,Math.sin(ph*Math.PI)*.8);g.beginPath();g.arc(mx,my,1.2+(i%3)*.5,0,T);g.fill()}});
+ add(()=>{for(let i=F?1:0;i<30;i+=2){const ph=(t*.2+rn(i)+i/30)%1,mx=x+Math.sin(i*5.7)*70*(1-ph*.8),my=gy-ph*(gy-hy);if(F&&Math.hypot(mx-hx,my-hy)<R*SCL+3)continue;g.fillStyle=alpha(i%3?OR:GD,Math.sin(ph*Math.PI)*.8);g.beginPath();g.arc(mx,my,1.2+(i%3)*.5,0,T);g.fill()}});
  }
  if(F)dots(); g.restore()}
 // TON 618 symbol (in FRONT of the normal star on locked / missed cards): a "?" that is itself a black hole - jet-black glyph with a glowing rim, lensed halo, and a tilted accretion disc that passes behind and in front of it
@@ -10264,7 +10266,7 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
   if(!fr)glow(x,cy,78,C("#ec2166"),.28);
   else for(let i=0;i<10;i++){const p=rise(i,.32);dot(x+(hs9(i)-.5)*70+Math.sin(tm*2+i)*6,y-p*135,1.4+hs9(i+5)*1.8,C(i%2?"#ff6a9a":"#ec2166"),1-p)}
  }else if(n==="Precious"){
-  if(!fr){const R=140;for(let k2=0;k2<2;k2++){const q=g.createRadialGradient(x,cy,0,x,cy,R);q.addColorStop(0,alpha(C("#ffffff"),1));q.addColorStop(.25,alpha(C("#9fe8ff"),.9));q.addColorStop(.55,alpha(C("#3fc4ee"),.65));q.addColorStop(.85,alpha(C("#2aa8e0"),.28));q.addColorStop(1,alpha(C("#2aa8e0"),0));g.fillStyle=q;g.beginPath();g.arc(x,cy,R,0,T);g.fill()}}
+  if(!fr){const R=92;for(let k2=0;k2<2;k2++){const q=g.createRadialGradient(x,cy,0,x,cy,R);q.addColorStop(0,alpha(C("#ffffff"),1));q.addColorStop(.25,alpha(C("#9fe8ff"),.9));q.addColorStop(.55,alpha(C("#3fc4ee"),.65));q.addColorStop(.85,alpha(C("#2aa8e0"),.28));q.addColorStop(1,alpha(C("#2aa8e0"),0));g.fillStyle=q;g.beginPath();g.arc(x,cy,R,0,T);g.fill()}}
  }else if(n==="Valued"){
   if(!fr){const q=g.createRadialGradient(x,cy,0,x,cy,115);q.addColorStop(0,alpha(C("#fff0c0"),.7));q.addColorStop(.4,alpha(C("#ffd21f"),.4));q.addColorStop(1,alpha(C("#ffb000"),0));g.fillStyle=q;g.beginPath();g.arc(x,cy,115,0,T);g.fill();
    const R=64,rot=tm*.35;g.strokeStyle=alpha(C("#ffd21f"),.95);g.lineWidth=3;g.beginPath();g.arc(x,cy,R,0,T);g.stroke();g.strokeStyle=alpha(C("#fff0c0"),.8);g.lineWidth=1.2;g.beginPath();g.arc(x,cy,R-7,0,T);g.stroke();
@@ -11246,7 +11248,7 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
   const lo=!!window.POTATO,HT=C("#fff6dc"),GD=C("#ffc23a"),OR=C("#ff7a14"),RD=C("#b02a06"),
    R=30,sc=R/12,qd=P.dir<0?-1:1,qn=performance.now()/1000,qdt=Math.max(0,Math.min(.1,qn-(window.__qsT||qn)));window.__qsT=qn;
   if(typeof window.__qsS!=="number")window.__qsS=qd;window.__qsS+=(qd-window.__qsS)*Math.min(1,qdt*7);
-  const qs=window.__qsS,TILT=-.2*qs,pul=.5+.5*Math.sin(tm*1.9),hx=x-qs*78,hy=y-100;/* BEHIND the player: facing right it sits on your left, turned toward the right; facing left it sits on your right, turned toward the left (smooth flip). Small, no bob */
+  const qs=window.__qsS,TILT=-.2*qs,pul=.5+.5*Math.sin(tm*1.9),hx=x-qs*78+18,hy=y-114;/* BEHIND the player: facing right it sits on your left, turned toward the right; facing left it sits on your right, turned toward the left (smooth flip). Small, no bob */
   if(!fr){
    glow(x,y-100,230,OR,.1);glow(hx,hy,R*5.2,OR,.2+.08*pul);
    /* the two jets (up and down along the disc axis) */
@@ -11725,7 +11727,7 @@ function fxCata(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,T
  g.restore()}
 /* CYBER SQUARE: ONE flat glowing square under the player (cyberspace style) with concentric circles inside. Used by ARCANE and Electroxonian. c1 dark, c2 mid, c3 light colour; x,gy = centre on the ground, S = half side. Smooth, slow animation only */
 function cyberSquare3D(x,gy,S,c1,c2,c3,tm,lo){/* a SQUARE lying flat on the floor seen in perspective: far edge narrower, near edge wider, with a thin slab thickness. u,v in [-1,1] */
- const sq=.44,pk=.34,T=Math.PI*2,H=9,Pm=(u,v)=>{const d=1/(1-pk*.5*v);return[x+u*S*d,gy+v*S*sq*d]},
+ const sq=.36,pk=.34,T=Math.PI*2,H=9,Pm=(u,v)=>{const d=1/(1-pk*.5*v);return[x+u*S*d,gy+v*S*sq*d]},
   poly=(pts,close)=>{g.beginPath();pts.forEach((q,i)=>g[i?"lineTo":"moveTo"](q[0],q[1]));if(close)g.closePath()},
   ring=(r,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push(Pm(Math.cos(a)*r,Math.sin(a)*r))}return o},
   sqp=k=>[[-k,-k],[k,-k],[k,k],[-k,k]].map(([u,v])=>Pm(u,v));
@@ -11786,7 +11788,7 @@ function fxElectro(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.
   const bg=g.createLinearGradient(0,sy0,0,y);bg.addColorStop(0,alpha(B2,.45));bg.addColorStop(1,alpha(B1,.05));g.fillStyle=bg;g.fillRect(x-20,sy0,40,y-sy0);
   /* ONE cyberspace square under the player with circles inside (everything else under you was removed) */
   cyberSquare3D(x,y+4,165,B1,B2,B3,nw,false);
-  for(const d of[-1,1]){const px=x+d*104,py=y-fy-30,w=40,h=34,fk=.8+.2*Math.sin(nw*7+d);
+  for(const d of[-1,1]){const px=x+d*104,py=y-fy-58,w=40,h=34,fk=.8+.2*Math.sin(nw*7+d);
    g.fillStyle=alpha(B1,.16*fk);g.fillRect(px-w,py-h,w*2,h*2);
    neon([[px-w,py-h+10],[px-w,py-h],[px+w-12,py-h],[px+w,py-h+12],[px+w,py+h],[px-w+12,py+h],[px-w,py+h-12],[px-w,py-h+10]],B3,1.6);
    line([[px-w+6,py-h+7],[px-w+26,py-h+7]],B3,1.6,.8);
@@ -11869,12 +11871,12 @@ function fxRunic(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,
   const dg=g.createRadialGradient(DX,DY,4,DX,DY,R);dg.addColorStop(0,alpha(WW,.5));dg.addColorStop(.35,alpha(F2,.4));dg.addColorStop(.8,alpha(F3,.25));dg.addColorStop(1,alpha(F1,.45));
   g.fillStyle=dg;g.beginPath();g.arc(DX,DY,R,0,T);g.fill();
   for(const[rr,w,col,al]of[[R+4,12,F1,.25],[R,4,F2,.95],[R,1.3,WW,.95],[R-9,1.3,WW,.7],[R+16,1.2,F2,.55]]){g.strokeStyle=alpha(col,al);g.lineWidth=w;g.beginPath();g.arc(DX,DY,rr,0,T);g.stroke()}
-  for(let i=0;i<36;i++){const a=i*T/36+nw*.08,l=i%3?4:8,r0=R+16;line(DX+Math.cos(a)*r0,DY+Math.sin(a)*r0,DX+Math.cos(a)*(r0+l),DY+Math.sin(a)*(r0+l),1.2,F2,.7)}
-  g.setLineDash([2,8]);g.lineDashOffset=-nw*12;g.strokeStyle=alpha(WW,.8);g.lineWidth=1.8;g.beginPath();g.arc(DX,DY,R-18,0,T);g.stroke();g.setLineDash([]);
+  for(let i=0;i<36;i++){const a=i*T/36+nw*.04,l=i%3?4:8,r0=R+16;line(DX+Math.cos(a)*r0,DY+Math.sin(a)*r0,DX+Math.cos(a)*(r0+l),DY+Math.sin(a)*(r0+l),1.2,F2,.7)}
+  g.setLineDash([2,8]);g.lineDashOffset=-nw*5;g.strokeStyle=alpha(WW,.8);g.lineWidth=1.8;g.beginPath();g.arc(DX,DY,R-18,0,T);g.stroke();g.setLineDash([]);
   g.strokeStyle=alpha(WW,.5);g.lineWidth=1;g.beginPath();g.arc(DX,DY,R-44,0,T);g.stroke();g.beginPath();g.arc(DX,DY,R-24,0,T);g.stroke();
   g.strokeStyle=alpha(W,.95);g.lineWidth=1.7;
-  for(let i=0;i<18;i++){const a=-nw*.3+i*T/18;rune(DX+Math.cos(a)*(R-34),DY+Math.sin(a)*(R-34),5.5,a+Math.PI/2,i)}
-  for(let k=0;k<6;k++){const r=10+k*5.5,a=nw*(k%2?-1.3:1.3)+k*1.1;g.strokeStyle=alpha(k%2?WW:F1,.55);g.lineWidth=2.2;g.beginPath();g.arc(DX,DY,r,a,a+1.3+k*.12);g.stroke()}
+  for(let i=0;i<18;i++){const a=-nw*.12+i*T/18;rune(DX+Math.cos(a)*(R-34),DY+Math.sin(a)*(R-34),5.5,a+Math.PI/2,i)}
+  for(let k=0;k<6;k++){const r=10+k*5.5,a=nw*(k%2?-.5:.5)+k*1.1;g.strokeStyle=alpha(k%2?WW:F1,.55);g.lineWidth=2.2;g.beginPath();g.arc(DX,DY,r,a,a+1.3+k*.12);g.stroke()}
   const B=[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]];
   B.forEach(([a,b],i)=>beam(CR[a].x,CR[a].y,CR[b].x,CR[b].y,i<2?2.2:1.8,i));
   beam(CR[0].x,CR[0].y,x+125,y+2,1.6,7);beam(CR[1].x,CR[1].y,x-125,y+2,1.6,8);
@@ -11882,7 +11884,7 @@ function fxRunic(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,
   glow(x+125,y+2,22,WW,.8,1.6,.5);glow(x-125,y+2,22,WW,.8,1.6,.5);
   CR.forEach(crystal);
   glow(x,y+4,200,F1,.55,1,.2);glow(x,y+4,110,WW,.5,1,.2);
-  for(let i=0;i<6;i++){const r=30+i*20+Math.sin(nw*2-i)*2,a=nw*(i%2?-1.2:1.2)+i;g.strokeStyle=alpha(F2,.35);g.lineWidth=1.3;g.beginPath();g.ellipse(x,y+4,r,r*.22,0,0,T);g.stroke();g.strokeStyle=alpha(i%2?W:F1,.9);g.lineWidth=Math.max(1,3.2-i*.3);g.beginPath();g.ellipse(x,y+4,r,r*.22,0,a,a+2.4);g.stroke()}
+  for(let i=0;i<6;i++){const r=30+i*20+Math.sin(nw*2-i)*2,a=nw*(i%2?-.5:.5)+i;g.strokeStyle=alpha(F2,.35);g.lineWidth=1.3;g.beginPath();g.ellipse(x,y+4,r,r*.22,0,0,T);g.stroke();g.strokeStyle=alpha(i%2?W:F1,.9);g.lineWidth=Math.max(1,3.2-i*.3);g.beginPath();g.ellipse(x,y+4,r,r*.22,0,a,a+2.4);g.stroke()}
   for(const[w,al,col]of[[14,.2,F1],[6,.5,F2],[2.4,1,WW]]){g.strokeStyle=alpha(col,al);g.lineWidth=w;g.beginPath();g.ellipse(x,y+4,128,28,0,Math.PI,T);g.stroke()}
  }
  if(front){
