@@ -12092,9 +12092,9 @@ window.pbxTake=()=>{if(!E.pbx)return 0;E.pbx=0;if(E.pbxA)window.qNoRoll=1;boxBac
 window.lbxTake=()=>{if(!E.lbx)return 0;E.lbx=0;if(E.lbxA)window.qNoRoll=1;boxBack("lolbox","Lolbox",E.lbxA);try{save()}catch(_){}try{potHud()}catch(_){}return 1};
 /* ===== Dimension 2 rocket: sacrifice the EQUIPPED secret for fuel (base srng); 1B fuel unlocks Dimension 2 forever. Lives here because E / save are in this scope ===== */
 {let D2c=0,D2o=null;const ls=(k,v)=>{try{v===undefined?0:localStorage.setItem(k,String(v));return localStorage.getItem(k)}catch(_){return null}};
-const sec=()=>eq&&window.isSK(eq.k)?SEC[eq.k-A.length]:null,nm=o=>SEC[o.k-A.length].n+(o.v>=0&&V[o.v]?" "+vdn(o.v):"");
+const sec=()=>eq&&window.isSK(eq.k)?SEC[eq.k-A.length]:null,nm=o=>(o.v>=0&&V[o.v]?vdn(o.v)+" ":"")+SEC[o.k-A.length].n;/* variant first: "Shiny Legacy Obtainable" */
 window.dim2Info=()=>{const f=+E.w2f||0,o=eq,sc=sec(),fs="Fuel "+abbr(f)+" / 1B";if(!sc)return"🚀 Sacrifice secrets for fuel<br><small>Equip a secret aura to sacrifice it · "+fs+"</small>";if(o.lk)return"🚀 "+nm(o)+" is locked<br><small>Unlock it first · "+fs+"</small>";
-if(D2o===o&&Date.now()-D2c<4000)return"🚀 Sure? Tap again to sacrifice<br><b>"+nm(o)+"</b> <small>(+"+abbr(sc.srng)+" fuel)</small>";return"🚀 Sacrifice <b>"+nm(o)+"</b> for fuel?<br><small>+"+abbr(sc.srng)+" fuel (base srng) · "+fs+" · tap</small>"};
+if(D2o===o&&Date.now()-D2c<4000)return"🚀 Sure? Tap again to sacrifice<br><b>"+nm(o)+"</b> <small>(+"+abbr(sc.srng)+" fuel)</small>";return"🚀 Sacrifice <b>"+nm(o)+"</b> for fuel?<br><small>+"+abbr(sc.srng)+" fuel · "+fs+" · tap</small>"};
 window.dim2Sac=()=>{const o=eq,sc=sec();if(!sc){toast("Equip a secret aura first");return}if(o.lk){toast("This aura is locked");return}if(D2o!==o||Date.now()-D2c>=4000){D2o=o;D2c=Date.now();return}
 const j=inv.indexOf(o);if(j<0)return;try{window.feTomb&&window.feTomb([o])}catch(_){}inv.splice(j,1);eq=null;sel=null;D2o=null;const nf=(+E.w2f||0)+sc.srng;E.w2f=nf;ls("rngW2f",nf);const ok=nf>=1e9;if(ok){E.w2=1;ls("rngW2",1)}
 try{save()}catch(_){}try{upd()}catch(_){}try{render()}catch(_){}if(ok){toast("Dimension 2 unlocked!");try{window.dim2Go&&window.dim2Go()}catch(_){}}else toast("+"+abbr(sc.srng)+" fuel ("+abbr(nf)+" / 1B)")};
