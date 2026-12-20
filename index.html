@@ -6560,7 +6560,7 @@ function fxHyper(tm,fr){
   // white equalizer bars on a half-ring in front of the player, glowing in the cycling colour
   const N=30;g.shadowColor=CL;g.shadowBlur=12;g.strokeStyle="#ffffff";g.lineWidth=3;
   for(let i=0;i<N;i++){const u=i/(N-1),a=Math.PI*(.04+.92*u),bx=x+Math.cos(a)*R*.86,by=gy+Math.sin(a)*R*K*.86,
-   e=.5+.5*Math.sin(tm*6.5+i*.8),e2=.55+.45*Math.sin(tm*2.9+i*.33),bh=7+50*e*e2*(1.05-.45*u);
+   e=.5+.5*Math.sin(tm*6.5+i*.8),e2=.55+.45*Math.sin(tm*2.9+i*.33),mb=window.songBar?window.songBar("- HYPER -",i,N):null,/* follows the linked song (songBar), own rhythm if no song data */bh=mb==null?7+50*e*e2*(1.05-.45*u):6+54*mb*(1.05-.45*u);
    g.globalAlpha=1;g.beginPath();g.moveTo(bx,by);g.lineTo(bx,by-bh);g.stroke()}
   g.shadowBlur=0;g.shadowColor="transparent";
   // thin curved arcs "( )" standing on both sides of the player
@@ -7281,7 +7281,7 @@ function fxMalfunction(tm,fr){
   RX=122,RY=34,NB=44,
   // equalizer bars around the feet: heights jump 12 times a second like a broken level meter
   bars=front=>{for(let i=0;i<NB;i++){const a=i*TP/NB+nw*.35,sn=Math.sin(a);if((sn>=0)!==front)continue;
-    const bx=x+Math.cos(a)*RX,by=gy+3+sn*RY,r=hs(i*1.7+st*.9),h=6+r*r*46+(hs(st+i)<.08?34:0),c=CC(i);
+    const bx=x+Math.cos(a)*RX,by=gy+3+sn*RY,r=hs(i*1.7+st*.9),mb=window.songBar?window.songBar("MALFUNCTION",i,NB):null,/* follows the linked song (songBar) but keeps the glitchy jitter and spikes; own broken rhythm if no song data */h=mb==null?6+r*r*46+(hs(st+i)<.08?34:0):6+mb*(.65+.35*r)*46+(hs(st+i)<.08?20:0),c=CC(i);
     g.fillStyle=K(c,.85);g.fillRect(bx-2.5,by-h,5,h);g.fillStyle=K(WH,.9);g.fillRect(bx-2.5,by-h,5,2.5);
     if(hs(i+st*2.3)<.2){g.fillStyle=K(CC(i+1),.7);g.fillRect(bx+3,by-h*.7,5,h*.7)}}},
   // broken shards (triangles) orbiting the body, their corners re-rolled 12 times a second
