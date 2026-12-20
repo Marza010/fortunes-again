@@ -12907,7 +12907,8 @@ function mpWsRelay(room){
  };
  const connect=()=>{
   if(dead)return;let fin=false,s,to=null;
-  const bad=()=>{if(fin)return;fin=true;isUp=false;clearTimeout(to);try{s&&s.close()}catch(_){}if(dead)return;tries++;
+  const diag=()=>{try{const a=window.__dcAuth&&window.__dcAuth();if(!a){mpFeed("Diag: no Discord session, log in again");return}fetch(WS_URL.replace(/^ws/,"http").replace(/[?#].*$/,"")+"/acct/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:a.name,tok:a.tok,did:window.fxDid?window.fxDid():""})}).then(r=>r.json()).then(j=>mpFeed("Diag: "+(j&&j.ok?"session OK, server reachable but the WebSocket is blocked/failing (network, VPN, adblock?)":"server says: "+((j&&j.err)||"?")+(j&&j.err==="auth"?" -> log out and log in with Discord again":"")))).catch(e=>mpFeed("Diag: cannot reach the server ("+e+")"))}catch(e){}};
+  const bad=()=>{if(fin)return;fin=true;isUp=false;clearTimeout(to);try{s&&s.close()}catch(_){}if(dead)return;tries++;if(!ws.readyState&&tries===1)diag();
    if(!ws.readyState){if(tries>=3){_wsBad++;ws.close();return}}else if(!down)down=Date.now();
    setTimeout(connect,Math.min(10000,800*tries))};
   to=setTimeout(bad,9000);
