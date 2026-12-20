@@ -12363,6 +12363,14 @@ window.d2FreeCleanup=()=>{try{const FK2="rngD2FreeRemoved_v1";if(localStorage.ge
  localStorage.setItem("rngUnl",JSON.stringify([...UNL]));localStorage.setItem("rngUnlV",JSON.stringify([...UV]));localStorage.setItem("rngUnl0",JSON.stringify([...UN0]));localStorage.setItem(FK2,"1");
  try{upd()}catch(_){}try{saveWholeGame()}catch(_){}try{if(gone.length)toast(gone.length+" free Dimension 2 auras removed")}catch(_){}return gone.length}catch(__e){console.error("[d2-cleanup]",__e);return 0}};
 try{window.d2FreeCleanup()}catch(__e){console.error("[d2-cleanup]",__e)}
+/* ONE time: Dimension 2 secrets that were wrongly stuck at serial #0 (bug fixed in snElig) are deleted from the inventory. Admin panel items (adm / cheat), ghosts and auras that really have no serial (SRNG under 1M, e.g. sacred.) are kept. The Index keeps them as found. */
+window.d2ZeroSerialCleanup=()=>{try{const FK3="rngD2ZeroSerialRemoved_v1";if(localStorage.getItem(FK3))return 0;
+ const bad=new Set();SEC.forEach((q,i)=>{if((q.d2||q.idx2)&&!q.fromD1&&Math.abs(+q.srng)>=1e6)bad.add(A.length+i)});
+ const gone=inv.filter(o=>o&&bad.has(o.k)&&o.nsn&&!o.adm&&!o.cheat&&!o.ghost&&!(o.sf&&o.sn>=0));
+ if(gone.length){const rs=new Set(gone),keep=inv.filter(o=>!rs.has(o));inv.length=0;keep.forEach(o=>inv.push(o));try{if(eq&&rs.has(eq))eq=inv[0]||null}catch(_){}try{if(sel&&rs.has(sel))sel=null}catch(_){}}
+ localStorage.setItem(FK3,"1");
+ try{upd()}catch(_){}try{saveWholeGame()}catch(_){}try{if(gone.length)toast(gone.length+" Dimension 2 auras with serial #0 removed")}catch(_){}return gone.length}catch(__e){console.error("[d2-zero-cleanup]",__e);return 0}};
+try{window.d2ZeroSerialCleanup()}catch(__e){console.error("[d2-zero-cleanup]",__e)}
 /* FREE START: every Dimension 2 aura is given once to the inventory (new game, or an old save the first time it loads) */
 try{const FK="rngD2FreeGiven_v4";let GV=[];try{GV=JSON.parse(localStorage.getItem(FK)||"[]")}catch(_){}const GS=new Set(GV),have=new Set(inv.map(o=>o.k));let ch=0;SEC.forEach((q,i)=>{return;/* Dimension 2 auras are NOT free anymore (owned auras are never removed) */if((!q.d2&&!q.idx2)||q.rm||q.adminOnly||GS.has(q.n))return;GS.add(q.n);ch=1;if(have.has(A.length+i))return;/* v2: ALL Dimension 2 auras are free, secrets included (sacred., DO NOT SLEEP) */const o={r:q.rng,k:A.length+i,v:-1,b:q.rng,score:q.srng};try{o.r=rp(nm(q.rng,1))}catch(_){}inv.push(o);try{idxAdd(o)}catch(_){}});if(ch){inv.sort((a,b)=>b.score-a.score);try{upd()}catch(_){}try{saveWholeGame()}catch(_){}localStorage.setItem(FK,JSON.stringify([...GS]))}}catch(__e){console.error("[free-d2]",__e)}
 try{document.addEventListener("visibilitychange",()=>{if(document.hidden)saveWholeGame()});
