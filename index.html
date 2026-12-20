@@ -9084,9 +9084,26 @@ function fxNightbringer(tm,fr){
   add(()=>{for(let i=0;i<26;i++){const ph=(t*.28+i/26)%1,u=Math.pow(ph,1.6),a=i*2.4+ph*5.5,sx=x+Math.cos(a)*(1-u)*70,sy=gy-40-u*60,[ex,ey]=toP(Math.cos(a+t)*RX*.55*(1-u*.6),Math.sin(a+t)*RY*.5*(1-u*.6)),qx=sx+(ex-sx)*u,qy=sy+(ey-sy)*u;
     g.fillStyle=alpha(i%3?VI:VL,Math.sin(ph*Math.PI)*.9);g.beginPath();g.arc(qx,qy,1+(i%3)*.6,0,T);g.fill()}});
  }
- // ---- thorns of shadow
- for(let i=0;i<20;i++){if((i%2===0)!==!F)continue;const sd=i*3.7,px=x+(rn(sd)-.5)*205,h=(16+rn(sd+1)*40)*(.65+.35*Math.abs(Math.sin(t*2.4+i)));
-  thorn(px,h,5+rn(sd+2)*6,i%5===0?VD:BK,alpha(VI,.85));if(i%3===0)add(()=>glow(px,gy-h*.5,18,VI,.3))}
+ // ---- thorns of shadow: they erupt from the rune circles of the platform (two rings on the ground circumference), each one on its own cycle: ground cracks, glow burst, the thorn shoots up, holds, sinks back. Back half behind the player, front half in front
+ {let ti=0;
+  for(const[R,N,h0,h1,ws]of[[92,18,34,60,1],[64,11,20,38,.8]]){
+   for(let j=0;j<N;j++,ti++){
+    const sd=ti*3.7+R,a=j*T/N+(rn(sd)-.5)*.3+(R<80?T/N/2:0),sa=Math.sin(a),ca=Math.cos(a);
+    if((sa>=0)!==!!F)continue;
+    const bx=x+ca*R,by=gy+3+sa*R*.2,ph=(t*.35+rn(sd+4))%1,gr=ph<.2?ph/.2:ph<.75?1:(1-ph)/.25,e=gr*gr*(3-2*gr),
+     frontMid=sa>.55&&Math.abs(ca)<.4?.45:1,/* the thorns right in front of the feet stay low so they do not hide the player */
+     h=(h0+rn(sd+1)*(h1-h0))*(.3+.7*e)*(1+sa*.15)*frontMid,w=(5+rn(sd+2)*5)*ws*(1+sa*.12),ln=ca*h*.22+Math.sin(t*1.6+j)*1.5,
+     sp=(sx,sh,sw,sl)=>{g.beginPath();g.moveTo(sx-sw,by);g.lineTo(sx-sw*.2+sl*.5,by-sh*.55);g.lineTo(sx+sl,by-sh);g.lineTo(sx+sw*.3+sl*.5,by-sh*.5);g.lineTo(sx+sw,by);g.closePath();g.fill();g.stroke()};
+    // ground crack + glow burst where it erupts
+    g.save();g.translate(bx,by);g.scale(1,.28);g.strokeStyle=alpha(BK,.85);g.lineWidth=2.4;g.beginPath();g.moveTo(-w*1.6,0);g.lineTo(-w*.4,-2);g.lineTo(w*.5,2);g.lineTo(w*1.7,0);g.stroke();g.restore();
+    add(()=>{g.save();g.translate(bx,by);g.scale(1,.3);glow(0,0,w*3.4,VI,.25+(ph<.2?.5*(1-ph/.2):0));g.restore()});
+    if(h<2)continue;
+    const q=g.createLinearGradient(0,by,0,by-h);q.addColorStop(0,BK);q.addColorStop(.55,VK);q.addColorStop(1,R>80?VD:VK);
+    g.fillStyle=q;g.strokeStyle=alpha(VI,.9);g.lineWidth=1.2;g.lineJoin="round";
+    sp(bx-w*1.15,h*.42,w*.55,ln*.6-w*.7);sp(bx+w*1.15,h*.42,w*.55,ln*.6+w*.7);/* two small side spikes leaning outward */
+    sp(bx,h,w,ln);
+    g.strokeStyle=alpha(VL,.5);g.lineWidth=1;g.beginPath();g.moveTo(bx-w*.15,by-1);g.lineTo(bx+ln-w*.05,by-h+2);g.stroke();/* lit edge */
+    if((ti+j)%3===0)add(()=>glow(bx+ln*.5,by-h*.5,14+h*.2,VI,.28*e))}}}
  // ---- orbiting rocks: far ones behind, near ones in front
  for(let i=0;i<6;i++){const a=t*.55+i*T/6,d=Math.sin(a);if((d>=0)!==!!F)continue;
   rock(x+Math.cos(a)*100,y-62+d*26+Math.sin(t*1.8+i*2)*8,9+rn(i*5+1)*8+d*2,t*.6+i,i*11,a)}
@@ -9121,12 +9138,13 @@ function nbSym(x,t,W,H){
 }
 // ---------- TON 618: an ultramassive black hole above the player. Black sphere, lensed halo, tilted accretion disc (back half behind the hole, front half in front, turning, Doppler-bright on one side), relativistic jets, infalling motes. Every coloured part goes through vTone so variants recolour it; the black stays black ----------
 function fxTon(tm,fr){
+ let inSc=false;/* must be let: sc() changes it (as const it threw and the whole aura was invisible) */
  const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,T=Math.PI*2,t=tm/DMc,F=fr?1:0,K=c=>vTone(tm,c,0),
   HT=K("#fff6dc"),GD=K("#ffc23a"),OR=K("#ff7a14"),RD=K("#b02a06"),JT=K("#bfe6ff"),BK="#020103",
   rn=n=>{const q=Math.sin(n*127.1+311.7)*43758.5453;return q-Math.floor(q)},
   glow=(px,py,r,c,a)=>{const q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,alpha(c,a));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(px,py,r,0,T);g.fill()},
   add=fn=>{g.save();g.globalCompositeOperation=LO();fn();g.restore()},
-  hx=x+8,hy=y-262+Math.sin(t*1.1)*4,R=60,TILT=-.2,SCL=3,inSc=false,sc=fn=>{if(inSc){fn();return}inSc=true;g.save();g.translate(hx,hy);g.scale(SCL,SCL);g.translate(-hx,-hy);fn();g.restore();inSc=false},pul=.5+.5*Math.sin(t*1.9),
+  hx=x+8,hy=y-262+Math.sin(t*1.1)*4,R=60,TILT=-.2,SCL=3,sc=fn=>{if(inSc){fn();return}inSc=true;g.save();g.translate(hx,hy);g.scale(SCL,SCL);g.translate(-hx,-hy);fn();g.restore();inSc=false},pul=.5+.5*Math.sin(t*1.9),
   ramp=u=>u<.18?HT:u<.45?GD:u<.75?OR:RD,
   disc=front=>tonDisc(g,hx,hy,TILT,R*1.22,R*1.22+118,.19,30,front,t,[HT,GD,OR,RD]);
  g.save();g.lineJoin="round";
@@ -11567,7 +11585,7 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
   R1=C("#ff5a5a"),R2=C("#d0121f"),R3=C("#7a0010"),RD=C("#2a0006"),YL=C("#fff2c0"),SL=C("#1a1014"),SV=C("#d6dae2"),SV2=C("#7a7e8a"),TY=C("#16161a"),PK=C("#ff9ab8"),PK2=C("#c04868"),WH=C("#fbf6f0"),GS=C("#cfd8d0"),
   box=(x0,y0,x1,y1,c)=>{g.fillStyle=c;g.fillRect(x0,y0,x1-x0,y1-y0)},
   ln=(c,w,x0,y0,x1,y1)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()},
-  wheel=wx=>{const r=16,a=P.x/r*d;g.save();g.translate(wx,-16);g.fillStyle=TY;g.strokeStyle=RD;g.lineWidth=2;g.beginPath();g.arc(0,0,r,0,T);g.fill();g.stroke();g.fillStyle=SV2;g.beginPath();g.arc(0,0,10.5,0,T);g.fill();g.rotate(a);g.strokeStyle=SV;g.lineWidth=2.6;for(let i=0;i<5;i++){const q2=i*T/5;g.beginPath();g.moveTo(Math.cos(q2)*2,Math.sin(q2)*2);g.lineTo(Math.cos(q2)*9.5,Math.sin(q2)*9.5);g.stroke()}g.fillStyle=SV;g.beginPath();g.arc(0,0,2.6,0,T);g.fill();g.restore()};
+  wheel=wx=>{const r=16,a=P.x/r*d*(window.d2Mir?-1:1);g.save();g.translate(wx,-16);g.fillStyle=TY;g.strokeStyle=RD;g.lineWidth=2;g.beginPath();g.arc(0,0,r,0,T);g.fill();g.stroke();g.fillStyle=SV2;g.beginPath();g.arc(0,0,10.5,0,T);g.fill();g.rotate(a);g.strokeStyle=SV;g.lineWidth=2.6;for(let i=0;i<5;i++){const q2=i*T/5;g.beginPath();g.moveTo(Math.cos(q2)*2,Math.sin(q2)*2);g.lineTo(Math.cos(q2)*9.5,Math.sin(q2)*9.5);g.stroke()}g.fillStyle=SV;g.beginPath();g.arc(0,0,2.6,0,T);g.fill();g.restore()};
   g.save();g.translate(x,gy+bo);g.scale(d,1);
   if(!fr){
    g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(2,1-bo,78,6,0,0,T);g.fill();
@@ -11622,7 +11640,7 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
   G1=C("#3f8a35"),G2=C("#2f6f2a"),G3=C("#5aa84a"),GD=C("#10301a"),RU=C("#c25a20"),RD2=C("#8a3a12"),RK=C("#4a1e08"),BP=C("#3a3a40"),BP2=C("#6a6a72"),YL=C("#ffe58a"),SL=C("#26262b"),GS=C("#cfd8d0"),DS=C("#bba98a"),
   box=(x0,y0,x1,y1,c)=>{g.fillStyle=c;g.fillRect(x0,y0,x1-x0,y1-y0)},
   ln=(c,w,x0,y0,x1,y1)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()},
-  wheel=wx=>{const r=17,a=P.x/r*d;g.save();g.translate(wx,-17);const q=g.createRadialGradient(-4,-4,2,0,0,r);q.addColorStop(0,RU);q.addColorStop(1,RD2);g.fillStyle=q;g.strokeStyle=RK;g.lineWidth=2;g.beginPath();g.arc(0,0,r,0,T);g.fill();g.stroke();g.rotate(a);
+  wheel=wx=>{const r=17,a=P.x/r*d*(window.d2Mir?-1:1);g.save();g.translate(wx,-17);const q=g.createRadialGradient(-4,-4,2,0,0,r);q.addColorStop(0,RU);q.addColorStop(1,RD2);g.fillStyle=q;g.strokeStyle=RK;g.lineWidth=2;g.beginPath();g.arc(0,0,r,0,T);g.fill();g.stroke();g.rotate(a);
    g.strokeStyle=alpha(RK,.75);g.lineWidth=2.4;for(let i=0;i<6;i++){const q2=i*T/6;g.beginPath();g.moveTo(Math.cos(q2)*8,Math.sin(q2)*8);g.lineTo(Math.cos(q2)*15,Math.sin(q2)*15);g.stroke()}
    g.fillStyle=RK;g.beginPath();g.arc(0,0,5,0,T);g.fill();g.fillStyle=alpha(RU,.9);g.beginPath();g.arc(0,0,2,0,T);g.fill();g.restore()};
   g.save();g.translate(x,gy+bo);g.scale(d,1);
@@ -12108,11 +12126,11 @@ function d2Flip(fn){
  g.save();g.translate(x,0);g.scale(-1,1);g.translate(-x,0);
  g.fillText=function(t,a,b,c){this.save();this.translate(a,0);this.scale(-1,1);this.translate(-a,0);try{c===undefined?ft.call(this,t,a,b):ft.call(this,t,a,b,c)}finally{this.restore()}};
  g.strokeText=function(t,a,b,c){this.save();this.translate(a,0);this.scale(-1,1);this.translate(-a,0);try{c===undefined?st.call(this,t,a,b):st.call(this,t,a,b,c)}finally{this.restore()}};
- P.dir=1;P.vx=-ov;
+ P.dir=1;P.vx=-ov;window.d2Mir=1;
  try{if(typeof trail!=="undefined"&&Array.isArray(trail)){tr=trail.map(q=>q.x);trail.forEach(q=>{q.x=2*px-q.x})}}catch(e){tr=null}
  try{if(typeof LEANN==="number"){ol=LEANN;LEANN=-LEANN}}catch(e){ol=null}
  try{fn()}finally{
-  P.dir=od;P.vx=ov;
+  P.dir=od;P.vx=ov;window.d2Mir=0;
   try{if(tr)trail.forEach((q,i)=>{q.x=tr[i]})}catch(e){}
   try{if(ol!==null)LEANN=ol}catch(e){}
   delete g.fillText;delete g.strokeText;g.restore()}
@@ -13134,6 +13152,22 @@ function idxSong(name,vs){idxSongStop();try{const f=AURA_SONGS[name];if(!f||!SFX
  IDXS.iv=setInterval(()=>{const m=document.getElementById("dt");if(!window._xdOpen||!m||m.style.display==="none"||!SFXON||AUM==="none"){idxSongStop();return}a.playbackRate=Math.max(.25,Math.min(4,rate()));if(window._idxSongOn)idxMute(true)},200)}catch(_){}}
 /* variant -> song speed AND pitch multiplier (others = 1). Unorthodox follows the player's size: from 1.5 (biggest) down to 0.3 (smallest) */
 const VSPD={"bubblegum":2,"mint":1.4,"candycane":1.7,"rusty":0.75,"toxic":1.1,"sunset":0.9,"sakura":0.85,"mythril":0.95,"epic":1.9,"stormal":0.6,"ocean":1.2,"broken":0.8,"autumn":0.875,"jungle":0.925,"burger":0.8,"magma":1.05,"neon":1.15,"pixel":1.3,"banana":1.5,"aurora":0.825,"vampire":0.85,"lava":0.7,"plasma":1.25,"cyber":1.175,"error":0.925,"sheep":1.67,"phantom":0.5,"shit":0.9,"royal":0.85,"no":0.4,"nebula":1.15,"eclipse":0.775,"bronze":.95,"silver":.95,"amethyst":.95,"sapphire":.95,"emerald":.95,"ruby":.95,"shiny":.9,"midas":1,"chromatic":1.2,"spectral":1.7,"abyssal":.85,"dark":.65,"invisible":1.1,"bygone":.8,"flame":1.2,"overseer":.9,"tidal":1,"nautical":.9,"candy":1.8,"mythic":.9,"evil":.65,"divine":.75,"plot armor":1.35,"pearl":1.1};
+/* BASS BOOST by variant: the song of the aura gets its low frequencies multiplied (low-shelf filter, Web Audio). {SUPER} x1.25, {OMEGA} x1.5, INFINITE x1.75, COLOSSAL x2, {ASTRONOMIC} x2.25, U n i v e r s a l x2.5. The filter is only wired in when a boosted variant plays (needs a running AudioContext, otherwise the song stays as it is). */
+const VBASS={"super":1.25,"omega":1.5,"infinite":1.75,"colossal":2,"astronomic":2.25,"u n i v e r s a l":2.5};
+function songBassOf(e){try{if(!e||e.v==null||e.v<0||!V[e.v])return 1;return VBASS[vname(e.v)]||1}catch(_){return 1}}
+function songBass(a,m){try{
+ let n=a._bn;
+ if(!n&&!(m>1))return;
+ const ctx=AC||(window._bassCtx=window._bassCtx||new(window.AudioContext||window.webkitAudioContext)());
+ if(ctx.state!=="running"){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{});if(!n)return}
+ if(!n){
+  const src=ctx.createMediaElementSource(a),f=ctx.createBiquadFilter(),lim=ctx.createDynamicsCompressor();
+  f.type="lowshelf";f.frequency.value=180;f.gain.value=0;
+  lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.15;/* only catches peaks, so the boosted bass does not clip */
+  src.connect(f);f.connect(lim);lim.connect(ctx.destination);
+  n=a._bn={f,ctx,m:1}}
+ if(n.m!==m){n.m=m;n.f.gain.setTargetAtTime(20*Math.log10(m),n.ctx.currentTime,.05)}
+}catch(_){}}
 function songRateOf(e,zc){try{if(!e||e.v==null||e.v<0||!V[e.v])return 1;const n=vname(e.v);
  if(n==="unorthodox"){const z=Math.max(.25,Math.min(2,zc||1));return .3+(z-.25)/1.75*1.2}
  return VSPD[n]||1}catch(_){return 1}}
@@ -13176,14 +13210,14 @@ function songLoop(t){try{
  sngTick();
  const want={},IX=!!window._idxSongOn;
  if(SFXON&&AUM!=="none"&&!document.hidden){
-  const f=AURA_SONGS[eq?auraNm(eq.k):""];songPick(want,f,f?{v:IX?0:SONG_VOL*VMY,r:songRateOf(eq,ZC),t0:MYT,f,mine:1}:null);
-  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq,f2=e&&AURA_SONGS[auraNm(e.k)];if(!f2)continue;const sx=r.x-cam.x,sy=r.y-cam.y,vis=(r.d?1:0)===(window.DIM2?1:0)&&sx>=0&&sx<=VW&&sy>=0&&sy<=VH,v=(IX||!vis)?0:Math.min(1,SONG_VOL*VOT*Math.max(.75,Math.min(1.25,Math.pow(ZM||1,.2)))),c=SNGP[r.id];songPick(want,f2+"|"+r.id,{v,r:songRateOf(e,r.zc),t0:c&&c.f===f2?c.t0:undefined,f:f2})}}
+  const f=AURA_SONGS[eq?auraNm(eq.k):""];songPick(want,f,f?{v:IX?0:SONG_VOL*VMY,r:songRateOf(eq,ZC),b:songBassOf(eq),t0:MYT,f,mine:1}:null);
+  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq,f2=e&&AURA_SONGS[auraNm(e.k)];if(!f2)continue;const sx=r.x-cam.x,sy=r.y-cam.y,vis=(r.d?1:0)===(window.DIM2?1:0)&&sx>=0&&sx<=VW&&sy>=0&&sy<=VH,v=(IX||!vis)?0:Math.min(1,SONG_VOL*VOT*Math.max(.75,Math.min(1.25,Math.pow(ZM||1,.2)))),c=SNGP[r.id];songPick(want,f2+"|"+r.id,{v,r:songRateOf(e,r.zc),b:songBassOf(e),t0:c&&c.f===f2?c.t0:undefined,f:f2})}}
  for(const k in SLP)if(want[k]==null){const o=SLP[k];if(o.a&&!o.a.paused){o.a._on=false;o.a.pause()}const i=k.indexOf("|");if(i>=0&&!MP.players.has(k.slice(i+1))){o.a._on=false;o.a.pause();delete SLP[k]}}/* that player left: drop his stream */
  if(IX&&typeof ACT!=="undefined")ACT.forEach(k=>{try{if(typeof HTMLMediaElement!=="undefined"&&k instanceof HTMLMediaElement)k.muted=true}catch(_){}});/* link sounds that started meanwhile */
  for(const k in want){const f=want[k].f;if(SOK[f]===0&&Date.now()-(SOKT[f]||0)<20000)continue;let o=SLP[k];if(o&&o.err){if(Date.now()-(SOKT[f]||0)>20000){try{o.a.pause()}catch(_){}delete SLP[k];o=null}else continue}
   if(!o){o=SLP[k]={a:null,err:false,T:0};o.a=songMk(f,o)}
   const a=o.a,rt=Math.max(.25,Math.min(4,want[k].r));
-  a._on=true;a.volume=want[k].v;a.muted=want[k].v===0;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;if(Math.abs(a.playbackRate-rt)>.005)a.playbackRate=rt;
+  a._on=true;a.volume=want[k].v;a.muted=want[k].v===0;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;if(Math.abs(a.playbackRate-rt)>.005)a.playbackRate=rt;songBass(a,want[k].b||1);
   if(o.t0!==want[k].t0){o.t0=want[k].t0;o.T=0;if(!a.paused)songSync(o,a,rt,true,t)}/* equipped again (or another player to follow) */
   if(a.paused){if(t-o.T>600){o.T=t;songSync(o,a,rt,true,t);const p=a.play();if(p&&p.catch)p.catch(()=>{})}}else songSync(o,a,rt,false,t)}
 }catch(e){}}
