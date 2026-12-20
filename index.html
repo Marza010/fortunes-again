@@ -3427,7 +3427,7 @@ function goombaCols(tm){
  return sa<.12?B(hu,sa,Math.max(.1,Math.min(.85,l))):B(hu,Math.max(sa,.55),Math.max(.28,Math.min(.62,l)));
 }
 function goomba(){
- const nw=performance.now()/1000,run=(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),s=Math.sin(P.t),c=Math.cos(P.t),C=goombaCols(nw),
+ const nw=performance.now()/1000,run=(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),s=Math.sin(P.t),c=Math.cos(P.t),C=goombaCols(nw),
   vn=eq&&eq.v>=0?vname(eq.v):"",bob=P.air?0:-Math.abs(c)*3*run,sq=P.air?1.08:1-.04*Math.abs(c)*run,sqx=P.air?.94:1+.04*Math.abs(c)*run;
  g.save();g.translate(P.x-cam.x,P.y-cam.y+bob);g.scale(P.dir*1.25*ZC,1.25*ZC);g.rotate(Math.sin(P.t)*.06*run);g.scale(sqx,sq);
  if(vn==="invisible")g.globalAlpha=.3;
@@ -3462,7 +3462,7 @@ const headMark=(x,y)=>{HEADP=g.getTransform().transformPoint(new DOMPoint(x,y))}
 function tagAt(){if(eq&&(secName()==="Completionist"||secName()==="LAYERS"))return{x:P.x-cam.x,y:P.y-cam.y-88};/* Completionist lies flat: the text stays centred above the player, not above the head */if(HEADP){const q=g.getTransform().inverse().transformPoint(HEADP);return{x:q.x,y:q.y-47-(eq&&secName()==="Puppet"?60*ZC:eq&&secName()==="Ouroboros"?34*ZC:0)}}return{x:P.x-cam.x,y:P.y-cam.y-111}}
 function kanye(){
  const nw=performance.now()/1000,dt=Math.min(.05,Math.max(0,nw-KYT)||.016);KYT=nw;
- const mv=Math.abs(P.vx)/ZC,run=window.DIM2?0:Math.min(1,mv/4.4),c=Math.cos(P.t),vn=eq&&eq.v>=0?vname(eq.v):"",
+ const mv=Math.abs(P.vx)/ZC,run=Math.min(1,mv/4.4),c=Math.cos(P.t),vn=eq&&eq.v>=0?vname(eq.v):"",
   bob=P.air?0:-Math.abs(c)*2.5*run,T2=Math.PI*2;
  if(mv>.4)KYA+=P.vx/ZC*1.7*dt;else KYA+=(Math.round(KYA/T2)*T2-KYA)*Math.min(1,dt*9);// walking: spins; standing: turns back to face the front
  const fw=true;
@@ -3530,7 +3530,7 @@ function puppetHand(n,hx,hy){// Puppet (colours follow the equipped variant): a 
  g.restore()}
 // Cattack: the player turns into an orange cat seen from the side (green eyes, open red mouth, white paws with black claws)
 function catBody(){
- const nw=performance.now()/1000,run=(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),v=eq&&eq.v>=0,K=c=>v?vTone(nw,c,1):c,
+ const nw=performance.now()/1000,run=(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),v=eq&&eq.v>=0,K=c=>v?vTone(nw,c,1):c,
   O=K("#f7a81b"),D=K("#c97808"),C=K("#fff0c2"),bob=P.air?0:-Math.abs(Math.cos(P.t))*2.5*run;
  g.save();g.translate(P.x-cam.x,P.y-cam.y);g.scale(P.dir*1.25*ZC,1.25*ZC);
  if(v&&vname(eq.v)==="invisible")g.globalAlpha=.3;
@@ -3642,13 +3642,15 @@ window.setStk=c=>{STK=c};
 function man(){
  const stk=window.enRem?STK0:STK;/* other players keep the default colour */
  if(secName()===">>DOWNPOUR>>"){dpBody();return}if(secName()==="Air")return;/* Air: invisible, the body is not drawn */if(secName()==="Cattack"){catBody();return}if(secName()==="Chestnut"){goomba();return}if(secName()==="Kanye"){kanye();return}
- const wh=eq&&(eq.k===18||eq.k===27),ADM=!!eq&&secName()==="Andromeda",NEY=!!eq&&secName()==="The Eye",LUC=!!eq&&secName()==="--Lucifer--",pp=!!eq&&secName()==="Puppet",ob=!!eq&&secName()==="Ouroboros",an=!!eq&&isAnm(),qh=!!eq&&secName()==="que",sb=qh||!!eq&&secName()==="~ Subaqueous ~",ch=!!eq&&secName()==="Chill..",dpo=!!eq&&secName()==="DOWNPATH",hyl=!!eq&&(secName()==="- HYPER -"||secName()==="ZONK"),ul=!!eq&&secName()==="UNLIMITED",eg=!!eq&&secName()==="Egginology",ml=!!eq&&secName()==="MALFUNCTION",dns=!!eq&&secName()==="DO NOT SLEEP",gd=!!eq&&secName()==="G U A R D I A N",dpm=!!eq&&(secName()==="D O P A M I N E"||secName()===":)"),vg=!!eq&&secName()==="=VANGUARD OF WORLDS=",bl=!!eq&&secName()==="B L O S S O M",ct=!!eq&&secName().includes("CATASTROPHIC"),elx=!!eq&&secName().includes("Electroxonian"),snw=!!eq&&secName()==="SNOWSTORM",rn=!!eq&&secName()==="R U N I C",ssn=!!eq&&secName()==="Space Station",loy=!!eq&&/(SOLAR|LUNAR) LOYALTY/.test(secName()),fl=!!eq&&secName()==="FLUX",bp=!!eq&&(secName()==="Bootleg Perlica"||secName()==="P E R L I C A"),hp=!!eq&&secName()==="HYPER",tr=!!eq&&secName()==="TREE.",sl=!!eq&&secName()==="Christmas Sleigh",wy=!!eq&&(secName()==="why"||secName()==="-!!-SCARY🚗CAR-!!-"),eb=!!eq&&secName()==="evil bnuy",AS9=!!eq&&secName()==="ASTERION",run=(window.DIM2||AS9||(!!eq&&(isGodK(eq.k)||/^(OVER\.|Embercrypt|EMBER WRATH|EMBERFLOW|Starnova|\u00abZENITH\u00bb|The Gate Guardian|Moon Keeper|~Glow~|Completionist|LAYERS|\u226a C a r n a g e \u226b|Interstellar|\u03df OVERCLOCKED \u03df|BLOODTHIRSTY -|COLOSSUS|The Giant|P R I M O R D I A L|Bruno Mars)$/.test(secName())))||eq&&(eq.k===23||eq.k===24||eq.k===26||eq.k===25)||eb||LUC||(!!eq&&secName()==="NIGHTBRINGER")||NEY||ADM||an||pp||ob||tr||sl||wy||hp||bp||wh||sb||ch||dpo||hyl||ul||eg||ml||dns||(!!eq&&secName()==="MULTIVERSAL HARMONY")||(!!eq&&secName()==="-^Network^-")||dpm||vg||fl||bl||ct||elx||snw||loy||rn||ssn||!!eq&&(secName()==="Bootleg Lol"||secName()==="Lol"||secName()==="Fate"||secName()==="{The Honored}"||secName()==="Bootleg Honored"))?0:(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),s=Math.sin(P.t),c=Math.cos(P.t),bob0=P.air?0:-Math.abs(c)*3.5*run,
+ const wh=eq&&(eq.k===18||eq.k===27),ADM=!!eq&&secName()==="Andromeda",NEY=!!eq&&secName()==="The Eye",LUC=!!eq&&secName()==="--Lucifer--",pp=!!eq&&secName()==="Puppet",ob=!!eq&&secName()==="Ouroboros",an=!!eq&&isAnm(),qh=!!eq&&secName()==="que",sb=qh||!!eq&&secName()==="~ Subaqueous ~",ch=!!eq&&secName()==="Chill..",dpo=!!eq&&secName()==="DOWNPATH",hyl=!!eq&&(secName()==="- HYPER -"||secName()==="ZONK"),ul=!!eq&&secName()==="UNLIMITED",eg=!!eq&&secName()==="Egginology",ml=!!eq&&secName()==="MALFUNCTION",dns=!!eq&&secName()==="DO NOT SLEEP",gd=!!eq&&secName()==="G U A R D I A N",dpm=!!eq&&(secName()==="D O P A M I N E"||secName()===":)"),vg=!!eq&&secName()==="=VANGUARD OF WORLDS=",bl=!!eq&&secName()==="B L O S S O M",ct=!!eq&&secName().includes("CATASTROPHIC"),elx=!!eq&&secName().includes("Electroxonian"),snw=!!eq&&secName()==="SNOWSTORM",rn=!!eq&&secName()==="R U N I C",ssn=!!eq&&secName()==="Space Station",loy=!!eq&&/(SOLAR|LUNAR) LOYALTY/.test(secName()),fl=!!eq&&secName()==="FLUX",bp=!!eq&&(secName()==="Bootleg Perlica"||secName()==="P E R L I C A"),hp=!!eq&&secName()==="HYPER",tr=!!eq&&secName()==="TREE.",sl=!!eq&&secName()==="Christmas Sleigh",wy=!!eq&&(secName()==="why"||secName()==="-!!-SCARY🚗CAR-!!-"),eb=!!eq&&secName()==="evil bnuy",AS9=!!eq&&secName()==="ASTERION",run=(window.DIM2||AS9||(!!eq&&(isGodK(eq.k)||/^(OVER\.|Embercrypt|EMBER WRATH|EMBERFLOW|Starnova|\u00abZENITH\u00bb|The Gate Guardian|Moon Keeper|~Glow~|Completionist|LAYERS|\u226a C a r n a g e \u226b|Interstellar|\u03df OVERCLOCKED \u03df|BLOODTHIRSTY -|COLOSSUS|The Giant|P R I M O R D I A L|Bruno Mars)$/.test(secName())))||eq&&(eq.k===23||eq.k===24||eq.k===26||eq.k===25)||eb||LUC||(!!eq&&secName()==="NIGHTBRINGER")||NEY||ADM||an||pp||ob||tr||sl||wy||hp||bp||wh||sb||ch||dpo||hyl||ul||eg||ml||dns||(!!eq&&secName()==="MULTIVERSAL HARMONY")||(!!eq&&secName()==="-^Network^-")||dpm||vg||fl||ct||snw||loy||rn||ssn||!!eq&&(secName()==="Bootleg Lol"||secName()==="Lol"||secName()==="Fate"||secName()==="{The Honored}"||secName()==="Bootleg Honored"))?0:(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),s=Math.sin(P.t),c=Math.cos(P.t),bob0=P.air?0:-Math.abs(c)*3.5*run,
   w=Math.min(1,Math.max(0,FL/28)),L=(a,b)=>a+(b-a)*w,sw=Math.sin(performance.now()/1000*1.8),// w: 1 = fully floating ({The Honored}): upright, arms raised, no running animation
   bob=L(bob0,0);
- const HM=!!eq&&secName()==="MULTIVERSAL HARMONY",IND=!!eq&&(secName()==="\u2039INDICTED\u203a"||secName()==="-PANTHEON-"),mvf=(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),un=eq&&(eq.k===15||secName()==="⸮Unattainattable⸮"||secName()==="lost."),nw=performance.now()/1000+ANP;// un (!Unattainable!): floating madman, hands clutching his head, shaking
- g.save();if(secName()==="Aurora Wolf")g.translate(0,-60*ZC);if(/(Rubber|Golden) Duck/.test(secName()))g.translate(0,-44*ZC);if(wy)g.translate(0,(-6+(window.whyBob?window.whyBob():0))*ZC);if(secName()==="Kraken")g.translate(0,-(46+Math.sin(performance.now()/1000*1.8)*5)*ZC);if(secName()==="Fate")g.translate(0,-(52+Math.sin(performance.now()/1000*1.6)*5)*ZC);if(secName()==="\u03df OVERCLOCKED \u03df")g.translate(0,window.ocFl(performance.now()/1000));if(secName()==="Interstellar")g.translate(0,-(40+Math.sin(performance.now()/1000*1.5)*6)*ZC);if(secName()==="OMNIPHOBIA"){const _of=window.omniFl(performance.now()/1000);g.translate(_of[0],_of[1])}if(secName()==="BLOODTHIRSTY -")g.translate(0,window.bloodFl(performance.now()/1000));if(secName()==="COLOSSUS")g.translate(0,window.colFl(performance.now()/1000));if(secName()==="P R I M O R D I A L")g.translate(0,window.primFl(performance.now()/1000));if(secName()==="Bruno Mars")g.translate(0,window.marsFl(performance.now()/1000));if(secName()==="The Giant")g.translate(0,window.giantFl(performance.now()/1000));if(secName()==="\u226a C a r n a g e \u226b")g.translate(0,window.carFl(performance.now()/1000));if(secName()==="FLUX")g.translate(0,-(46+Math.sin(performance.now()/1000*1.5)*6)*ZC);if(/(SOLAR|LUNAR) LOYALTY/.test(secName()))g.translate(0,-(44+Math.sin(performance.now()/1000*1.4)*5)*ZC);if(secName()==="SNOWSTORM")g.translate(0,-(40+Math.sin(performance.now()/1000*1.5)*5)*ZC);if(secName()==="R U N I C")g.translate(0,-(38+Math.sin(performance.now()/1000*1.5)*5)*ZC);if(secName()==="Space Station")g.translate(0,-(40+Math.sin(performance.now()/1000*1.4)*5)*ZC);if(secName().includes("CATASTROPHIC"))g.translate(0,-(48+Math.sin(performance.now()/1000*1.5)*6)*ZC);if(secName()==="B L O S S O M")g.translate(0,-(Math.abs(Math.sin(window.__blP||0))*2.6*(window.__blR||0)+Math.sin(performance.now()/1000*1.7)*.8)*ZC);if(secName()==="~Glow~")g.translate(0,-(22+Math.sin(performance.now()/1000*1.6)*3)*ZC);g.translate(P.x-cam.x+(secName()==="~Frozen Traveller~"?Math.sin(nw*47)*1.2*ZC:0)+(un?w*Math.sin(nw*47)*.9*ZC:0)+(dns?(Math.sin(nw*61)*1.1+Math.sin(nw*23)*.6)*ZC:0),P.y-cam.y+bob+(un?w*Math.cos(nw*53)*.7*ZC:0)+(dns?(Math.cos(nw*67)*.9+Math.sin(nw*29)*.5)*ZC:0));g.scale((eq&&isGodK(eq.k)?TD:P.dir)*1.25*ZC*(eq&&secName()==="Chonk"?2:eq&&secName()==="Slim Shady"?.7:1),1.25*ZC);if(/Traveller~$/.test(secName()))g.rotate(.14+Math.sin(nw*1.6)*.015);if(rn)g.rotate(.13+Math.sin(nw*1.5)*.02);if(an)anDist(nw);if(hyl)g.rotate(-.16+Math.sin(nw*1.7)*.05+Math.sin(nw*31)*.02);if(eq&&secName()==="-^Network^-")g.rotate(.11+Math.sin(nw*1.3)*.02);if(IND)g.rotate(.04+.5*mvf+Math.sin(nw*1.5)*.02);if(ml)g.rotate(Math.sin(nw*1.3)*.05+Math.sin(nw*37)*.035+(Math.floor(nw*9)%7===0?.07:0));if(un)g.rotate(w*(.16+Math.sin(nw*1.7)*.05+Math.sin(nw*31)*.02));if(ADM){g.translate(0,-66+Math.sin(nw*1.3)*3);g.rotate(2.35+Math.sin(nw*1.1)*.05);g.translate(0,30)}else if(dns){g.translate(0,-30+Math.sin(nw*1.3)*3);g.translate(0,-20);g.rotate(.1+Math.sin(nw*57)*.012);g.translate(0,20)}else if(LUC){g.translate(0,-26+Math.sin(nw*1.2)*3)}else if(NEY){g.translate(0,-20+Math.sin(nw*1.4)*3)}else if(secName()==="\u226a C a r n a g e \u226b"){g.rotate(.17+Math.sin(nw*1.5)*.025)}else if(secName()==="The Giant"){g.rotate(Math.sin(nw*1.1)*.015)}else if(secName()==="OVER."){g.translate(0,-(46+Math.sin(nw*1.3)*4));g.rotate(-1.38+Math.sin(nw*1.1)*.04);g.translate(0,30)}else if(wh){g.translate(0,-54/1.25);g.rotate(BA*P.dir);g.translate(0,30)}else if(ch){g.translate(0,-22);g.rotate(-1.25+Math.sin(nw*1.4)*.04);g.translate(0,22)}else if(tr){g.translate(0,15);g.rotate(-.12)}else if(eb){g.translate(0,17);g.rotate(-.06)}/* evil bnuy: sits on top of the egg */else if(ul){g.rotate(.2+Math.sin(nw*1.1)*.025)}else if(hp){g.translate(0,-24+Math.sin(nw*1.2)*6)}else if(bp){g.translate(0,-52+Math.sin(nw*1.8)*2.5);g.rotate(-.4);g.translate(0,30)}else if((secName()==="Bootleg Lol"||secName()==="Lol")){g.translate(Math.sin(nw*.9)*3,-54+Math.sin(nw*1.7)*5);g.rotate(Math.sin(nw*1.1)*.06);g.translate(0,30)}else if(dpm){g.translate(0,-30);g.rotate(.45);g.translate(0,30)}else if((secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")){g.translate(0,Math.sin(nw*2)*2/(1.25*ZC))}else{const _ln=eq&&isGodK(eq.k)?0:L(.22*run,0);LEANN=_ln*P.dir;g.rotate(_ln)}
+ const HM=!!eq&&secName()==="MULTIVERSAL HARMONY",IND=!!eq&&(secName()==="\u2039INDICTED\u203a"||secName()==="-PANTHEON-"),mvf=(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),un=eq&&(eq.k===15||secName()==="⸮Unattainattable⸮"||secName()==="lost."),nw=performance.now()/1000+ANP;// un (!Unattainable!): floating madman, hands clutching his head, shaking
+ g.save();if(secName()==="Aurora Wolf")g.translate(0,-60*ZC);if(/(Rubber|Golden) Duck/.test(secName()))g.translate(0,-44*ZC);if(wy)g.translate(0,(-6+(window.whyBob?window.whyBob():0))*ZC);if(secName()==="Kraken")g.translate(0,-(46+Math.sin(performance.now()/1000*1.8)*5)*ZC);if(secName()==="Fate")g.translate(0,-(52+Math.sin(performance.now()/1000*1.6)*5)*ZC);if(secName()==="\u03df OVERCLOCKED \u03df")g.translate(0,window.ocFl(performance.now()/1000));if(secName()==="Interstellar")g.translate(0,-(40+Math.sin(performance.now()/1000*1.5)*6)*ZC);if(secName()==="OMNIPHOBIA"){const _of=window.omniFl(performance.now()/1000);g.translate(_of[0],_of[1])}if(secName()==="BLOODTHIRSTY -")g.translate(0,window.bloodFl(performance.now()/1000));if(secName()==="COLOSSUS")g.translate(0,window.colFl(performance.now()/1000));if(secName()==="P R I M O R D I A L")g.translate(0,window.primFl(performance.now()/1000));if(secName()==="Bruno Mars")g.translate(0,window.marsFl(performance.now()/1000));if(secName()==="The Giant")g.translate(0,window.giantFl(performance.now()/1000));if(secName()==="\u226a C a r n a g e \u226b")g.translate(0,window.carFl(performance.now()/1000));if(secName()==="FLUX")g.translate(0,-(46+Math.sin(performance.now()/1000*1.5)*6)*ZC);if(/(SOLAR|LUNAR) LOYALTY/.test(secName()))g.translate(0,-(44+Math.sin(performance.now()/1000*1.4)*5)*ZC);if(secName()==="SNOWSTORM")g.translate(0,-(40+Math.sin(performance.now()/1000*1.5)*5)*ZC);if(secName()==="R U N I C")g.translate(0,-(38+Math.sin(performance.now()/1000*1.5)*5)*ZC);if(secName()==="Space Station")g.translate(0,-(40+Math.sin(performance.now()/1000*1.4)*5)*ZC);if(secName().includes("CATASTROPHIC"))g.translate(0,-(48+Math.sin(performance.now()/1000*1.5)*6)*ZC);if(secName()==="B L O S S O M")g.translate(0,-(Math.abs(Math.sin(window.__blP||0))*2.6*(window.__blR||0)+Math.sin(performance.now()/1000*1.7)*.8)*ZC);if(secName()==="~Glow~")g.translate(0,-(22+Math.sin(performance.now()/1000*1.6)*3)*ZC);g.translate(P.x-cam.x+(secName()==="~Frozen Traveller~"?Math.sin(nw*47)*1.2*ZC:0)+(un?w*Math.sin(nw*47)*.9*ZC:0)+(dns?(Math.sin(nw*61)*1.1+Math.sin(nw*23)*.6)*ZC:0),P.y-cam.y+bob+(un?w*Math.cos(nw*53)*.7*ZC:0)+(dns?(Math.cos(nw*67)*.9+Math.sin(nw*29)*.5)*ZC:0));g.scale((eq&&isGodK(eq.k)?TD:P.dir)*1.25*ZC*(eq&&secName()==="Chonk"?2:eq&&secName()==="Slim Shady"?.7:1),1.25*ZC);if(/Traveller~$/.test(secName()))g.rotate(.14+Math.sin(nw*1.6)*.015);if(rn)g.rotate(.13+Math.sin(nw*1.5)*.02);if(loy)g.rotate(.06+Math.sin(nw*1.4)*.015);if(an)anDist(nw);if(hyl)g.rotate(-.16+Math.sin(nw*1.7)*.05+Math.sin(nw*31)*.02);if(eq&&secName()==="-^Network^-")g.rotate(.11+Math.sin(nw*1.3)*.02);if(IND)g.rotate(.04+.5*mvf+Math.sin(nw*1.5)*.02);if(ml)g.rotate(Math.sin(nw*1.3)*.05+Math.sin(nw*37)*.035+(Math.floor(nw*9)%7===0?.07:0));if(un)g.rotate(w*(.16+Math.sin(nw*1.7)*.05+Math.sin(nw*31)*.02));if(ADM){g.translate(0,-66+Math.sin(nw*1.3)*3);g.rotate(2.35+Math.sin(nw*1.1)*.05);g.translate(0,30)}else if(dns){g.translate(0,-30+Math.sin(nw*1.3)*3);g.translate(0,-20);g.rotate(.1+Math.sin(nw*57)*.012);g.translate(0,20)}else if(LUC){g.translate(0,-26+Math.sin(nw*1.2)*3)}else if(NEY){g.translate(0,-20+Math.sin(nw*1.4)*3)}else if(secName()==="\u226a C a r n a g e \u226b"){g.rotate(.17+Math.sin(nw*1.5)*.025)}else if(secName()==="The Giant"){g.rotate(Math.sin(nw*1.1)*.015)}else if(secName()==="OVER."){g.translate(0,-(46+Math.sin(nw*1.3)*4));g.rotate(-1.38+Math.sin(nw*1.1)*.04);g.translate(0,30)}else if(wh){g.translate(0,-54/1.25);g.rotate(BA*P.dir);g.translate(0,30)}else if(ch){g.translate(0,-22);g.rotate(-1.25+Math.sin(nw*1.4)*.04);g.translate(0,22)}else if(tr){g.translate(0,15);g.rotate(-.12)}else if(eb){g.translate(0,17);g.rotate(-.06)}/* evil bnuy: sits on top of the egg */else if(ul){g.rotate(.2+Math.sin(nw*1.1)*.025)}else if(hp){g.translate(0,-24+Math.sin(nw*1.2)*6)}else if(bp){g.translate(0,-52+Math.sin(nw*1.8)*2.5);g.rotate(-.4);g.translate(0,30)}else if((secName()==="Bootleg Lol"||secName()==="Lol")){g.translate(Math.sin(nw*.9)*3,-54+Math.sin(nw*1.7)*5);g.rotate(Math.sin(nw*1.1)*.06);g.translate(0,30)}else if(dpm){g.translate(0,-30);g.rotate(.45);g.translate(0,30)}else if((secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")){g.translate(0,Math.sin(nw*2)*2/(1.25*ZC))}else{const _ln=eq&&isGodK(eq.k)?0:L(.22*run,0);LEANN=_ln*P.dir;g.rotate(_ln)}
+ const FLT=!!eq&&(ct||fl||loy||snw||ssn||rn||vg||pp||NEY||LUC||["COLOSSUS","P R I M O R D I A L","~Glow~","Interstellar","NIGHTBRINGER","void."].includes(secName()));
+ if(FLT){/* Dimension 2 floating auras: slow drifting + gentle sway of the whole body, so you are never frozen in the air */g.translate(Math.sin(nw*.8)*2.6,0);g.translate(0,-20);g.rotate(Math.sin(nw*1.05)*.05+Math.sin(nw*.45)*.025);g.translate(0,20)}
  if(qh){headMark(0,-40+Math.sin(nw*1.8)*1.5);g.strokeStyle=stk;g.lineWidth=3.6;g.beginPath();g.arc(0,-40+Math.sin(nw*1.8)*1.5,9,0,7);g.stroke();g.restore();return}// que: no body, just the head
- const dm=secName()==="Damned";if(dm)dmSword(nw);
+ const dm=secName()==="Damned";if(dm)dmSword(nw);if(ct)dmSword(nw,1);/* CATASTROPHIC: sword resting behind the neck, exactly like Damned */
  g.strokeStyle=an&&STK===STK0?"#05000a":stk;g.lineWidth=an?4.4:3.6;g.lineCap=g.lineJoin="round";g.beginPath();
  const et=(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal"),anG=Math.floor(nw*9),hx=secName()==="cheater"?3.2*Math.sin(Math.PI*(((performance.now()/1000+ANP)*238/60)%1)):secName()==="«ZENITH»"?4.5:eq&&eq.k===21?6:pp?5:dm?4:et?1:an?Math.sin(nw*6.3)*6+(anH(anG+3.1)-.5)*10:0,hy=secName()==="cheater"?-51+4*Math.sin(Math.PI*(((performance.now()/1000+ANP)*238/60)%1)):secName()==="«ZENITH»"?-48.5:eq&&eq.k===21?-47.5:pp?-44:dm?-49:et?-51.5:an?-47+Math.sin(nw*4.9)*4+(anH(anG+5.7)-.5)*8:-51;g.moveTo(0,-20);if(eq&&eq.k===21){g.quadraticCurveTo(-6,-33,0,-42);g.lineTo(hx-3,hy+8);g.moveTo(hx+9,hy)}else if(an){g.quadraticCurveTo(-10+Math.sin(nw*3.3)*8,-31,hx*.5,-42);g.moveTo(hx+9,hy)}else if(pp){g.quadraticCurveTo(1,-31,3,-40);g.moveTo(hx+9,hy)}else if(dm){g.quadraticCurveTo(-2.5,-32,1,-42);g.moveTo(hx+9,hy)}else if(et){g.quadraticCurveTo(3,-31,0,-42);g.moveTo(hx+9,hy)}else if(secName()==="cheater"){g.lineTo(hx*.4,-42);g.moveTo(hx+9,hy)}else{g.lineTo(0,-42);g.moveTo(hx+9,hy)}g.arc(hx,hy,9,0,7);// Damned: bent back, head lowered
  headMark(hx,hy);
@@ -3696,13 +3698,13 @@ if(secName()==="Fate"){const eb=Math.sin(nw*1.4)*.03;[.12+eb,.04+eb,.1-eb,-.02-e
  if(dpm){[-.12,-.2,.2,.05,2.02,4.04,-.3,-.12].forEach((t,i)=>A[i]=t+(i===4||i===5?0:Math.sin(nw*1.6+i)*.03))}// D O P A M I N E: one hand on the head, one down
  if(vg){[.1,.05,-.1,-.05,.75,-1.55,.5,-1.25].forEach((t,i)=>A[i]=t+(i<4?Math.sin(nw*1.6+i)*.03:0))}// VANGUARD: floating, side view, arms crossed over the chest
  if(fl){[.1,.05,-.1,-.05,.75,-1.55,.5,-1.25].forEach((t,i)=>A[i]=t+Math.sin(nw*1.5+i)*.03)}/* FLUX: floating, arms crossed */
- if(loy){[.1,.05,-.1,-.05].forEach((t,i)=>A[i]=t+Math.sin(nw*1.4+i)*.03);A[4]=.95+Math.sin(nw*1.4)*.03;A[5]=1.45;A[6]=.2+Math.sin(nw*1.4+1)*.03;A[7]=.35}/* LOYALTY: floating, spear in the front hand */
+ if(loy){const lb=Math.sin(nw*1.4);A[0]=.5+lb*.04;A[1]=.04+lb*.05;A[2]=-.5+lb*.04;A[3]=-1.15+lb*.06;A[4]=.8+lb*.03;A[5]=2.3+lb*.04;A[6]=-1.3+lb*.04;A[7]=-1.9+lb*.05}/* LOYALTY: floating, one knee forward and one leg folded behind, spear held upright in the front hand, back arm thrown open */
  if(snw){[.1,.05,-.1,-.05].forEach((t,i)=>A[i]=t+Math.sin(nw*1.5+i)*.03);A[4]=.12+Math.sin(nw*1.5)*.02;A[5]=.18;A[6]=.45+Math.sin(nw*1.5+1)*.03;A[7]=1.75}/* SNOWSTORM: floating, left arm folded in front */
  if(ssn){[.1,.05,-.1,-.05,.25,.3,-.15,-.1].forEach((t,i)=>A[i]=t+Math.sin(nw*1.4+i)*.03)}/* Space Station: floating, relaxed, no run animation */
  if(rn){[.1,.05,-.1,-.05,.3,.3,-.2,-.15].forEach((t,i)=>A[i]=t+Math.sin(nw*1.5+i)*.03)}/* R U N I C: floating, leaning forward, arms relaxed */
- if(elx){[.1,.05,-.1,-.05,.2,.25,-.12,-.05].forEach((t,i)=>A[i]=t+Math.sin(nw*1.4+i)*.03)}/* ELECTROXONIAN: standing on the ground (no floating), relaxed, no run animation */
- if(ct){[.1,.05,-.1,-.05].forEach((t,i)=>A[i]=t+Math.sin(nw*1.5+i)*.04);A[4]=2.9+Math.sin(nw*1.5)*.03;A[5]=5.7;A[6]=2.6+Math.sin(nw*1.5+1)*.03;A[7]=5.4}/* CATASTROPHIC: floating, both hands holding the sword behind the neck */
- if(bl){/* BLOSSOM: smoothed walk/idle, black sword in the front hand */const T0=window.__blT||nw,dt=Math.max(0,Math.min(.05,nw-T0));window.__blT=nw;const tg=P.air?0:(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),r0=window.__blR||0;window.__blR=r0+(tg-r0)*Math.min(1,dt*7);window.__blP=(window.__blP||0)+dt*(2.2+7.5*window.__blR);
+ /* ELECTROXONIAN: standing on the ground (no floating), normal walking animation */
+ if(ct){[.1,.05,-.1,-.05,.3,.35,-.3,-.35].forEach((t,i)=>A[i]=t)}/* CATASTROPHIC: floating, arms relaxed at the sides (the sword rests behind the neck, see dmSword) */
+ if(bl){/* BLOSSOM: smoothed walk/idle, black sword in the front hand */const T0=window.__blT||nw,dt=Math.max(0,Math.min(.05,nw-T0));window.__blT=nw;const tg=P.air?0:(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),r0=window.__blR||0;window.__blR=r0+(tg-r0)*Math.min(1,dt*7);window.__blP=(window.__blP||0)+dt*(2.2+7.5*window.__blR);
   const r=window.__blR,ph=window.__blP,sp=Math.sin(ph),cp=Math.cos(ph),br=Math.sin(nw*1.7)*.025,a=sp*.7*r+.1*(1-r)+br,b2=-sp*.7*r-.1*(1-r)-br;
   A[0]=a;A[1]=a-.12-.5*r*(.5-.5*cp);A[2]=b2;A[3]=b2-.12-.5*r*(.5+.5*cp);
   A[4]=1.0-.16*sp*r+br*2;A[5]=1.5-.1*sp*r+br;A[6]=.12+sp*.55*r+Math.sin(nw*1.7+1)*.03;A[7]=A[6]+.25+.45*r*(.5-.5*sp)}
@@ -3742,6 +3744,8 @@ if(LUC){const eb=Math.sin(nw*1.2)*.03;[.04+eb,.02+eb,-.04-eb,-.02-eb,1.75+eb,2.0
  if(secName()==="Bruno Mars"){const eb=Math.sin(nw*1.2)*.03;[1.28+eb,.35+eb,1.02-eb,.12-eb,.5+eb,.2+eb,.2-eb,.05-eb].forEach((t,i)=>A[i]=t)}/* Bruno Mars: sitting on top of Mars (planet drawn in fxMars), legs forward, hands on the lap */
  if(secName()==="The Giant"){const eb=Math.sin(nw*1.2)*.03;[1.28+eb,.35+eb,1.02-eb,.12-eb,.5+eb,.2+eb,.2-eb,.05-eb].forEach((t,i)=>A[i]=t)}/* The Giant: sitting on top of Saturn (planet drawn in fxD2), legs forward, hands resting on the lap */
  if(secName()==="\u226a C a r n a g e \u226b"){const ik=(tx,ty)=>{const dy=ty+42,D=Math.min(Math.hypot(tx,dy),17.9),f=Math.atan2(tx,dy),b=Math.acos(D/18);return[f-b,f+b]},ls=Math.sin(nw*1.5),lk=Math.sin(nw*1.5-.7),r1=ik(11+Math.sin(nw*1.2)*1.6,-27+Math.sin(nw*1.5-.5)*2.6),r2=ik(-6+Math.sin(nw*1.3+1)*2,-25+Math.sin(nw*1.5+1.2)*2.6);A[4]=r1[0];A[5]=r1[1];A[6]=r2[0];A[7]=r2[1];A[0]=.07+ls*.045;A[1]=.03+lk*.05;A[2]=-.05+ls*.045;A[3]=-.02+lk*.05}/* CARNAGE: floating, legs just dangle (same-direction sway, no walking swing), front hand holds a black sword, back arm relaxed, legs hanging (sword and head star are drawn with the body) */
+ if(FLT){/* dangling legs that swing and bend slowly; free arms drift (not for auras that hold something or cross their arms) */const fp=nw*1.6;A[0]+=Math.sin(fp)*.15;A[1]+=Math.sin(fp-.7)*.2;A[2]+=Math.sin(fp+2.2)*.15;A[3]+=Math.sin(fp+1.5)*.2;
+  if(ct||ssn||rn||NEY||LUC||["COLOSSUS","P R I M O R D I A L","~Glow~","Interstellar","NIGHTBRINGER"].includes(secName())){const ap=nw*1.3;A[4]+=Math.sin(ap)*.13;A[5]+=Math.sin(ap-.6)*.16;A[6]+=Math.sin(ap+2.5)*.13;A[7]+=Math.sin(ap+1.9)*.16}}
  if(secName()==="~Void Blade~")globalThis.VBM=g.getTransform();
  limb(0,-20,10,A[0],A[1]);limb(0,-20,10,A[2],A[3]);if(secName()!=="cheater"){limb(0,-42,secName()==="OMNIPHOBIA"?13:9+8*(dpm?1:OV),A[4],A[5]);// this arm stretches a bit to reach the top of the head
 limb(0,-42,secName()==="OMNIPHOBIA"?13:9+2*OV,A[6],A[7])}/* cheater: no arms */
@@ -3856,22 +3860,26 @@ limb(0,-42,secName()==="OMNIPHOBIA"?13:9+2*OV,A[6],A[7])}/* cheater: no arms */
   g.beginPath();g.moveTo(-2.2,-1);g.lineTo(-1.6,-26);g.lineTo(0,-31);g.lineTo(1.6,-26);g.lineTo(2.2,-1);g.closePath();g.fillStyle=gh;g.fill();g.lineWidth=1.2;g.stroke();
   g.strokeStyle=gl;g.lineWidth=1.8;g.beginPath();g.moveTo(0,5);g.lineTo(0,.5);g.stroke();g.beginPath();g.moveTo(-4.4,0);g.lineTo(4.4,0);g.stroke();
   g.restore()}
- if(loy){const lu=/LUNAR/.test(secName()),c1=lu?"#a050ff":"#ff9a1a",c2=lu?"#d8b8ff":"#ffd9a0",sx=Math.sin(A[4])*9+Math.sin(A[5])*9,sy=-42+Math.cos(A[4])*9+Math.cos(A[5])*9;
-  g.save();g.translate(sx,sy);g.rotate(.55+Math.sin(nw*1.4)*.03);g.lineCap="round";g.lineJoin="round";
-  g.strokeStyle="#150a1c";g.lineWidth=2.6;g.beginPath();g.moveTo(0,24);g.lineTo(0,-46);g.stroke();
-  g.strokeStyle=c1;g.lineWidth=2.8;for(let k=0;k<3;k++){g.beginPath();g.moveTo(0,-4+k*8);g.lineTo(0,-1+k*8);g.stroke()}
-  g.shadowColor=c1;g.shadowBlur=7;g.fillStyle="#0c0612";g.beginPath();g.moveTo(0,-47);g.quadraticCurveTo(5.5,-54,0,-68);g.quadraticCurveTo(-5.5,-54,0,-47);g.fill();g.shadowBlur=0;g.strokeStyle=c2;g.lineWidth=.9;g.stroke();
-  g.fillStyle=c1;g.beginPath();g.moveTo(-4.5,-46);g.lineTo(0,-50);g.lineTo(4.5,-46);g.lineTo(0,-43.5);g.fill();
-  g.strokeStyle=c1;g.lineWidth=1.6;g.beginPath();g.moveTo(0,-42);g.quadraticCurveTo(-6+Math.sin(nw*4)*2,-35,-4+Math.sin(nw*4+1)*3,-27);g.stroke();
+ if(loy){const PL=loyPal(),vt=c=>{try{return(!PL.pur&&eq&&eq.v>=0)?vTone(nw,c,1):c}catch(e){return c}},c1=vt(PL.RI),c2=vt(PL.MI),c3=vt(PL.CO),dk=vt(PL.DK),sx=Math.sin(A[4])*9+Math.sin(A[5])*9,sy=-42+Math.cos(A[4])*9+Math.cos(A[5])*9,rs=Math.sin(nw*3);
+  g.save();g.translate(sx,sy);g.rotate(.14+Math.sin(nw*1.4)*.025);g.lineCap="round";g.lineJoin="round";
+  /* shaft with coloured inlay and bands, pommel */
+  g.strokeStyle=dk;g.lineWidth=2.9;g.beginPath();g.moveTo(0,25);g.lineTo(0,-41);g.stroke();
+  g.strokeStyle=c1;g.lineWidth=.8;g.beginPath();g.moveTo(0,24);g.lineTo(0,-40);g.stroke();
+  g.fillStyle=c2;[17,-9,-29].forEach(yy=>g.fillRect(-2.2,yy-1.3,4.4,2.6));
+  g.fillStyle=c1;g.beginPath();g.moveTo(0,31);g.lineTo(3,27);g.lineTo(0,23.5);g.lineTo(-3,27);g.closePath();g.fill();g.strokeStyle=c2;g.lineWidth=.7;g.stroke();
+  /* two ribbons fluttering from the collar */
+  g.strokeStyle=c1;g.lineWidth=1.9;g.beginPath();g.moveTo(0,-39);g.quadraticCurveTo(-8+rs*2,-31,-13+rs*3,-18+rs*2);g.stroke();
+  g.strokeStyle=c2;g.lineWidth=1.2;g.beginPath();g.moveTo(0,-39);g.quadraticCurveTo(-5+rs*2,-29,-6+rs*3,-13+rs*3);g.stroke();
+  /* winged guard */
+  g.fillStyle=dk;g.strokeStyle=c2;g.lineWidth=.9;g.beginPath();g.moveTo(0,-38);g.quadraticCurveTo(-7,-39,-8.5,-46);g.quadraticCurveTo(-3,-43,0,-44);g.quadraticCurveTo(3,-43,8.5,-46);g.quadraticCurveTo(7,-39,0,-38);g.closePath();g.fill();g.stroke();
+  /* glowing leaf blade */
+  g.save();g.shadowColor=c1;g.shadowBlur=9;const bg=g.createLinearGradient(0,-44,0,-74);bg.addColorStop(0,c1);bg.addColorStop(1,c3);g.fillStyle=bg;g.beginPath();g.moveTo(0,-44);g.quadraticCurveTo(7,-56,0,-76);g.quadraticCurveTo(-7,-56,0,-44);g.closePath();g.fill();g.restore();
+  g.strokeStyle=c2;g.lineWidth=.8;g.beginPath();g.moveTo(0,-44);g.quadraticCurveTo(7,-56,0,-76);g.quadraticCurveTo(-7,-56,0,-44);g.stroke();
+  g.strokeStyle=alpha(c3,.8);g.lineWidth=.7;g.beginPath();g.moveTo(0,-46);g.lineTo(0,-72);g.stroke();
+  g.fillStyle=c3;g.beginPath();g.arc(0,-41,1.9,0,7);g.fill();
+  {const q=g.createRadialGradient(0,-76,0,0,-76,9+Math.sin(nw*3.4)*1.5);q.addColorStop(0,alpha(c3,.9));q.addColorStop(1,alpha(c1,0));g.fillStyle=q;g.beginPath();g.arc(0,-76,11,0,7);g.fill()}
   g.restore()}
  if(snw){const hx=Math.sin(A[6])*9+Math.sin(A[7])*9,hy=-42+Math.cos(A[6])*9+Math.cos(A[7])*9;g.save();g.translate(hx+3,hy);const q=g.createRadialGradient(0,0,0,0,0,9);q.addColorStop(0,"#ffffff");q.addColorStop(.55,"#9fd8ff");q.addColorStop(1,"rgba(60,140,255,0)");g.fillStyle=q;g.beginPath();g.arc(0,0,9,0,7);g.fill();g.strokeStyle="#7fc4ff";g.lineWidth=1.6;g.beginPath();g.arc(0,0,6.5+Math.sin(nw*3)*.5,0,7);g.stroke();g.restore()}
- if(ct){const sx=Math.sin(A[4])*9+Math.sin(A[5])*9,sy=-42+Math.cos(A[4])*9+Math.cos(A[5])*9;
-  g.save();g.translate(sx,sy);g.rotate(-.06+Math.sin(nw*1.5)*.015);g.lineJoin="round";g.lineCap="round";
-  g.strokeStyle="#16101a";g.lineWidth=3.2;g.beginPath();g.moveTo(-12,0);g.lineTo(2,0);g.stroke();
-  g.fillStyle="#e468e4";g.beginPath();g.arc(-13,0,2.2,0,7);g.fill();g.fillRect(1,-5,2.4,10);
-  g.shadowColor="#e83ae0";g.shadowBlur=7;g.fillStyle="#0b0810";g.beginPath();g.moveTo(3,-2.4);g.lineTo(44,-1.6);g.lineTo(52,0);g.lineTo(44,1.6);g.lineTo(3,2.4);g.closePath();g.fill();g.shadowBlur=0;
-  g.strokeStyle="#ff7af5";g.lineWidth=.9;g.stroke();g.strokeStyle="rgba(255,194,244,.5)";g.lineWidth=.6;g.beginPath();g.moveTo(5,0);g.lineTo(46,0);g.stroke();
-  g.restore()}
  if(bl){const sx=Math.sin(A[4])*9+Math.sin(A[5])*9,sy=-42+Math.cos(A[4])*9+Math.cos(A[5])*9;
   g.save();g.translate(sx,sy);g.rotate(.5+Math.sin(nw*1.7)*.04-.12*(window.__blR||0)*Math.sin(window.__blP||0));g.lineJoin="round";g.lineCap="round";
   g.strokeStyle="#1a1a1a";g.lineWidth=3.2;g.beginPath();g.moveTo(0,6);g.lineTo(0,0);g.stroke();
@@ -4433,7 +4441,7 @@ function fxMeme(tm,fr){
  // twinkles
  for(let i=0;i<20;i++){if((i%2===1)!==F)continue;const k=Math.sin(t*2.5+i*2.3);if(k>0)star(x+Math.sin(i*7.7)*88,cy+Math.cos(i*5.3)*68,3+7*k,k)}
  // meme shades: worn on the front half of the face, mirrored with the facing direction, glued to the real head position
- if(F){const run=(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),bob=P.air?0:-Math.abs(Math.cos(P.t))*3.5*run,d=P.dir<0?-1:1;
+ if(F){const run=(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),bob=P.air?0:-Math.abs(Math.cos(P.t))*3.5*run,d=P.dir<0?-1:1;
   let hx=x,hy=y+bob*1.25-63.75;
   if(HEADP){try{const q=g.getTransform().inverse().transformPoint(HEADP);if(isFinite(q.x)&&isFinite(q.y)){hx=q.x;hy=q.y}}catch(_){}}
   g.globalCompositeOperation="source-over";g.translate(hx,hy);g.rotate(d*Math.sin(P.t)*.06*run);g.scale(d*1.25,1.25);
@@ -5506,11 +5514,11 @@ function fxDamned(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,TP=Math.PI*2,v=eq.v,vn=v>
  }
  g.restore()}
 // Damned sword: rests behind the neck, drawn before the body so the body covers it (man() coordinates)
-function dmSword(tm){// the red parts follow the variant colour (same rules as the Damned effect)
+function dmSword(tm,ct){// ct = CATASTROPHIC version (black blade, fuchsia accents); the red parts follow the variant colour (same rules as the Damned effect)
  const v=eq?eq.v:-1,vn=v>=0?vname(v):"",tone=(b,i)=>v<0?b:isRbw()?HC(tm*70%360,90,[35,60,90][i]):isDk()?DKT[vn][2-i]:RCV.includes(vn)?recolor(b,vn,i):vc(v)&&V[v].z===1?godTone(b,i,v):b,
-  rd=tone("#e0102c",1),dr=tone("#5a0012",0),bk=tone("#2a0008",0),gl=alpha(tone("#ff0030",1),.3);
+  rd=tone(ct?"#ff7af5":"#e0102c",1),dr=tone(ct?"#46084a":"#5a0012",0),bk=tone(ct?"#16101a":"#2a0008",0),gl=alpha(tone(ct?"#e83ae0":"#ff0030",1),.3),bf=ct?tone("#0b0810",0):"#d9d4e6";
  g.save();g.translate(13,-41.5);g.rotate(.14);g.lineJoin="miter";g.strokeStyle=gl;g.lineWidth=7;g.beginPath();g.moveTo(-4,0);g.lineTo(-51,0);g.stroke();
- g.beginPath();g.moveTo(-4,-3);g.lineTo(-43,-2.6);g.lineTo(-52,0);g.lineTo(-43,2.6);g.lineTo(-4,3);g.closePath();g.fillStyle="#d9d4e6";g.fill();g.strokeStyle=dr;g.lineWidth=1.1;g.stroke();
+ g.beginPath();g.moveTo(-4,-3);g.lineTo(-43,-2.6);g.lineTo(-52,0);g.lineTo(-43,2.6);g.lineTo(-4,3);g.closePath();g.fillStyle=bf;g.fill();g.strokeStyle=dr;g.lineWidth=1.1;g.stroke();
  g.strokeStyle=rd;g.lineWidth=1;g.beginPath();g.moveTo(-6,0);g.lineTo(-44,0);g.stroke();
  g.fillStyle=bk;g.fillRect(-6,-7,3.4,14);g.fillRect(-3,-1.8,10,3.6);g.fillStyle=rd;g.beginPath();g.arc(8,0,2.6,0,7);g.fill();g.restore()}
 function fxBand(tm,x,by,rx,ry,dir,txt,fr,fill,ink,rune){
@@ -8537,7 +8545,7 @@ function fxDoNotSleep(tm,fr){// DO NOT SLEEP: dark red night, a huge glowing rea
   for(let k=N-1;k>=1;k--){const m=Math.pow(.55,k);a[0]=t0-k*.13;
    try{Object.defineProperty(g,"globalAlpha",{configurable:true,get(){return pd.get.call(g)/m},set(v){pd.set.call(g,v*m)}});performance.now=function(){return pn.call(performance)-k*130};f.apply(this,a)}catch(e){}finally{delete performance.now;delete g.globalAlpha;g.globalAlpha=ga}}
   a[0]=t0;return f.apply(this,arguments)};
- fxFlux=durW(colW(fxFlux));fxBlossom=durW(colW(fxBlossom));fxCata=durW(colW(fxCata));fxElectro=durW(colW(fxElectro));fxSnowstorm=durW(colW(fxSnowstorm));fxRunic=durW(colW(fxRunic));fxSpaceStation=durW(colW(fxSpaceStation));fxLoyalty=durW(colW(fxLoyalty));fxQyoh=durW(colW(fxQyoh))
+ fxFlux=durW(colW(fxFlux));fxBlossom=durW(colW(fxBlossom));fxCata=durW(colW(fxCata));fxElectro=durW(colW(fxElectro));fxSnowstorm=durW(colW(fxSnowstorm));fxRunic=durW(colW(fxRunic));fxSpaceStation=durW(colW(fxSpaceStation));fxLoyalty=(()=>{const f0=fxLoyalty,wr=durW(colW(f0)),rw=durW(f0);return function(){let sv="";try{sv=eq&&eq.v>=0?vname(eq.v):""}catch(e){}return(sv==="shiny"&&/SOLAR/.test(secName()))?rw.apply(this,arguments):wr.apply(this,arguments)}})();fxQyoh=durW(colW(fxQyoh))
 }catch(__e){console.error("[d2-var-wrap]",__e)}}
 function fxHi(tm,fr){// hi: simple but soft aura - light pillar, ripple rings, comet orbs, rising bubbles, sparkles
  const x=P.x-cam.x,y=P.y-cam.y,cy=y-40,T=Math.PI*2,[c1,c2]=fxCols("hi",tm),
@@ -8695,7 +8703,7 @@ function fxFate(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,T=Math.PI*2,C=c=>vT
   g.save();g.translate(px,py);g.rotate(tn*.9+k);g.strokeStyle=alpha(LV,.8);g.lineWidth=1.2;g.beginPath();g.moveTo(-5,5);g.lineTo(-5,-5);g.lineTo(5,-5);g.stroke();g.restore()}
  g.restore()}
 // ---------- ~Glow~: small light aura. You float, two small feathered wings flap behind you, a thin halo above the head, soft glow, a light pool on the floor, drifting motes ----------
-function fxLight(tm,fr){if(!fr){const tg=P.air?Math.max(-1,Math.min(1,P.vx/(4.4*ZC)))*.6:Math.max(-1,Math.min(1,P.vx/(4.4*ZC)));window.LTL=(window.LTL||0)+(tg-(window.LTL||0))*.18}/* halo leans a little over the head when moving (smoothed) */const x=P.x-cam.x,bb=(P.air?0:-Math.abs(Math.cos(P.t))*3.5*(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))))/ZC*(1-Math.min(1,Math.max(0,FL/28))),y=P.y-cam.y+bb,gy=P.y-cam.y+FL,T=Math.PI*2,C=c=>vTone(tm,c,1),tn=performance.now()/1000,
+function fxLight(tm,fr){if(!fr){const tg=P.air?Math.max(-1,Math.min(1,P.vx/(4.4*ZC)))*.6:Math.max(-1,Math.min(1,P.vx/(4.4*ZC)));window.LTL=(window.LTL||0)+(tg-(window.LTL||0))*.18}/* halo leans a little over the head when moving (smoothed) */const x=P.x-cam.x,bb=(P.air?0:-Math.abs(Math.cos(P.t))*3.5*(Math.min(1,Math.abs(P.vx)/(4.4*ZC))))/ZC*(1-Math.min(1,Math.max(0,FL/28))),y=P.y-cam.y+bb,gy=P.y-cam.y+FL,T=Math.PI*2,C=c=>vTone(tm,c,1),tn=performance.now()/1000,
  WH=C("#ffffff"),SO=C("#fff1b8"),BL=C("#bfe2ff"),d=P.dir<0?-1:1,fl=22+Math.sin(tn*1.6)*3,sy=y-46-fl,
  rn=n=>{const q=Math.sin(n*127.1+311.7)*43758.5453;return q-Math.floor(q)},
  glow=(px,py,r,c,a)=>{const q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,alpha(c,a));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(px,py,r,0,T);g.fill()},
@@ -9406,19 +9414,7 @@ function fxMars(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,lo=!!window.POT
  /* Bruno Mars costume, drawn over the body (seated) */
  hx=x,hy=y+fy-65,ty=y+fy-38,
  outfit=()=>{g.save();g.lineJoin="round";g.lineCap="round";
-  /* jacket */
-  const jg=g.createLinearGradient(hx-10,0,hx+10,0);jg.addColorStop(0,GD2);jg.addColorStop(.5,GD);jg.addColorStop(1,GD2);
-  g.fillStyle=jg;g.beginPath();g.moveTo(hx-10,ty-12);g.lineTo(hx+10,ty-12);g.lineTo(hx+14,ty+17);g.lineTo(hx-14,ty+17);g.closePath();g.fill();g.strokeStyle=alpha(BK,.9);g.lineWidth=1.2;g.stroke();
-  g.fillStyle=BK;g.beginPath();g.moveTo(hx-10,ty-12);g.lineTo(hx,ty+3);g.lineTo(hx-4,ty-12);g.closePath();g.fill();g.beginPath();g.moveTo(hx+10,ty-12);g.lineTo(hx,ty+3);g.lineTo(hx+4,ty-12);g.closePath();g.fill();
-  g.fillStyle=alpha(WH,.9);g.beginPath();g.moveTo(hx-3,ty-12);g.lineTo(hx+3,ty-12);g.lineTo(hx,ty+2);g.closePath();g.fill();
-  g.fillStyle=BK;g.beginPath();g.moveTo(hx,ty-10);g.lineTo(hx-5,ty-13);g.lineTo(hx-5,ty-7);g.closePath();g.fill();g.beginPath();g.moveTo(hx,ty-10);g.lineTo(hx+5,ty-13);g.lineTo(hx+5,ty-7);g.closePath();g.fill();
-  /* gold chain */
-  g.strokeStyle=GD;g.lineWidth=1.6;g.beginPath();g.moveTo(hx-5,ty-11);g.quadraticCurveTo(hx,ty+8,hx+5,ty-11);g.stroke();dot(hx,ty+5,2,GD);
-  /* sequin glints */
-  for(let i=0;i<(lo?4:9);i++){const px=hx+(rn(i+60)-.5)*18,py=ty-8+rn(i+70)*24,k=.5+.5*Math.sin(tm*4+i*2);star(px,py,2.4*k+.6,WH,.4+.6*k,tm+i)}
-  /* head: sunglasses + fedora */
-  g.fillStyle=BK;for(const s of[-1,1]){g.beginPath();g.arc(hx+s*6.5,hy+1,5,0,T);g.fill()}g.strokeStyle=BK;g.lineWidth=1.8;g.beginPath();g.moveTo(hx-2,hy+1);g.lineTo(hx+2,hy+1);g.stroke();
-  g.fillStyle=alpha(WH,.85);for(const s of[-1,1]){g.beginPath();g.arc(hx+s*6.5-1.5,hy-.8,1.4,0,T);g.fill()}
+  /* Bruno Mars: ONLY the fedora (no jacket, no sunglasses) */
   g.fillStyle=BK;g.beginPath();g.ellipse(hx,hy-11,22,4.6,0,0,T);g.fill();
   g.beginPath();g.moveTo(hx-12,hy-11);g.quadraticCurveTo(hx-12,hy-27,hx,hy-27.5);g.quadraticCurveTo(hx+12,hy-27,hx+12,hy-11);g.closePath();g.fill();
   g.fillStyle=GD;g.fillRect(hx-12,hy-17,24,4.2);g.strokeStyle=alpha(GD2,.9);g.lineWidth=.8;g.strokeRect(hx-12,hy-17,24,4.2);
@@ -9827,7 +9823,7 @@ function fxTraveller(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,Z=secName(
  for(let i=fr?0:1;i<34;i+=2){const u=(tm*(.14+rn(i)*.18)+rn(i+9))%1;g.fillStyle=alpha(C(["#fff1d6","#ffc47a","#c9813f"][i%3]),Math.sin(u*Math.PI)*.9);g.beginPath();g.arc(x+(rn(i+2)-.5)*130+Math.sin(tm+i)*8,y+6-u*120,.8+rn(i+5)*1.5,0,T);g.fill()}
  g.restore()}
 // Aurora Wolf: lupo gigante color aurora; le zampe si muovono solo quando ti muovi
-function fxWolf(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,run=P.air?0:(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),bob=-Math.abs(Math.cos(P.t))*3*run,C=c=>vTone(tm,c,1),rn=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)},GR=C("#3dffb0"),CY=C("#38d8ff"),VI=C("#a56bff"),DK=C("#08243a"),WH=C("#eafffb");
+function fxWolf(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,run=P.air?0:(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),bob=-Math.abs(Math.cos(P.t))*3*run,C=c=>vTone(tm,c,1),rn=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)},GR=C("#3dffb0"),CY=C("#38d8ff"),VI=C("#a56bff"),DK=C("#08243a"),WH=C("#eafffb");
  g.save();g.lineCap=g.lineJoin="round";g.translate(x,y);
  if(!fr){
   // tende di aurora
@@ -10225,7 +10221,7 @@ function lostTitle(t,x,y,S){const F=g.font,fs=+(/([\d.]+)px/.exec(F)||[0,15])[1]
  ch.forEach((c,i)=>{g.font=font(i);const yy=y+Math.sin(tm*3+i*1.7)*.8;g.shadowColor="#000";g.shadowBlur=8;g.lineWidth=3;g.strokeStyle="#a4a4ae";g.strokeText(c,cx,yy);g.shadowBlur=0;g.fillStyle=S.f[i%S.f.length];g.fillText(c,cx,yy);cx+=w[i]});
  g.restore();g.font=F}
 /* Dimension 2: special effects for Regular..Dante (back = behind the player, front = in front) */
-window.whyBob=function(){const v=(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),t=performance.now()/1000;return Math.sin(t*2.2)*.5+Math.sin(t*31)*.9*v};// why: shared bounce of the car and the driver (px, positive = down)
+window.whyBob=function(){const v=(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),t=performance.now()/1000;return Math.sin(t*2.2)*.5+Math.sin(t*31)*.9*v};// why: shared bounce of the car and the driver (px, positive = down)
 const D2FX=new Set(["Regular","Mundane","Odd","Light","Scarce","Precious","Valued","Lunaria","Solaris","Stellar","Insane","Vortex","Cyberspace","Eclipse","Matrix","Frozen","Polarized","Unknown","Dante","\u2039INDICTED\u203a","why","\u25b2APEX\u25b2","-PANTHEON-","MULTIVERSAL HARMONY","sacred.","-!!-SCARY🚗CAR-!!-","known","yeah","Me","SUBZERO","BLOODTHIRSTY -","lebron","\u03df OVERCLOCKED \u03df","SEG_FAULT","Quasar","Interstellar","Maniac","Blooming Flower","DARK MAGICIAN","Wisteria: Phaseoloides","ARCANE","OVER.","OMNIPHOBIA","The Giant","COLOSSUS","\u226a C a r n a g e \u226b","chip","Snowflake","Winterhowl"]);
 window.carFl=t=>{const z=typeof ZC==="number"?ZC:1;return-(44+Math.sin(t*1.5)*12+Math.sin(t*3.1)*1.5)*z};/* CARNAGE: floating height */
 window.omniFl=t=>{const z=typeof ZC==="number"?ZC:1,fy=-(44+Math.sin(t*1.4)*5)*z;return[(Math.sin(t*53)*1.3+Math.sin(t*31)*.8)*z,fy+(Math.cos(t*61)*1.1+Math.sin(t*43)*.6)*z,fy]};/* OMNIPHOBIA: [trembleX, floatY+trembleY, floatY] */
@@ -10827,16 +10823,7 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
   for(let i=0;i<(lo?5:12);i++){if((i%2===0)!==!fr)continue;const u=(tm*.15+rn(i))%1,px=x+(rn(i+3)-.5)*190+Math.sin(tm*1.4+i*2)*16,py=cy-110+u*200;
    g.save();g.translate(px,py);g.rotate(tm*2+i);g.globalAlpha=Math.sin(u*Math.PI)*.85;g.fillStyle=LP;g.beginPath();g.ellipse(0,0,4.2,2,0,0,T);g.fill();g.strokeStyle=PK;g.lineWidth=.8;g.stroke();g.restore()}
   g.restore();
-  if(fr){
-   /* long black sensei hat on the real head */
-   const Hq=HEADP?g.getTransform().inverse().transformPoint(HEADP):null,hx0=Hq?Hq.x:x,hy0=Hq?Hq.y:y-63.75,tl=Hq&&typeof LEANN==="number"?LEANN:0;
-   g.save();g.globalCompositeOperation="source-over";g.translate(hx0,hy0);g.rotate(tl);g.translate(0,-7.5);g.lineJoin=g.lineCap="round";
-   g.fillStyle="#000000";g.strokeStyle="#000000";g.lineWidth=1;
-   g.beginPath();g.ellipse(0,1.8,84,6.6,0,0,T);g.fill();
-   g.beginPath();g.ellipse(0,0,84,6,0,0,T);g.fill();g.stroke();
-   g.beginPath();g.moveTo(-14,0);g.lineTo(-11,-26);g.quadraticCurveTo(0,-30,11,-26);g.lineTo(14,0);g.closePath();g.fill();
-   g.beginPath();g.ellipse(0,-26,11,2.6,0,0,T);g.fill();
-   g.restore()}
+  /* the long black sensei hat was removed */
  }else if(n==="DARK MAGICIAN"){
   /* DARK MAGICIAN: a huge vertical magic circle behind the player (jittering light outer ring, concentric rings, ring of runes turning, 8 crescent horns, counter-turning hexagram with small circles), tall glowing crystal diamonds floating at both sides, a big magic circle on the ground with runes and extra faint circles, rising motes. The magician's staff is drawn with the body (hand). Purple and very light lilac, every colour goes through C() */
   const lo=!!window.POTATO,rn=q=>{const v=Math.sin(q*127.1)*43758.5453;return v-Math.floor(v)},
@@ -10918,7 +10905,7 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
  }else if(n==="ARCANE"){
   /* ARCANE: behind and above the player a glowing orb with two big feathered wings (3 plumes each side, gently flapping) in front of a faint vertical magic circle with a triangle; around the player an electric ring (jagged magenta lightning) plus two tilted electric orbit rings (back halves behind, front halves in front); on the ground an arcane symbol (rune rings, inverted triangle) tied to 4 chains whose links flow toward the symbol. Pink / magenta / lilac, every colour goes through C() */
   const lo=!!window.POTATO,rn=q=>{const v=Math.sin(q*127.1)*43758.5453;return v-Math.floor(v)},
-   PK=C("#ff5cf0"),MG=C("#d040ff"),LP=C("#f0d0ff"),WH=C("#fff4ff"),DV=C("#7a2ae0"),gy=y+FL+2,oy=cy-95,sd=Math.floor(tm*20),
+   PK=C("#ff5cf0"),MG=C("#d040ff"),LP=C("#f0d0ff"),WH=C("#fff4ff"),DV=C("#7a2ae0"),gy=y+FL+2,oy=cy-95,sd=0,
    glyph=(px,py,s,rot,sdd,a,c)=>{g.save();g.translate(px,py);g.rotate(rot);g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=1.1;g.beginPath();g.moveTo(0,-s*.6);g.lineTo(0,s*.6);
     for(let k=0;k<2;k++){const b=sdd*7+k*3.7;g.moveTo((rn(b)-.5)*s,(rn(b+1)-.5)*s*1.2);g.lineTo((rn(b+2)-.5)*s,(rn(b+3)-.5)*s*1.2)}
     g.stroke();g.globalAlpha=1;g.restore()},
@@ -10930,13 +10917,13 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
      g.strokeStyle=alpha(PK,.2);g.lineWidth=7;g.stroke();g.fillStyle=gr;g.fill();g.strokeStyle=alpha(LP,.75);g.lineWidth=1.2;g.stroke()}
     g.restore()},
    chain=(k,lyr)=>{const ang=Math.PI/4+k*Math.PI/2,ca=Math.cos(ang),sa=Math.sin(ang);if((sa>0)!==!!lyr)return;
-    const ex=x+ca*152,ey=gy+sa*152*.3,ax=x+ca*11,ayy=cy+4+sa*3.6,mx=(ex+ax)/2,my=(ey+ayy)/2+14,len=Math.hypot(ax-ex,ayy-ey)*1.1,N=Math.max(6,Math.round(len/13)),fl3=(tm*.9)%1,
+    const ex=x+Math.sign(ca)*150,ey=gy+Math.sign(sa)*150*.34,ax=x+ca*11,ayy=cy+4+sa*3.6,mx=(ex+ax)/2,my=(ey+ayy)/2+14,len=Math.hypot(ax-ex,ayy-ey)*1.1,N=Math.max(6,Math.round(len/13)),fl3=0,/* chains are STILL: fixed links, no flow */
      bz=u=>{const v=1-u;return[v*v*ex+2*v*u*mx+u*u*ax,v*v*ey+2*v*u*my+u*u*ayy]};
     for(let i=-1;i<=N;i++){const u=(i+fl3)/N;if(u<0||u>1)continue;const p0=bz(u),p1=bz(Math.max(0,u-.01)),p2=bz(Math.min(1,u+.01)),rot=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);
      g.save();g.translate(p0[0],p0[1]);g.rotate(rot);g.strokeStyle=alpha(LP,.95);g.lineWidth=2.4;g.beginPath();g.ellipse(0,0,i%2?4:8,i%2?2.6:4,0,0,T);g.stroke();g.strokeStyle=alpha(PK,.3);g.lineWidth=5.6;g.stroke();g.restore()}},/* chain: links flow from the circle edge to the player */
    elec=(cx0,cy0,rx,ry,rot,a0,a1,seed,amp,lw,lyr)=>{const N=lo?26:46,cR=Math.cos(rot),sR=Math.sin(rot);
     for(const [w,col,al] of [[lw*3,PK,.22],[lw,WH,.95]]){g.strokeStyle=alpha(col,al);g.lineWidth=w;g.lineJoin="round";g.beginPath();
-     for(let i=0;i<=N;i++){const t=a0+(a1-a0)*i/N,j=(rn(seed+i*3.1+sd*13)-.5)*amp,ex=Math.cos(t)*(rx+j),ey=Math.sin(t)*(ry+j*ry/rx);g[i?"lineTo":"moveTo"](cx0+ex*cR-ey*sR,cy0+ex*sR+ey*cR)}g.stroke()}};
+     for(let i=0;i<=N;i++){const t=a0+(a1-a0)*i/N,j=(Math.sin(seed+i*2.3+tm*2.6)*.6+Math.sin(seed*.7+i*4.1-tm*3.4)*.4)*amp*.5,ex=Math.cos(t)*(rx+j),ey=Math.sin(t)*(ry+j*ry/rx);g[i?"lineTo":"moveTo"](cx0+ex*cR-ey*sR,cy0+ex*sR+ey*cR)}g.stroke()}};
   g.save();g.globalCompositeOperation=lo?"source-over":"lighter";
   if(!fr){
    glow(x,cy-30,210,DV,.22);glow(x,cy-30,120,MG,.14);
@@ -10948,15 +10935,8 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
    /* wings + orb */
    const fl=Math.sin(tm*1.6);wing(1,fl);wing(-1,fl);
    {const pu=1+.1*Math.sin(tm*2.4);glow(x,oy,92*pu,PK,.5);glow(x,oy,48*pu,LP,.75);glow(x,oy,26*pu,WH,.9);dot(x,oy,11*pu,WH,1)}
-   /* ground arcane symbol; 4 chains run from its outer edge to the player (see chain) */
-   g.save();g.translate(x,gy);g.scale(1,.3);
-   glow(0,0,170,DV,.3);circ(0,0,152,LP,.9,3);circ(0,0,152,PK,.22,12);circ(0,0,136,MG,.8,1.4);circ(0,0,104,LP,.6,1.1);circ(0,0,90,MG,.7,1.3);
-   for(let i=0;i<(lo?26:48);i++){const a=i/(lo?26:48)*T+tm*.2;glyph(Math.cos(a)*120,Math.sin(a)*120,12,a+Math.PI/2,i+90,.8,LP)}
-   {const R=84,a0=tm*.25;g.strokeStyle=alpha(LP,.9);g.lineWidth=2;g.beginPath();for(let j=0;j<3;j++){const t=Math.PI/2+j*T/3+a0*.0;g[j?"lineTo":"moveTo"](Math.cos(t)*R,Math.sin(t)*R)}g.closePath();g.stroke();
-    g.strokeStyle=alpha(PK,.6);g.lineWidth=1.2;g.beginPath();for(let j=0;j<3;j++){const t=-Math.PI/2+j*T/3;g[j?"lineTo":"moveTo"](Math.cos(t)*R*.9,Math.sin(t)*R*.9)}g.closePath();g.stroke();
-    for(let j=0;j<3;j++){const t=Math.PI/2+j*T/3;circ(Math.cos(t)*R,Math.sin(t)*R,7,PK,.9,1.5)}}
-   for(let k=0;k<4;k++){const ang=Math.PI/4+k*Math.PI/2;circ(Math.cos(ang)*152,Math.sin(ang)*152,12,PK,.9,2);circ(Math.cos(ang)*152,Math.sin(ang)*152,6,LP,.9,1.4)}/* anchor rings on the edge of the outer circle */
-   g.restore();
+   /* ONE cyberspace square under the player with circles inside; the 4 still chains go from its corners to the player */
+   cyberSquare(x,gy,150,DV,PK,LP,tm,lo,true);
    for(let k=0;k<4;k++)chain(k,0);
    /* electric ring around the player (screen plane) */
    elec(x,cy,52,60,0,0,T,5,6,1.4,0);
@@ -11258,15 +11238,17 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
  }else if(n==="Quasar"){
   /* Quasar: a BIG black hole (tilted accretion disc from tonDisc, two orange jets) that stays STILL above and behind the player (back layer), with orange sparks spiralling up from the player into it, plus an orange "+" star exactly on the player's centre (like known). Every colour goes through C() so the variant recolours it; the hole itself stays black */
   const lo=!!window.POTATO,HT=C("#fff6dc"),GD=C("#ffc23a"),OR=C("#ff7a14"),RD=C("#b02a06"),
-   R=50,sc=R/12,TILT=-.2,pul=.5+.5*Math.sin(tm*1.9),hx=x,hy=y-40-175;/* fixed above-behind the player: no bob, no sway, does not follow the walking */
+   R=30,sc=R/12,qd=P.dir<0?-1:1,qn=performance.now()/1000,qdt=Math.max(0,Math.min(.1,qn-(window.__qsT||qn)));window.__qsT=qn;
+  if(typeof window.__qsS!=="number")window.__qsS=qd;window.__qsS+=(qd-window.__qsS)*Math.min(1,qdt*7);
+  const qs=window.__qsS,TILT=-.2*qs,pul=.5+.5*Math.sin(tm*1.9),hx=x-qs*78,hy=y-100;/* BEHIND the player: facing right it sits on your left, turned toward the right; facing left it sits on your right, turned toward the left (smooth flip). Small, no bob */
   if(!fr){
    glow(x,y-100,230,OR,.1);glow(hx,hy,R*5.2,OR,.2+.08*pul);
    /* the two jets (up and down along the disc axis) */
    g.save();g.globalCompositeOperation=LO();
-   const ux=Math.sin(TILT),uy=-Math.cos(TILT),nx=-uy,ny=ux,L=215;
+   const ux=Math.sin(TILT),uy=-Math.cos(TILT),nx=-uy,ny=ux,L=130;
    for(const d of[-1,1]){const ex=hx+ux*L*d,ey=hy+uy*L*d,q=g.createLinearGradient(hx,hy,ex,ey),q2=g.createLinearGradient(hx,hy,ex,ey);
-    q2.addColorStop(0,alpha(OR,.3));q2.addColorStop(1,alpha(RD,0));g.fillStyle=q2;g.beginPath();g.moveTo(hx+nx*26,hy+ny*26);g.lineTo(ex,ey);g.lineTo(hx-nx*26,hy-ny*26);g.closePath();g.fill();
-    q.addColorStop(0,alpha(HT,.95));q.addColorStop(.35,alpha(OR,.7));q.addColorStop(1,alpha(RD,0));g.fillStyle=q;g.beginPath();g.moveTo(hx+nx*10,hy+ny*10);g.lineTo(ex,ey);g.lineTo(hx-nx*10,hy-ny*10);g.closePath();g.fill();
+    q2.addColorStop(0,alpha(OR,.3));q2.addColorStop(1,alpha(RD,0));g.fillStyle=q2;g.beginPath();g.moveTo(hx+nx*16,hy+ny*16);g.lineTo(ex,ey);g.lineTo(hx-nx*16,hy-ny*16);g.closePath();g.fill();
+    q.addColorStop(0,alpha(HT,.95));q.addColorStop(.35,alpha(OR,.7));q.addColorStop(1,alpha(RD,0));g.fillStyle=q;g.beginPath();g.moveTo(hx+nx*6,hy+ny*6);g.lineTo(ex,ey);g.lineTo(hx-nx*6,hy-ny*6);g.closePath();g.fill();
     g.strokeStyle=q;g.lineWidth=2;g.beginPath();g.moveTo(hx,hy);g.lineTo(ex,ey);g.stroke();
     for(let i=0;i<(lo?3:6);i++){const u=(tm*.7+i/6)%1;dot(hx+ux*L*d*u,hy+uy*L*d*u,1.2+3*(1-u),i%2?GD:HT,1-u)}}
    g.restore();
@@ -11573,7 +11555,7 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
   if(fr){const pu=1+.12*Math.sin(tm*3.2);glow(x,cy,34*pu,GR,.5);star(x,cy,36*pu,GR,.9,-Math.PI/2,4,.13);star(x,cy,23*pu,WT,1,-Math.PI/2,4,.18);dot(x,cy,2.6,"#ffffff",1)}
   }else if(n==="-!!-SCARY🚗CAR-!!-"){
   /* -!!-SCARY CAR-!!-: like why, the player drives a car, but it is a low red roadster with a vampire mouth (angry headlight eye, fangs, pink tongue); wheels turn with the distance travelled, exhaust smoke and red sparks while moving; every colour goes through vTone so the variant recolours the whole car */
-  const lo=!!window.POTATO,gy=y+FL,d=Math.abs(TD)<.12?(TD<0?-.12:.12):TD,bo=window.whyBob?window.whyBob():0,mv=(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),
+  const lo=!!window.POTATO,gy=y+FL,d=Math.abs(TD)<.12?(TD<0?-.12:.12):TD,bo=window.whyBob?window.whyBob():0,mv=(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),
   R1=C("#ff5a5a"),R2=C("#d0121f"),R3=C("#7a0010"),RD=C("#2a0006"),YL=C("#fff2c0"),SL=C("#1a1014"),SV=C("#d6dae2"),SV2=C("#7a7e8a"),TY=C("#16161a"),PK=C("#ff9ab8"),PK2=C("#c04868"),WH=C("#fbf6f0"),GS=C("#cfd8d0"),
   box=(x0,y0,x1,y1,c)=>{g.fillStyle=c;g.fillRect(x0,y0,x1-x0,y1-y0)},
   ln=(c,w,x0,y0,x1,y1)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()},
@@ -11628,7 +11610,7 @@ function fxD2(tm,fr){const n=secName();if(!D2FX.has(n))return;
   g.restore();
   }else if(n==="why"){
   /* why: the player drives a simple boxy truck (dark green body, big rust wheels that turn with the distance travelled, dark bumper plank, yellow headlamp, exhaust smoke and dust while moving); every colour goes through vTone so the variant recolours the whole car */
-  const lo=!!window.POTATO,gy=y+FL,d=Math.abs(TD)<.12?(TD<0?-.12:.12):TD,bo=window.whyBob?window.whyBob():0,mv=(window.DIM2?0:Math.min(1,Math.abs(P.vx)/(4.4*ZC))),
+  const lo=!!window.POTATO,gy=y+FL,d=Math.abs(TD)<.12?(TD<0?-.12:.12):TD,bo=window.whyBob?window.whyBob():0,mv=(Math.min(1,Math.abs(P.vx)/(4.4*ZC))),
   G1=C("#3f8a35"),G2=C("#2f6f2a"),G3=C("#5aa84a"),GD=C("#10301a"),RU=C("#c25a20"),RD2=C("#8a3a12"),RK=C("#4a1e08"),BP=C("#3a3a40"),BP2=C("#6a6a72"),YL=C("#ffe58a"),SL=C("#26262b"),GS=C("#cfd8d0"),DS=C("#bba98a"),
   box=(x0,y0,x1,y1,c)=>{g.fillStyle=c;g.fillRect(x0,y0,x1-x0,y1-y0)},
   ln=(c,w,x0,y0,x1,y1)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()},
@@ -11693,7 +11675,7 @@ function fxFlux(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,T
  g.restore()}
 /* ---------- BLOSSOM: magenta floral aura: rotating blossom mandala, orbiting flowers, swirling petals ---------- */
 function fxBlossom(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,cy=y-48,M="#ff1fd0",L1="#ffc2f4",M2="#ff6ae6",front=fr===1;
- g.save();g.globalCompositeOperation="source-over";g.lineCap="round";
+ g.save();g.globalCompositeOperation="source-over";g.lineCap="round";const BZ=2.2;g.translate(x,y);g.scale(BZ,BZ);g.translate(-x,-y);/* effects are BZ times bigger (huge pink vortex around you) */
  const glow=(px,py,r,c,a,sx=1,sy=1)=>{g.save();g.translate(px,py);g.scale(sx,sy);const q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,alpha(c,a));q.addColorStop(.5,alpha(c,a*.55));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,T);g.fill();g.restore()},
  petal=(px,py,len,rot,c,a)=>{g.save();g.translate(px,py);g.rotate(rot);g.globalAlpha*=a;g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.45,-len*.5,len,0);g.quadraticCurveTo(len*.45,len*.5,0,0);g.fill();g.restore()},
  flower=(px,py,r,rot)=>{glow(px,py,r*2.2,M,.5);for(let k=0;k<5;k++)petal(px,py,r,rot+k*T/5,k%2?M2:L1,.95);glow(px,py,r*.45,"#ffffff",.8)};
@@ -11703,10 +11685,13 @@ function fxBlossom(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.
   glow(x,y+3,100,M,.5,1,.22);
   for(let i=0;i<4;i++){const r=24+i*17+Math.sin(nw*2-i)*2,a=nw*(i%2?-1.1:1.1)+i;g.strokeStyle=alpha(M,.4);g.lineWidth=1.1;g.beginPath();g.ellipse(x,y+3,r,r*.2,0,0,T);g.stroke();g.strokeStyle=i%2?L1:M2;g.lineWidth=3-i*.4;g.beginPath();g.ellipse(x,y+3,r,r*.2,0,a,a+3.2);g.stroke()}
  }
- for(let i=0;i<34;i++){const p=(nw*.12+hs9(i))%1,a=nw*(.9+hs9(i+5)*.6)+hs9(i+9)*T,rad=40+hs9(i+3)*50+Math.sin(nw+i)*6,px=x+Math.cos(a)*rad,py=y-p*200+Math.sin(a)*8;
+ /* big pink swirl: streaks spiralling up around the body */
+ for(let k=0;k<26;k++){const p=(nw*.14+k/26)%1,a0=nw*(1.1+.3*(k%3))+k*2.4,rad=34+p*70+Math.sin(nw*2+k)*6,yy=y-p*210;for(let j=0;j<7;j++){const a1=a0-j*.16,d=Math.sin(a1);if((d>=0)===front){g.globalAlpha=Math.sin(p*Math.PI)*(1-j/7)*.75;glow(x+Math.cos(a1)*rad,yy+Math.sin(a1)*9,7-j*.7,k%2?M2:L1,.8)}}}
+ g.globalAlpha=1;
+ for(let i=0;i<70;i++){const p=(nw*.12+hs9(i))%1,a=nw*(.9+hs9(i+5)*.6)+hs9(i+9)*T,rad=40+hs9(i+3)*70+Math.sin(nw+i)*6,px=x+Math.cos(a)*rad,py=y-p*220+Math.sin(a)*8;
   if((Math.sin(a)>=0)===front){g.globalAlpha=Math.sin(p*Math.PI)*.9;petal(px,py,7+hs9(i+7)*6,a*2+nw*1.5,i%3?M2:L1,1)}}
  g.globalAlpha=1;
- for(let i=0;i<6;i++){const a=nw*.6+i*T/6,px=x+Math.cos(a)*88,py=cy-10+Math.sin(a)*36+Math.sin(nw*1.3+i)*5,d=Math.sin(a);if((d>=0)===front)flower(px,py,9+d*2,nw*.8+i)}
+ for(let i=0;i<8;i++){const a=nw*.6+i*T/8,px=x+Math.cos(a)*92,py=cy-10+Math.sin(a)*36+Math.sin(nw*1.3+i)*5,d=Math.sin(a);if((d>=0)===front)flower(px,py,9+d*2,nw*.8+i)}
  if(front)for(let i=0;i<18;i++){const p=(nw*.25+hs9(i+30))%1,px=x+(hs9(i+40)-.5)*170,py=y-p*180;g.globalAlpha=Math.sin(p*Math.PI);glow(px,py,5,L1,.7);g.fillStyle="#fff";g.beginPath();g.arc(px,py,1.2,0,T);g.fill()}
  g.globalAlpha=1;g.restore()}
 /* ---------- CATASTROPHIC: floating, black sword behind the neck, huge white + star high above in a fuchsia vortex, two + stars orbiting, fuchsia swirling floor ---------- */
@@ -11732,8 +11717,29 @@ function fxCata(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,T
   for(let i=0;i<46;i++){const p=(nw*.18+hs9(i+2))%1,px=x+(hs9(i+11)-.5)*230+Math.sin(nw*1.6+i)*5,py=y-p*220;g.globalAlpha=Math.sin(p*Math.PI);glow(px,py,5,i%3?F2:"#ffffff",.55);g.fillStyle=i%3?F2:"#ffffff";g.beginPath();g.arc(px,py,1.2+i%3*.5,0,T);g.fill()}
   g.globalAlpha=1;star(x,sy0,34+Math.sin(nw*2.4)*3,1.25)}
  g.restore()}
+/* CYBER SQUARE: ONE flat glowing square under the player (cyberspace style) with concentric circles inside. Used by ARCANE and Electroxonian. c1 dark, c2 mid, c3 light colour; x,gy = centre on the ground, S = half side. Smooth, slow animation only */
+function cyberSquare(x,gy,S,c1,c2,c3,tm,lo,anch){const sq=.34,T=Math.PI*2,P=(u,v)=>[x+u*S,gy+v*S*sq];
+ g.save();g.lineJoin="round";g.lineCap="round";
+ g.save();g.translate(x,gy);g.scale(1,sq);{const q=g.createRadialGradient(0,0,0,0,0,S*1.45);q.addColorStop(0,alpha(c2,.45));q.addColorStop(.6,alpha(c2,.18));q.addColorStop(1,alpha(c2,0));g.fillStyle=q;g.beginPath();g.arc(0,0,S*1.45,0,T);g.fill()}g.restore();
+ const path=(k)=>{g.beginPath();[[-k,-k],[k,-k],[k,k],[-k,k]].forEach(([u,v],i)=>{const p=P(u,v);g[i?"lineTo":"moveTo"](p[0],p[1])});g.closePath()};
+ path(1);{const q=g.createRadialGradient(x,gy,0,x,gy,S);q.addColorStop(0,alpha(c1,.5));q.addColorStop(1,alpha(c1,.2));g.fillStyle=q;g.fill()}
+ g.strokeStyle=alpha(c2,.22);g.lineWidth=9;g.stroke();g.strokeStyle=alpha(c3,.95);g.lineWidth=2.6;g.stroke();
+ path(.88);g.strokeStyle=alpha(c2,.55);g.lineWidth=1.2;g.stroke();
+ /* faint grid */
+ g.strokeStyle=alpha(c3,.1);g.lineWidth=1;g.beginPath();for(let i=-3;i<=3;i++){const a=P(i/4,-1),b=P(i/4,1),c=P(-1,i/4),d=P(1,i/4);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.moveTo(c[0],c[1]);g.lineTo(d[0],d[1])}g.stroke();
+ /* corner brackets */
+ g.strokeStyle=alpha(c3,.95);g.lineWidth=2.8;for(const[sx,sz]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const a=P(sx*1.1,sz*(1.1-.3)),b=P(sx*1.1,sz*1.1),c=P(sx*(1.1-.3),sz*1.1);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.stroke()}
+ if(anch)for(const[sx,sz]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const a=P(sx,sz);g.strokeStyle=alpha(c3,.95);g.lineWidth=2;g.beginPath();g.ellipse(a[0],a[1],12,12*sq*1.6,0,0,T);g.stroke();g.strokeStyle=alpha(c2,.8);g.lineWidth=1.3;g.beginPath();g.ellipse(a[0],a[1],6,6*sq*1.6,0,0,T);g.stroke()}
+ /* circles inside the square (flat on the floor) */
+ g.save();g.translate(x,gy);g.scale(1,sq);
+ for(const[r,a]of[[.8,.5],[.6,.55],[.4,.6],[.2,.7]]){g.strokeStyle=alpha(c3,a);g.lineWidth=1.6/sq*.5;g.beginPath();g.arc(0,0,S*r,0,T);g.stroke()}
+ g.setLineDash([7,6]);g.lineDashOffset=-tm*14;g.strokeStyle=alpha(c2,.8);g.lineWidth=2;g.beginPath();g.arc(0,0,S*.9,0,T);g.stroke();g.setLineDash([]);
+ for(let i=0;i<3;i++){const r=S*(.8-i*.2),a0=tm*(i%2?-1:1)*(.5+i*.15)+i*2;g.strokeStyle=alpha(c3,.95);g.lineWidth=(lo?4:5);g.beginPath();g.arc(0,0,r,a0,a0+1.9);g.stroke();g.strokeStyle=alpha(c2,.45);g.lineWidth=11;g.beginPath();g.arc(0,0,r,a0,a0+1.9);g.stroke()}
+ for(let i=0;i<36;i++){const a=i*T/36+tm*.1,r0=S*.84,r1=S*(i%3?.88:.92);g.strokeStyle=alpha(c3,.5);g.lineWidth=1.4;g.beginPath();g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);g.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);g.stroke()}
+ {const q=g.createRadialGradient(0,0,0,0,0,S*.25);q.addColorStop(0,alpha("#ffffff",.75));q.addColorStop(1,alpha(c2,0));g.fillStyle=q;g.beginPath();g.arc(0,0,S*.25,0,T);g.fill()}
+ g.restore();g.restore()}
 /* ---------- ELECTROXONIAN: floating, no run animation, big HUD square under you, giant spinning cube with a + star above inside a ring vortex, blue lightning ---------- */
-function fxElectro(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,fy=0,sy0=y-fy-175,B1="#1f6bff",B2="#4aa8ff",B3="#cfeaff",front=fr===1,st=Math.floor(nw*14);
+function fxElectro(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,fy=0,sy0=y-fy-175,B1="#1f6bff",B2="#4aa8ff",B3="#cfeaff",front=fr===1,st=Math.floor(nw*8);
  g.save();g.globalCompositeOperation="source-over";g.lineCap="round";g.lineJoin="round";
  const glow=(px,py,r,c,a,sx=1,sy=1)=>{g.save();g.translate(px,py);g.scale(sx,sy);const q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,alpha(c,a));q.addColorStop(.5,alpha(c,a*.55));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,T);g.fill();g.restore()},
  pf=(u,v,dy=0)=>[x+u,y+4+v*.27+dy],
@@ -11750,22 +11756,10 @@ function fxElectro(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.
   for(const o of F){g.fillStyle=alpha(B1,.1+.1*(1-(o.z+4*s)/(8*s)));g.beginPath();o.f.forEach((i,j)=>g[j?"lineTo":"moveTo"](V[i][0],V[i][1]));g.closePath();g.fill()}
   for(let i=0;i<8;i++)for(const bt of[1,2,4]){const j=i^bt;if(j>i){const fa=.6+.4*((V[i][2]+V[j][2])/2/s+1)/2;neon([V[i],V[j]],B3,1.6*fa)}}};
  if(!front){
-  glow(x,y+6,280,B1,.5,1,.2);glow(x,y+6,150,B2,.45,1,.2);glow(x,sy0+20,260,B1,.28,1.3,.8);
+  glow(x,sy0+20,260,B1,.28,1.3,.8);
   const bg=g.createLinearGradient(0,sy0,0,y);bg.addColorStop(0,alpha(B2,.45));bg.addColorStop(1,alpha(B1,.05));g.fillStyle=bg;g.fillRect(x-20,sy0,40,y-sy0);
-  const W=235;
-  /* 3D stepped platform: 3 square tiers (the outer ones sit lower), each with a front wall and a lit top edge */
-  [[W,.16,26,B2],[W*.78,.24,13,B3],[W*.56,.16,0,B3]].forEach(([w,fa,dy,ec],k)=>{const TH=15,q=[pf(-w,-w,dy),pf(w,-w,dy),pf(w,w,dy),pf(-w,w,dy),pf(-w,-w,dy)],wl=g.createLinearGradient(0,y+4+w*.27+dy,0,y+4+w*.27+dy+TH);wl.addColorStop(0,alpha(B2,.55));wl.addColorStop(1,alpha(B1,.12));
-   g.fillStyle=wl;g.beginPath();g.moveTo(q[3][0],q[3][1]);g.lineTo(q[2][0],q[2][1]);g.lineTo(q[2][0],q[2][1]+TH);g.lineTo(q[3][0],q[3][1]+TH);g.closePath();g.fill();
-   neon([[q[3][0],q[3][1]+TH],[q[2][0],q[2][1]+TH]],B1,1.4);line([[q[3][0],q[3][1]],[q[3][0],q[3][1]+TH]],B2,1.4,.8);line([[q[2][0],q[2][1]],[q[2][0],q[2][1]+TH]],B2,1.4,.8);
-   for(let j=1;j<8;j++){const u=-w+j*w*2/8;line([[x+u,q[3][1]+2],[x+u,q[3][1]+TH-2]],B3,1,.25)}
-   g.fillStyle=alpha(B1,fa);g.beginPath();q.forEach((p,i)=>g[i?"lineTo":"moveTo"](p[0],p[1]));g.fill();neon(q,ec,k===0?2.4:1.4)});
-  sqr(false);
-  for(const[sx,sz]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const w=W+14,L=44;neon([pf(sx*w,sz*(w-L),26),pf(sx*w,sz*w,26),pf(sx*(w-L),sz*w,26)],B3,2.6)}
-  for(let i=0;i<16;i++){const u=-W*.9+i*W*1.8/15;if(Math.floor(nw*3+i*1.7)%3!==0){neon([pf(u,W*.88),pf(u+10,W*.88)],B3,2);neon([pf(u,-W*.88),pf(u+10,-W*.88)],B2,1.6)}}
-  const sv=((nw*.45)%1)*2-1,sg=g.createLinearGradient(x-W,0,x+W,0);sg.addColorStop(0,alpha(B3,0));sg.addColorStop(.5,alpha(B3,.8));sg.addColorStop(1,alpha(B3,0));g.strokeStyle=sg;g.lineWidth=5;g.beginPath();g.moveTo(...pf(-W,sv*W));g.lineTo(...pf(W,sv*W));g.stroke();
-  glow(x,y+4,70,"#ffffff",.5,1,.27);
-  for(const r of[40,66,92,118]){g.strokeStyle=alpha(B3,.45);g.lineWidth=1.2;g.beginPath();g.ellipse(x,y+4,r,r*.27,0,0,T);g.stroke();const a=nw*(r%4?1.3:-1.3)+r;g.strokeStyle=B3;g.lineWidth=3.4;g.beginPath();g.ellipse(x,y+4,r,r*.27,0,a,a+2.3);g.stroke()}
-  g.setLineDash([6,5]);g.lineDashOffset=-nw*30;g.strokeStyle=alpha(B2,.8);g.lineWidth=1.6;g.beginPath();g.ellipse(x,y+4,150,150*.27,0,0,T);g.stroke();g.setLineDash([]);
+  /* ONE cyberspace square under the player with circles inside (everything else under you was removed) */
+  cyberSquare(x,y+4,190,B1,B2,B3,nw,false,false);
   for(const d of[-1,1]){const px=x+d*104,py=y-fy-30,w=40,h=34,fk=.8+.2*Math.sin(nw*7+d);
    g.fillStyle=alpha(B1,.16*fk);g.fillRect(px-w,py-h,w*2,h*2);
    neon([[px-w,py-h+10],[px-w,py-h],[px+w-12,py-h],[px+w,py-h+12],[px+w,py+h],[px-w+12,py+h],[px-w,py+h-12],[px-w,py-h+10]],B3,1.6);
@@ -11776,10 +11770,9 @@ function fxElectro(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.
   ring(false);cube(x,sy0,46,nw*.8,.55+Math.sin(nw*.6)*.1,.35);
  }
  if(front){
-  sqr(true);ring(true);star(x,sy0,24+Math.sin(nw*2.4)*2);
+  ring(true);star(x,sy0,24+Math.sin(nw*2.4)*2);
   for(let i=0;i<5;i++)if(hs9(st*3+i)>.35){const x1=x+(hs9(st+i*5)-.5)*150,y1=y+2;bolt(x1,y1,x1+(hs9(st+i*9)-.5)*60,y-30-hs9(st+i*3)*90,st*7+i*13,14)}
   for(let i=0;i<3;i++){const a=hs9(st*5+i)*T;bolt(x,sy0,x+Math.cos(a)*75,sy0+Math.sin(a)*62,st*11+i*17,10)}
-  for(let i=0;i<3;i++){const u=(hs9(st*2+i+40)-.5)*300,v=(hs9(st*4+i+50)-.5)*300,p1=pf(u,v),p2=pf(u+(hs9(st+i+60)-.5)*80,v+(hs9(st+i+70)-.5)*80*3.5);bolt(p1[0],p1[1],p2[0],p2[1],st*13+i*7,8)}
   for(let i=0;i<18;i++){const p=(nw*.1+hs9(i+3))%1,px=x+(hs9(i+13)-.5)*300+Math.sin(nw+i)*6,py=y-p*230,r=1.5+hs9(i+23)*4;g.globalAlpha=Math.sin(p*Math.PI)*.9;g.strokeStyle=B3;g.lineWidth=1.2;g.beginPath();g.arc(px,py,r,0,T);g.stroke();if(i%2){g.fillStyle=B2;g.fillRect(px+8,py+5,1.6,1.6)}}
   g.globalAlpha=1}
  g.restore()}
@@ -11941,38 +11934,98 @@ function fxSpaceStation(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y
   for(let i=0;i<18;i++){const tw=Math.sin(nw*2.4+i*2.3);if(tw>0){g.globalAlpha=tw;spark(x+(hs9(i+120)-.5)*380,y-hs9(i+140)*300,2.5+hs9(i+160)*3.5,i%2?WH:B3)}}
   g.globalAlpha=1}
  g.globalAlpha=1;g.restore()}
-/* ---------- SOLAR / LUNAR LOYALTY: floating, spear in hand, huge sun/moon disc with jagged dark shapes and spiky star burst, thin curvy white rings, smoke, swirling floor ---------- */
-function fxLoyalty(tm,fr){const nw=performance.now()/1000,x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,fy=44+Math.sin(nw*1.4)*5,cy=y-fy-42,dy0=y-fy-225,R=84,lun=/LUNAR/.test(secName()),
- P1=lun?"#a050ff":"#ff9a1a",P2=lun?"#d8b8ff":"#ffc27a",P3=lun?"#3a0f78":"#7a3000",DK=lun?"#14052a":"#220c00",DS=lun?"#f6eeff":"#fff3d0",front=fr===1;
- g.save();g.globalCompositeOperation="source-over";g.lineCap="round";g.lineJoin="round";
- const glow=(px,py,r,c,a,sx=1,sy=1)=>{g.save();g.translate(px,py);g.scale(sx,sy);const q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,alpha(c,a));q.addColorStop(.5,alpha(c,a*.55));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,T);g.fill();g.restore()},
- spark=(px,py,r,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<8;i++){const a=i*T/8-Math.PI/2,d=i%2?.16:1;g.lineTo(px+Math.cos(a)*r*d,py+Math.sin(a)*r*d)}g.closePath();g.fill()},
- curve=(cx,cy2,a,b,n,rot,al)=>{const cr=Math.cos(rot),sr=Math.sin(rot);g.beginPath();for(let i=0;i<=120;i++){const t=i/120*T,c=Math.cos(t),s=Math.sin(t),px=a*Math.sign(c)*Math.pow(Math.abs(c),2/n),py=b*Math.sign(s)*Math.pow(Math.abs(s),2/n);g[i?"lineTo":"moveTo"](cx+px*cr-py*sr,cy2+px*sr+py*cr)}g.strokeStyle=alpha("#ffffff",al);g.lineWidth=1.3;g.shadowColor=P2;g.shadowBlur=8;g.stroke();g.shadowBlur=0};
+/* ---------- SOLAR / LUNAR LOYALTY (rebuilt): floating pose with a spear, a huge sun / moon sphere with the jagged grin, a spinning ring of thorns behind the player, thin curvy rings, a dark thorn burst, a floor magic circle with a crown of thorns, embers ---------- */
+function loyPal(){const lun=/LUNAR/.test(secName());let sv="";try{sv=(eq&&eq.v>=0)?vname(eq.v):""}catch(e){}
+ if(lun)return{lun:1,pur:0,CO:"#ffffff",MI:"#ece8ff",SH:"#bdb2ff",RI:"#8a78ff",DP:"#2c1a80",DK:"#0c0826",GL:"#7a6aff",SP:"#f4f0ff",ST:"#cfc6ff"};
+ if(sv==="shiny")return{lun:0,pur:1,CO:"#ffffff",MI:"#f3dcff",SH:"#d9a2ff",RI:"#a63cff",DP:"#4a0f8a",DK:"#13041f",GL:"#b04dff",SP:"#f8e9ff",ST:"#e6c0ff"};
+ return{lun:0,pur:0,CO:"#fffbea",MI:"#ffe59c",SH:"#ffbb48",RI:"#ff8a1a",DP:"#a83c00",DK:"#2c0e00",GL:"#ff9a2a",SP:"#ffeab0",ST:"#ffd27a"}}
+function fxLoyalty(tm,fr){
+ const nw=performance.now()/1000,Z=(typeof ZC==="number"&&ZC>0)?ZC:1,T=Math.PI*2,front=fr===1,PL=loyPal(),lun=!!PL.lun,sol=!lun,
+  CO=PL.CO,MI=PL.MI,SH=PL.SH,RI=PL.RI,DP=PL.DP,DK=PL.DK,GL=PL.GL,SP=PL.SP,ST=PL.ST,
+  bob=Math.sin(nw*1.4)*5,cy=-150+bob*.4,sy=-232+bob*.6,Rs=118,Q=.24,FY=6,TC=-(83+bob),
+  H=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
+ g.save();g.translate(P.x-cam.x,P.y-cam.y);g.scale(Z,Z);g.globalCompositeOperation="source-over";g.lineCap="round";g.lineJoin="round";
+ const glow=(px,py,r,c,a,sx=1,sy=1)=>{g.save();g.translate(px,py);g.scale(sx,sy);const q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,alpha(c,a));q.addColorStop(.5,alpha(c,a*.5));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,T);g.fill();g.restore()},
+  dot=(px,py,r,c,a)=>{g.fillStyle=alpha(c,a*.28);g.beginPath();g.arc(px,py,r*2.7,0,T);g.fill();g.fillStyle=alpha(c,a);g.beginPath();g.arc(px,py,r,0,T);g.fill()},
+  spark=(px,py,r,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<8;i++){const a=i*T/8-Math.PI/2,d=i%2?.16:1;g.lineTo(px+Math.cos(a)*r*d,py+Math.sin(a)*r*d)}g.closePath();g.fill()},
+  thorn=(len,w,cv)=>{g.moveTo(0,-w);g.quadraticCurveTo(len*.5,-w*.45+cv*.25,len,cv);g.quadraticCurveTo(len*.45,w*.4+cv*.15,0,w);g.closePath()},
+  curve=(a,b,n,rot,al)=>{const cr=Math.cos(rot),sr=Math.sin(rot);g.beginPath();for(let i=0;i<=80;i++){const t=i/80*T,c=Math.cos(t),s=Math.sin(t),px=a*Math.sign(c)*Math.pow(Math.abs(c),2/n),py=b*Math.sign(s)*Math.pow(Math.abs(s),2/n);g[i?"lineTo":"moveTo"](px*cr-py*sr,cy+8+px*sr+py*cr)}g.strokeStyle=alpha(GL,al*.3);g.lineWidth=5;g.stroke();g.strokeStyle=alpha(SP,al);g.lineWidth=1.3;g.stroke()},
+  fl=rx=>{g.beginPath();g.ellipse(0,FY,rx,rx*Q,0,0,T)},
+  /* crown of thorns growing out of the floor (back half behind the player, front half in front) */
+  crown=bk=>{const N=18;for(let i=0;i<N;i++){const a=i*T/N+nw*.13,s=Math.sin(a);if((s<0)!==bk)continue;const px=Math.cos(a)*158,py=FY+s*158*Q,gr=.78+.22*Math.sin(nw*1.3+i*1.7),h=(28+(i%3)*13)*gr,ln=Math.cos(a)*9+(i%2?7:-7);
+   g.beginPath();g.moveTo(px-5.5,py);g.quadraticCurveTo(px-3+ln*.3,py-h*.55,px+ln,py-h);g.quadraticCurveTo(px+3+ln*.3,py-h*.5,px+5.5,py);g.closePath();g.fillStyle=alpha(DK,.96);g.fill();g.strokeStyle=alpha(RI,.85);g.lineWidth=1.1;g.stroke();
+   g.strokeStyle=alpha(MI,.5);g.lineWidth=.8;g.beginPath();g.moveTo(px-1,py-2);g.quadraticCurveTo(px+ln*.2,py-h*.5,px+ln*.92,py-h*.9);g.stroke()}},
+  /* ring around the waist with two orbs (back half behind the player, front half in front) */
+  orbit=bk=>{g.strokeStyle=alpha(MI,bk?.22:.5);g.lineWidth=1.3;g.beginPath();g.ellipse(0,TC,78,17,0,bk?Math.PI:0,bk?T:Math.PI);g.stroke();
+   for(let k=0;k<2;k++){const a=nw*1.3+k*Math.PI,s=Math.sin(a);if((s<0)!==bk)continue;const px=Math.cos(a)*78,py=TC+s*17;glow(px,py,16,MI,.95);spark(px,py,5.5,CO)}},
+  /* ring made of a braided vine and curved thorns, spinning */
+  tRing=(r,N,dir,spd,L1,L2,w,wob,col,lw)=>{
+   const rot=nw*spd*dir,PT=(u,k)=>{const rr=r+Math.sin(u*5+nw*1.3*dir)*wob+k*Math.sin(u*11+nw*2*dir)*2.4,an=u+rot;return[Math.cos(an)*rr,Math.sin(an)*rr]},
+    vine=k=>{g.beginPath();for(let i=0;i<=96;i++){const q=PT(i/96*T,k);g[i?"lineTo":"moveTo"](q[0],q[1])}};
+   g.save();g.translate(0,cy);
+   g.strokeStyle=alpha(GL,.2);g.lineWidth=lw+11;vine(0);g.stroke();
+   for(let s=0;s<2;s++){const k=s?-1:1;g.strokeStyle=alpha(DK,.97);g.lineWidth=lw+1.8;vine(k);g.stroke();g.strokeStyle=alpha(col,.95);g.lineWidth=lw*.42;vine(k);g.stroke()}
+   for(let i=0;i<N;i++){const u=i*T/N,q=PT(u,0),an=u+rot,big=i%2===0,ln=(big?L1:L2)*(.86+.14*Math.sin(nw*1.7+i)),cv=dir*ln*.3,lean=dir*.34;
+    g.save();g.translate(q[0],q[1]);g.rotate(an+lean);g.beginPath();thorn(ln,w*(big?1:.74),cv);g.fillStyle=alpha(DK,.97);g.fill();g.strokeStyle=alpha(col,.95);g.lineWidth=1.2;g.stroke();
+    g.strokeStyle=alpha(MI,.55);g.lineWidth=.7;g.beginPath();g.moveTo(w*.3,0);g.quadraticCurveTo(ln*.5,cv*.2,ln*.82,cv*.8);g.stroke();if(big)dot(ln,cv,1.6+.6*Math.sin(nw*3+i),MI,.9);g.restore();
+    if(i%3===0){g.save();g.translate(q[0],q[1]);g.rotate(an+Math.PI-lean*.8);g.beginPath();thorn(L2*.62,w*.5,-cv*.5);g.fillStyle=alpha(DK,.95);g.fill();g.strokeStyle=alpha(col,.7);g.lineWidth=.9;g.stroke();g.restore()}}
+   g.restore()};
  if(!front){
-  glow(x,cy-50,300,P3,.5,1.2,1);glow(x,cy,170,P1,.3,.9,1.3);
-  for(let k=0;k<14;k++){const a=Math.PI/2+(k-6.5)*.2+Math.sin(nw*.3+k)*.03,d=340;g.fillStyle=alpha(P2,.07);g.beginPath();g.moveTo(x,dy0);g.lineTo(x+Math.cos(a-.045)*d,dy0+Math.sin(a-.045)*d);g.lineTo(x+Math.cos(a+.045)*d,dy0+Math.sin(a+.045)*d);g.closePath();g.fill()}
-  for(let k=0;k<14;k++){const a=k*T/14+nw*.06,len=150+(k%2)*70;g.fillStyle=alpha(DK,.85);g.beginPath();g.moveTo(x+Math.cos(a)*len,dy0+Math.sin(a)*len);g.lineTo(x+Math.cos(a-.11)*R*.9,dy0+Math.sin(a-.11)*R*.9);g.lineTo(x+Math.cos(a+.11)*R*.9,dy0+Math.sin(a+.11)*R*.9);g.closePath();g.fill();g.strokeStyle=alpha(P1,.5);g.lineWidth=1;g.stroke()}
-  glow(x,dy0,R*1.9,P1,.6);
-  g.save();g.beginPath();g.arc(x,dy0,R,0,T);g.clip();
-  const dg=g.createRadialGradient(x-R*.2,dy0-R*.3,5,x,dy0,R);dg.addColorStop(0,DS);dg.addColorStop(.7,DS);dg.addColorStop(1,P2);g.fillStyle=dg;g.fillRect(x-R,dy0-R,2*R,2*R);
-  g.fillStyle=alpha(DK,.94);g.beginPath();g.moveTo(x-R-2,dy0+R+2);g.lineTo(x-R-2,dy0+.05*R);for(let i=0;i<9;i++)g.lineTo(x-R+(i+.5)*2*R/9,i%2?dy0+.5*R:dy0-.05*R);g.lineTo(x+R+2,dy0+.05*R);g.lineTo(x+R+2,dy0+R+2);g.closePath();g.fill();
-  g.beginPath();g.moveTo(x-R,dy0-.2*R);g.lineTo(x-.55*R,dy0-R);g.lineTo(x-.35*R,dy0-.15*R);g.closePath();g.fill();
-  g.beginPath();g.moveTo(x+.05*R,dy0-R);g.lineTo(x+.5*R,dy0-.7*R);g.lineTo(x+.15*R,dy0-.25*R);g.closePath();g.fill();
-  spark(x+.55*R,dy0-.35*R,13,DK);spark(x-.1*R,dy0-.5*R,10,DK);spark(x-.58*R,dy0-.5*R,9,P2);spark(x+.3*R,dy0+.2*R,8,P1);
+  glow(0,cy-40,360,DP,.55,1.15,1);glow(0,sy,230,GL,.42);glow(0,TC-10,120,MI,.42,.72,1.7);glow(0,TC,60,CO,.22,.7,1.8);
+  /* ---- floor: glow, ripples, smoke, swirls, magic circle, runes, star ---- */
+  glow(0,FY,255,GL,.5,1,Q);glow(0,FY,130,MI,.4,1,Q);
+  for(let i=0;i<3;i++){const u=(nw*.22+i/3)%1;g.strokeStyle=alpha(MI,.6*(1-u));g.lineWidth=2.2;fl(u*215);g.stroke()}
+  for(let k=0;k<8;k++){const a=nw*.2*(k%2?-1:1)+k*1.3,r=26+(k%5)*34;glow(Math.cos(a)*r,FY+Math.sin(a)*r*Q,46,DK,.55,1.7,.5)}
+  for(let k=0;k<10;k++){const r=24+k*18,a0=nw*(k%2?-.9:.9)+k*1.1;g.strokeStyle=alpha(k%3===0?MI:k%3===1?RI:DP,.18+.34*(1-k/10));g.lineWidth=1.6+k%3;g.beginPath();g.ellipse(0,FY,r,r*Q,0,a0,a0+1.8+Math.sin(nw*.6+k)*.5);g.stroke()}
+  g.strokeStyle=alpha(GL,.3);g.lineWidth=7;fl(188);g.stroke();g.strokeStyle=alpha(RI,.92);g.lineWidth=2.4;fl(188);g.stroke();
+  g.setLineDash([14,9]);g.lineDashOffset=-nw*34;g.strokeStyle=alpha(MI,.7);g.lineWidth=1.6;fl(168);g.stroke();
+  g.setLineDash([3,8]);g.lineDashOffset=nw*20;g.lineWidth=1.8;fl(140);g.stroke();g.setLineDash([]);
+  g.strokeStyle=alpha(SH,.55);g.lineWidth=1.2;fl(118);g.stroke();
+  for(let pass=0;pass<2;pass++){g.strokeStyle=alpha(MI,pass?.8:.45);g.lineWidth=pass?2.2:1.2;g.beginPath();for(let i=0;i<48;i++){if((i%4===0)!==!!pass)continue;const a=i*T/48+nw*.1,c=Math.cos(a),s=Math.sin(a),r0=pass?171:176;g.moveTo(c*r0,FY+s*r0*Q);g.lineTo(c*184,FY+s*184*Q)}g.stroke()}
+  {const sr=150,sa=-nw*.16;g.strokeStyle=alpha(SP,.55);g.lineWidth=1.2;g.beginPath();for(let i=0;i<=8;i++){const a=sa+((i*3)%8)*T/8;g.lineTo(Math.cos(a)*sr,FY+Math.sin(a)*sr*Q)}g.stroke()}
+  crown(true);
+  /* ---- god rays + dark thorn burst behind the sphere (cut at the floor) ---- */
+  g.save();g.beginPath();g.rect(-900,-1000,1800,1004);g.clip();
+  for(let k=0;k<14;k++){const a=k*T/14+nw*.04,w=.03+.018*Math.sin(nw*.9+k*2),d=470,rg=g.createLinearGradient(0,sy,Math.cos(a)*d,sy+Math.sin(a)*d);rg.addColorStop(0,alpha(MI,.2+.06*Math.sin(nw*1.2+k)));rg.addColorStop(1,alpha(GL,0));g.fillStyle=rg;g.beginPath();g.moveTo(0,sy);g.lineTo(Math.cos(a-w)*d,sy+Math.sin(a-w)*d);g.lineTo(Math.cos(a+w)*d,sy+Math.sin(a+w)*d);g.closePath();g.fill()}
+  for(let k=0;k<18;k++){const a=k*T/18-nw*.05,ln=(k%2?205:255)+(k%3)*28+Math.sin(nw*.9+k*1.7)*14,cv=(k%2?1:-1)*36;
+   g.save();g.translate(0,sy);g.rotate(a);g.translate(Rs*.8,0);g.beginPath();thorn(ln-Rs*.8,17,cv);g.fillStyle=alpha(DK,.93);g.fill();g.strokeStyle=alpha(RI,.55);g.lineWidth=1.2;g.stroke();g.restore()}
   g.restore();
-  g.strokeStyle=alpha(P2,.85);g.lineWidth=3;g.beginPath();g.arc(x,dy0,R,0,T);g.stroke();
-  const bg=g.createLinearGradient(0,dy0,0,y);bg.addColorStop(0,alpha(P1,.35));bg.addColorStop(1,alpha(P1,.03));g.fillStyle=bg;g.fillRect(x-24,dy0+R,48,y-dy0-R);
-  curve(x,dy0+70,190,165,3,nw*.12,.7);curve(x,dy0+70,170,150,2.6,-nw*.09+1,.55);
-  glow(x,y+4,220,P1,.5,1,.2);glow(x,y+4,110,P2,.35,1,.2);
-  for(let k=0;k<10;k++){const a=nw*.2*(k%2?-1:1)+k*.9,r=30+(k%5)*32;glow(x+Math.cos(a)*r,y+4+Math.sin(a)*r*.22,40,DK,.55,1.6,.5)}
-  for(let k=0;k<14;k++){const r=20+k*14,a0=nw*(k%2?-.8:.8)+k*1.1;g.strokeStyle=alpha(k%3===0?P2:k%3===1?P1:P3,.2+.3*(1-k/14));g.lineWidth=2+k%3;g.beginPath();g.ellipse(x,y+4,r,r*.22,0,a0,a0+2+Math.sin(nw*.6+k)*.5);g.stroke()}
-  for(let i=0;i<14;i++){const p=(nw*.14+i/14)%1,d=i%2?1:-1;glow(x+d*(24+Math.sin(nw+i)*8)+Math.sin(i*3)*18,y-p*200,26,i%3?DK:P3,.55*Math.sin(p*Math.PI),.8,1.5)}
- }
+  /* ---- the sphere: sun (flames) or moon (craters), with the jagged Loyalty grin ---- */
+  if(sol){for(let k=0;k<34;k++){const a=k*T/34+nw*.12,ln=22+20*(.5+.5*Math.sin(nw*2.3+k*1.9)),w=.085,r0=Rs-4,rr=Rs+ln;
+    g.fillStyle=alpha(k%2?RI:SH,.5+.3*Math.sin(nw*1.7+k));g.beginPath();g.moveTo(Math.cos(a-w)*r0,sy+Math.sin(a-w)*r0);g.quadraticCurveTo(Math.cos(a-.02)*(Rs+ln*.55),sy+Math.sin(a-.02)*(Rs+ln*.55),Math.cos(a+.05)*rr,sy+Math.sin(a+.05)*rr);g.quadraticCurveTo(Math.cos(a+.03)*(Rs+ln*.5),sy+Math.sin(a+.03)*(Rs+ln*.5),Math.cos(a+w)*r0,sy+Math.sin(a+w)*r0);g.closePath();g.fill()}}
+  else{for(let i=0;i<3;i++){g.strokeStyle=alpha(ST,.24-i*.06);g.lineWidth=2;g.beginPath();g.arc(0,sy,Rs+10+i*13+Math.sin(nw*1.1+i)*2,0,T);g.stroke()}glow(0,sy,Rs*1.7,SH,.35)}
+  glow(0,sy,Rs*1.9,GL,.5);
+  {const dg=g.createRadialGradient(-Rs*.28,sy-Rs*.3,Rs*.05,0,sy,Rs);dg.addColorStop(0,CO);dg.addColorStop(.6,CO);dg.addColorStop(.9,MI);dg.addColorStop(1,SH);g.fillStyle=dg;g.beginPath();g.arc(0,sy,Rs,0,T);g.fill()}
+  g.save();g.beginPath();g.arc(0,sy,Rs,0,T);g.clip();
+  if(sol){for(let i=0;i<10;i++){const a=H(i)*T+nw*.03*(i%2?1:-1),r=H(i+30)*Rs*.9;glow(Math.cos(a)*r,sy+Math.sin(a)*r,16+H(i+60)*22,SH,.28+.12*Math.sin(nw*1.5+i))}
+   for(let i=0;i<5;i++){const a=H(i+80)*T-nw*.04,r=H(i+90)*Rs*.8;glow(Math.cos(a)*r,sy+Math.sin(a)*r,10+H(i+99)*14,CO,.35+.2*Math.sin(nw*2+i*2))}}
+  else{glow(-Rs*.3,sy+Rs*.1,Rs*.55,SH,.28);glow(Rs*.35,sy-Rs*.15,Rs*.4,SH,.22);
+   [[-.45,-.1,.2],[.3,-.45,.15],[.5,.2,.22],[-.1,.45,.17],[-.6,.4,.12],[.05,-.05,.1],[.72,-.2,.09],[-.3,-.6,.1]].forEach(c=>{const px=c[0]*Rs,py=sy+c[1]*Rs,rr=c[2]*Rs;g.fillStyle=alpha(DP,.13);g.beginPath();g.arc(px,py,rr,0,T);g.fill();g.strokeStyle=alpha(DP,.34);g.lineWidth=1.5;g.beginPath();g.arc(px,py,rr,Math.PI*.9,Math.PI*1.9);g.stroke();g.strokeStyle=alpha(CO,.75);g.lineWidth=1.2;g.beginPath();g.arc(px,py+.8,rr,-.1,Math.PI*1.05);g.stroke()})}
+  {const sh=g.createRadialGradient(-Rs*.32,sy-Rs*.28,Rs*.35,0,sy,Rs*1.08);sh.addColorStop(0,alpha(DP,0));sh.addColorStop(1,alpha(DP,lun?.3:.2));g.fillStyle=sh;g.fillRect(-Rs,sy-Rs,2*Rs,2*Rs)}
+  g.fillStyle=alpha(DK,.95);
+  g.beginPath();g.moveTo(-Rs-3,sy+Rs+3);g.lineTo(-Rs-3,sy+.04*Rs);
+  {const ty=[.06,.17,.02,.2,.1],ny=[.58,.52,.63,.55];for(let i=0;i<9;i++){const x=-Rs+(i+.5)*2*Rs/9,y=i%2?ny[(i>>1)%4]:ty[(i>>1)%5];g.lineTo(x,sy+y*Rs+Math.sin(nw*1.3+i)*1.2)}}
+  g.lineTo(Rs+3,sy+.04*Rs);g.lineTo(Rs+3,sy+Rs+3);g.closePath();g.fill();
+  g.beginPath();g.moveTo(-Rs-2,sy-.2*Rs);g.lineTo(-.55*Rs,sy-Rs-2);g.lineTo(-.33*Rs,sy-.15*Rs);g.closePath();g.fill();
+  g.beginPath();g.moveTo(.05*Rs,sy-Rs-2);g.lineTo(.52*Rs,sy-.7*Rs);g.lineTo(.15*Rs,sy-.25*Rs);g.closePath();g.fill();
+  {const pu=1+.14*Math.sin(nw*2.6);spark(.55*Rs,sy-.35*Rs,15*pu,DK);spark(-.1*Rs,sy-.5*Rs,11*pu,DK);spark(-.58*Rs,sy-.52*Rs,10*pu,MI);spark(.3*Rs,sy+.22*Rs,9*pu,RI);spark(-.22*Rs,sy+.3*Rs,6*pu,CO)}
+  g.restore();
+  g.strokeStyle=alpha(GL,.35);g.lineWidth=10;g.beginPath();g.arc(0,sy,Rs,0,T);g.stroke();g.strokeStyle=alpha(RI,.92);g.lineWidth=3.2;g.stroke();
+  g.strokeStyle=alpha(CO,.55+.2*Math.sin(nw*2));g.lineWidth=1.2;g.beginPath();g.arc(0,sy,Rs+7,0,T);g.stroke();
+  /* ---- thin curvy rings, then the spinning rings of thorns in front of the sphere ---- */
+  curve(205,178,3,nw*.1,.65);curve(188,165,2.6,-nw*.08+1,.5);curve(224,196,3.4,nw*.06+2,.36);
+  tRing(150,26,1,.5,40,22,8.5,4,RI,3.6);
+  tRing(124,20,-1,.8,22,13,5,3,SH,2.6);
+  g.save();g.translate(0,cy);g.setLineDash([2,10]);g.lineDashOffset=-nw*14;g.strokeStyle=alpha(MI,.6);g.lineWidth=2.2;g.beginPath();g.arc(0,0,182,0,T);g.stroke();g.setLineDash([]);g.restore();
+  orbit(true);
+  /* ---- back particles: dark wisps and rising sparks ---- */
+  for(let i=0;i<8;i++){const p=(nw*.14+i/8)%1,d=i%2?1:-1;glow(d*(26+Math.sin(nw+i)*8)+Math.sin(i*3)*20,FY-p*210,28,i%3?DK:DP,.5*Math.sin(p*Math.PI),.8,1.6)}
+  for(let i=0;i<16;i++){const p=(nw*.12+H(i+2))%1,px=(H(i+11)-.5)*300+Math.sin(nw*1.3+i)*6,py=FY-p*300;g.globalAlpha=Math.sin(p*Math.PI)*.85;dot(px,py,1+i%3*.4,i%3?ST:CO,1);g.fillStyle=alpha(sol?RI:GL,.25);g.beginPath();g.arc(px,py,5,0,T);g.fill()}
+  g.globalAlpha=1}
  if(front){
-  g.strokeStyle=alpha(P2,.5);g.lineWidth=1.3;g.beginPath();g.ellipse(x,cy,78,18,0,0,Math.PI);g.stroke();
-  for(let k=0;k<2;k++){const a=nw*1.3+k*Math.PI;if(Math.sin(a)>=0){const px=x+Math.cos(a)*78,py=cy+Math.sin(a)*18;glow(px,py,14,P2,.9);spark(px,py,5,"#ffffff")}}
-  for(let i=0;i<40;i++){const p=(nw*.17+hs9(i+2))%1,px=x+(hs9(i+11)-.5)*240+Math.sin(nw*1.6+i)*5,py=y-p*230;g.globalAlpha=Math.sin(p*Math.PI);glow(px,py,5,i%3?P1:P2,.6);g.fillStyle=i%3?P2:"#ffffff";g.beginPath();g.arc(px,py,1.1+i%3*.5,0,T);g.fill()}
-  for(let i=0;i<22;i++){const tw=Math.sin(nw*2.6+i*2.3);if(tw>0){g.globalAlpha=tw;spark(x+(hs9(i+120)-.5)*330,y-hs9(i+140)*270,3+hs9(i+160)*4,i%2?"#ffffff":P2)}}
+  crown(false);orbit(false);
+  for(let i=0;i<26;i++){const p=(nw*.17+H(i+2))%1,px=(H(i+11)-.5)*250+Math.sin(nw*1.6+i)*5,py=FY-p*240;g.globalAlpha=Math.sin(p*Math.PI);dot(px,py,1.1+i%3*.5,i%3?MI:CO,1);g.fillStyle=alpha(i%3?RI:MI,.28);g.beginPath();g.arc(px,py,5,0,T);g.fill()}
+  for(let i=0;i<14;i++){const tw=Math.sin(nw*2.6+i*2.3);if(tw>0){g.globalAlpha=tw;spark((H(i+120)-.5)*340,FY-H(i+140)*290,3+H(i+160)*4,i%2?CO:MI)}}
   g.globalAlpha=1}
  g.restore()}
 /* ---------- q y o h: two floating all-white swords, big tilted white frames with ornate diamonds, disc with 8 orbiting rings, glass ring platform with a Greek-key band ---------- */
