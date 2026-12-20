@@ -9604,24 +9604,63 @@ function fxSock(tm,fr){const a=tm*1.7,z=Math.sin(a);if((z>0?1:0)!==fr)return;con
  const shape=()=>{g.beginPath();g.moveTo(-7,-17);g.lineTo(5,-17);g.lineTo(5,0);g.quadraticCurveTo(16,4,17,10);g.quadraticCurveTo(16,17,7,16);g.quadraticCurveTo(-7,13,-7,2);g.closePath()};
  shape();g.fillStyle=C("#d9e4ff");g.fill();g.shadowBlur=0;g.save();shape();g.clip();g.fillStyle=C("#4a63c8");g.fillRect(-9,-17,16,5);g.fillRect(-9,-9,16,3);g.fillRect(10,2,9,16);g.beginPath();g.arc(-5,8,5,0,Math.PI*2);g.fill();g.restore();
  shape();g.strokeStyle=C("#1a2147");g.lineWidth=2;g.stroke();g.restore()}
-// Paper Universe: mondo di carta (luna, pianeta, stelle appese, colline piegate) con aeroplanini e gru origami in orbita. Colori da vTone: seguono la variante
-function fxPaper(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,C=c=>vTone(tm,c,1),INK=C("#7a5c3e");
- const poly=(pts,f)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=C(f);g.fill();g.stroke()};
+// Paper Universe (redone): a world cut out of paper. Behind: a soft paper glow, three rotating scalloped cut-paper discs, hanging paper stars, drifting paper clouds, a faceted paper moon with craters, far and near folded hills with little paper fir trees, and a ringed paper planet whose ring is drawn in two halves (the upper half BEHIND the planet, the lower half IN FRONT of it) with a tiny moon that goes round it. In front: paper planes and origami cranes orbiting with depth, flapping origami butterflies and falling paper confetti. Every colour goes through vTone, so the whole world follows the variant; with any variant it also gets a pulsing variant-coloured halo, glints on the orbiters and extra twinkling stars
+function fxPaper(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,C=c=>vTone(tm,c,1),INK=C("#7a5c3e"),hv=!!(eq&&eq.v>=0),
+ rn=n=>{const v=Math.sin(n*127.1+17.3)*43758.5453;return v-Math.floor(v)},
+ path=pts=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()},
+ poly=(pts,f,sh)=>{if(sh){g.save();g.translate(2.5,3.5);path(pts);g.fillStyle="rgba(20,10,45,.26)";g.fill();g.restore()}path(pts);g.fillStyle=C(f);g.fill();g.stroke()},
+ circ=(cx,cy,r,f,a)=>{g.globalAlpha=a==null?1:a;g.fillStyle=C(f);g.beginPath();g.arc(cx,cy,r,0,T);g.fill();g.globalAlpha=1},
+ sparkle=(px,py,s,f,a)=>{g.globalAlpha=a;g.fillStyle=C(f);g.beginPath();g.moveTo(px,py-s);g.lineTo(px+s*.22,py-s*.22);g.lineTo(px+s,py);g.lineTo(px+s*.22,py+s*.22);g.lineTo(px,py+s);g.lineTo(px-s*.22,py+s*.22);g.lineTo(px-s,py);g.lineTo(px-s*.22,py-s*.22);g.closePath();g.fill();g.globalAlpha=1},
+ scal=(cx,cy,R,n,amp,rot,f,a)=>{g.beginPath();for(let i=0;i<=n*12;i++){const an=i*T/(n*12),rr=R+amp*Math.abs(Math.sin(an*n/2)),px=cx+Math.cos(an+rot)*rr,py=cy+Math.sin(an+rot)*rr;i?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();g.globalAlpha=a;g.fillStyle=C(f);g.fill();g.globalAlpha=Math.min(1,a+.25);g.stroke();g.globalAlpha=1},
+ PX=x+86,PY=y-82,RT=-.35,
+ orb=a=>{const qx=Math.cos(a)*29,qy=Math.sin(a)*8;return[PX+qx*Math.cos(RT)-qy*Math.sin(RT),PY+qx*Math.sin(RT)+qy*Math.cos(RT)]},
+ ring=(half,rx,ry,col,lw)=>{g.save();g.strokeStyle=C(col);g.lineWidth=lw;g.beginPath();g.ellipse(PX,PY,rx,ry,RT,half?0:Math.PI,half?Math.PI:T);g.stroke();g.restore()},
+ M=(cx,cy,R,a,b)=>{const P8=Array.from({length:8},(_,k)=>[cx+Math.cos(k*T/8+.2)*R,cy+Math.sin(k*T/8+.2)*R]);P8.forEach((p,k)=>poly([[cx,cy],p,P8[(k+1)%8]],k%2?a:b))},
+ hill=(px,base,w,h,a,b,sh)=>{poly([[px,base],[px+w/2,base-h],[px+w/2,base]],a,sh);poly([[px+w/2,base],[px+w/2,base-h],[px+w,base]],b,sh)},
+ fir=(px,base,s)=>{poly([[px-8*s,base],[px,base-22*s],[px+8*s,base]],"#8fcf9a",1);poly([[px-6*s,base-9*s],[px,base-30*s],[px+6*s,base-9*s]],"#b7dca0");g.fillStyle=C("#7a5c3e");g.fillRect(px-1.2*s,base,2.4*s,4*s)};
  g.save();g.lineJoin="round";g.lineWidth=1;g.strokeStyle=INK;
  if(!fr){
-  [[-88,-150,11],[-40,-182,7],[52,-176,9],[96,-128,7]].forEach(([dx,dy,R],i)=>{const sx=x+dx+Math.sin(tm*1.2+i)*4,sy=y+dy;g.beginPath();g.moveTo(x+dx,y-230);g.lineTo(sx,sy-R);g.stroke();
-   poly(Array.from({length:10},(_,k)=>{const a=k*T/10-T/4,q=k%2?R*.45:R;return[sx+Math.cos(a)*q,sy+Math.sin(a)*q]}),"#ffd76a")});
-  const M=(cx,cy,R,a,b)=>{const P8=Array.from({length:8},(_,k)=>[cx+Math.cos(k*T/8+.2)*R,cy+Math.sin(k*T/8+.2)*R]);P8.forEach((p,k)=>poly([[cx,cy],p,P8[(k+1)%8]],k%2?a:b))};
-  M(x-84,y-98,24,"#fff1c9","#f2d99a");M(x+86,y-82,18,"#ff9a7a","#e8735a");
-  g.save();g.strokeStyle=C("#5a8fd0");g.lineWidth=3;g.beginPath();g.ellipse(x+86,y-82,29,8,-.35,0,T);g.stroke();g.restore();
-  [[-120,-56,"#8fcf9a","#6fb37e"],[-62,-38,"#b7dca0","#94c27c"],[30,-44,"#8fcf9a","#6fb37e"],[78,-60,"#b7dca0","#94c27c"]].forEach(([dx,h,a,b])=>{poly([[x+dx,y],[x+dx+28,y+h],[x+dx+28,y]],a);poly([[x+dx+28,y],[x+dx+28,y+h],[x+dx+56,y]],b)});
+  // soft paper glow (stronger and variant-coloured when a variant is equipped)
+  {const cy=y-72,gr=g.createRadialGradient(x,cy,8,x,cy,hv?175+Math.sin(tm*2)*8:150);gr.addColorStop(0,alpha(C(hv?"#ffffff":"#fff1c9"),hv?.34+.08*Math.sin(tm*2):.2));gr.addColorStop(1,alpha(C(hv?"#ffffff":"#fff1c9"),0));g.fillStyle=gr;g.beginPath();g.arc(x,cy,hv?185:160,0,T);g.fill()}
+  // three scalloped cut-paper discs turning slowly in opposite directions
+  g.lineWidth=1.2;scal(x,y-72,148,14,7,tm*.12,"#ffe9b8",.2);scal(x,y-72,116,11,6,-tm*.17,"#f6c9a0",.22);scal(x,y-72,86,9,5,tm*.23,"#fff6dc",.24);g.lineWidth=1;
+  // hanging paper stars
+  [[-88,-150,11],[-40,-182,7],[52,-176,9],[96,-128,7],[-122,-110,6],[128,-168,6]].forEach(([dx,dy,R],i)=>{const sx=x+dx+Math.sin(tm*1.2+i)*4,sy=y+dy;g.beginPath();g.moveTo(x+dx,y-230);g.lineTo(sx,sy-R);g.stroke();
+   poly(Array.from({length:10},(_,k)=>{const a=k*T/10-T/4,q=k%2?R*.45:R;return[sx+Math.cos(a)*q,sy+Math.sin(a)*q]}),"#ffd76a",1)});
+  // drifting paper clouds
+  for(let i=0;i<3;i++){const cx=x+(((tm*7+i*150)%460)+460)%460-230,cy=y-196+Math.sin(tm*.5+i*2)*5-(i%2)*14;g.save();g.translate(1.5,3);circ(cx,cy,13,"#2a2450",.18);circ(cx+14,cy+3,10,"#2a2450",.18);circ(cx-14,cy+4,9,"#2a2450",.18);g.restore();circ(cx,cy,13,"#ffffff",.86);circ(cx+14,cy+3,10,"#f2f0ff",.86);circ(cx-14,cy+4,9,"#f2f0ff",.86)}
+  // faceted paper moon with craters
+  M(x-84,y-98,24,"#fff1c9","#f2d99a");circ(x-92,y-104,4,"#dcbc85",.7);circ(x-76,y-92,3,"#dcbc85",.7);circ(x-80,y-110,2.4,"#dcbc85",.6);
+  // far folded hills
+  g.globalAlpha=.65;hill(x-150,y,70,34,"#8fb8a0","#6f9d86");hill(x-6,y,64,30,"#9ec4a8","#7fa88e");hill(x+104,y,70,36,"#8fb8a0","#6f9d86");g.globalAlpha=1;
+  // ringed paper planet: back half of the rings, the tiny moon if it is behind, the planet, then the front half
+  ring(0,29,8,"#5a8fd0",3);ring(0,38,11,"#9cc4f0",1.6);
+  {const ma=tm*1.3,sn=Math.sin(ma);if(sn<0){const[mx,my]=orb(ma);circ(mx,my,3.4,"#fff4d8")}}
+  M(PX,PY,18,"#ff9a7a","#e8735a");circ(PX-6,PY-6,3,"#fff0e6",.55);
+  ring(1,29,8,"#5a8fd0",3);ring(1,38,11,"#9cc4f0",1.6);
+  {const ma=tm*1.3,sn=Math.sin(ma);if(sn>=0){const[mx,my]=orb(ma);circ(mx,my,3.4,"#fff4d8");circ(mx-1,my-1,1.2,"#ffffff")}}
+  // near folded hills and paper fir trees
+  [[-120,-56,"#8fcf9a","#6fb37e"],[-62,-38,"#b7dca0","#94c27c"],[30,-44,"#8fcf9a","#6fb37e"],[78,-60,"#b7dca0","#94c27c"]].forEach(([dx,h,a,b])=>{poly([[x+dx,y],[x+dx+28,y+h],[x+dx+28,y]],a,1);poly([[x+dx+28,y],[x+dx+28,y+h],[x+dx+56,y]],b,1)});
+  fir(x-146,y,1.1);fir(x+138,y,1);fir(x-22,y,.8);
+  // twinkling paper stars (extra with a variant)
+  for(let i=0;i<(hv?12:5);i++){const a=tm*.35*(i%2?1:-1)+i*T/(hv?12:5),r=96+(i%3)*22;sparkle(x+Math.cos(a)*r,y-72+Math.sin(a)*r*.62,3+((i*7)%4),"#ffffff",.35+.4*Math.abs(Math.sin(tm*2+i)))}
  }
- for(let i=0;i<7;i++){const crane=i%3===2,R=62+(i%3)*22,sp=(i%2?-1:1)*(.7+(i%3)*.22),a=tm*sp+i*T/7,z=Math.sin(a);if((z>0?1:0)!==fr)continue;
+ // orbiting paper planes and origami cranes (depth sorted: z > 0 is the front pass)
+ for(let i=0;i<8;i++){const crane=i%3===2,R=62+(i%3)*22,sp=(i%2?-1:1)*(.7+(i%3)*.22),a=tm*sp+i*T/8,z=Math.sin(a);if((z>0?1:0)!==fr)continue;
   const px=x+Math.cos(a)*R,py=y-48-(i%4)*17+z*18+Math.sin(tm*2+i)*5,d=-Math.sin(a)*sp>0?1:-1,k=1+z*.22,c=[["#ffffff","#c9ddf7"],["#ffd2c4","#ff9a7a"],["#cdeccf","#8fcf9a"]][i%3];
+  if(hv)for(let t=1;t<=3;t++){const a2=a-sp*t*.07;sparkle(x+Math.cos(a2)*R,y-48-(i%4)*17+Math.sin(a2)*18+Math.sin(tm*2+i)*5,2.2-t*.4,"#ffffff",.5-t*.12)}
   g.save();g.translate(px,py);g.scale(d*k,k);g.rotate(Math.sin(tm*2.3+i)*.16);
-  if(crane){const f=Math.sin(tm*7+i)*9;poly([[-4,0],[-12,-12-f],[5,-2]],c[1]);poly([[-18,-7],[-4,0],[4,4],[-6,3]],c[0]);poly([[-6,0],[6,-2],[2,6]],c[1]);poly([[2,0],[12,-11],[18,-9],[13,-8],[6,3]],c[0]);poly([[-2,0],[4,-15+f],[8,0]],c[0])}
-  else{poly([[18,0],[-14,-9],[-7,0]],c[0]);poly([[18,0],[-7,0],[-12,8]],c[1]);poly([[18,0],[-14,4],[-7,0]],c[0])}
+  if(crane){const f=Math.sin(tm*7+i)*9;poly([[-4,0],[-12,-12-f],[5,-2]],c[1],1);poly([[-18,-7],[-4,0],[4,4],[-6,3]],c[0],1);poly([[-6,0],[6,-2],[2,6]],c[1]);poly([[2,0],[12,-11],[18,-9],[13,-8],[6,3]],c[0]);poly([[-2,0],[4,-15+f],[8,0]],c[0])}
+  else{poly([[18,0],[-14,-9],[-7,0]],c[0],1);poly([[18,0],[-7,0],[-12,8]],c[1]);poly([[18,0],[-14,4],[-7,0]],c[0])}
   g.restore()}
+ if(fr){
+  // origami butterflies
+  for(let j=0;j<2;j++){const a=tm*.6+j*3.1,bx=x+Math.cos(a)*(104+j*26),by=y-72+Math.sin(a*1.7)*30-j*22,fl=.25+Math.abs(Math.sin(tm*9+j*2))*.75,c=j?["#cdeccf","#8fcf9a"]:["#ffd2c4","#ff9a7a"];
+   g.save();g.translate(bx,by);for(const s of[-1,1]){g.save();g.scale(s,1);poly([[0,0],[13*fl,-11],[10*fl,-1]],c[0],1);poly([[0,0],[9*fl,8],[3,3]],c[1]);g.restore()}g.fillStyle=INK;g.fillRect(-.8,-3,1.6,8);g.restore()}
+ }
+ // falling paper confetti
+ for(let i=0;i<24;i++){if((i%2)!==fr)continue;const u=(tm*(.1+rn(i)*.08)+rn(i+3))%1,px=x+(rn(i+7)-.5)*310+Math.sin(tm*1.4+i)*16,py=y-212+u*232,w=3+rn(i+9)*4,al=Math.sin(u*Math.PI);
+  g.save();g.translate(px,py);g.rotate(tm*2+i);g.scale(1,Math.abs(Math.cos(tm*3+i)));g.globalAlpha=al*.9;g.fillStyle=C(["#ffd76a","#ff9a7a","#8fcf9a","#c9ddf7"][i%4]);g.fillRect(-w,-w*.6,w*2,w*1.2);g.restore()}
  g.restore()}
 // Sushi Time (nastro di sushi), Golden Duck (papera d'oro e monete), ~Void Bow~ (arco del vuoto), Sakura Ronin (seconda katana e petali). Colori da vTone
 const NEW4={"Sushi Time":1,"Golden Duck":1};
