@@ -15928,14 +15928,14 @@ const close=()=>pnl.classList.remove("show");
 document.getElementById("lbx").onclick=close;pnl.onclick=e=>{if(e.target===pnl)close()};
 /* the two Moon boards stand in Dimension 2 (the Moon starts at x 30000) next to the rocket */
 const BXS_=[[BXA,"a","AURAS","#fbbf24"],[BXS,"s","SECRETS","#c084fc"],[30520,"ma","MOON AURAS","#7dd3fc"],[30680,"ms","MOON SECRETS","#a78bfa"],[1220,"ha","HARDCORE\nAURAS","#ff3b3b"],[1320,"hs","HARDCORE\nSECRETS","#ff3b3b"],[30840,"hma","HARDCORE\nMOON AURAS","#ff3b3b"],[31000,"hms","HARDCORE\nMOON SECRETS","#ff3b3b"],[1020,"e","ENCHANTS","#fde047"],[31160,"e","ENCHANTS","#fde047"]];/* global ENCHANTS board: one in World 1 and one in World 2, same table *//* the 4 red HARDCORE boards: World 1 at x 1220 / 1320, World 2 (Moon) next to the other two */
-const near=bx=>Math.abs(P.x-bx)<90&&Math.abs(P.y-(GY+WORLD.h(bx)))<160,nearest=()=>BXS_.filter(q=>near(q[0])).sort((a,b)=>Math.abs(P.x-a[0])-Math.abs(P.x-b[0]))[0];
+const bxOn=bx=>bx<30000||!!window.DIM2,/* Moon boards (x >= 30000) exist only in World 2 */near=bx=>Math.abs(P.x-bx)<90&&Math.abs(P.y-(GY+WORLD.h(bx)))<160,nearest=()=>BXS_.filter(q=>bxOn(q[0])&&near(q[0])).sort((a,b)=>Math.abs(P.x-a[0])-Math.abs(P.x-b[0]))[0];
 addEventListener("keydown",e=>{if(pnl.classList.contains("show")){if(e.key==="Escape")close();e.stopImmediatePropagation();return}
  if((e.key==="e"||e.key==="E")&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){const b=nearest();if(b){open(b[1]);e.stopImmediatePropagation()}}},true);
 const cv=g.canvas;let dn=null;cv.addEventListener("pointerdown",e=>dn=[e.clientX,e.clientY]);
-cv.addEventListener("pointerup",e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>10)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*VW/r.width+cam.x,y=(e.clientY-r.top)*VH/r.height+cam.y;for(const b of BXS_){const gy=GY+WORLD.h(b[0]);if(Math.abs(x-b[0])<42&&y>gy-104&&y<gy+8){open(b[1]);break}}});
+cv.addEventListener("pointerup",e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>10)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*VW/r.width+cam.x,y=(e.clientY-r.top)*VH/r.height+cam.y;for(const b of BXS_){if(!bxOn(b[0]))continue;const gy=GY+WORLD.h(b[0]);if(Math.abs(x-b[0])<42&&y>gy-104&&y<gy+8){open(b[1]);break}}});
 // ---- the two boards in the world ----
 window.lbDraw=tm=>{{const nb0=nearest(),want=nb0&&!pnl.classList.contains("show")?"block":"none";if(nbtn.style.display!==want)nbtn.style.display=want;if(nb0){const t="Open "+(TT[nb0[1]]||TT.a);if(nbtn.textContent!==t)nbtn.textContent=t}}
- for(const[bx,side,label,col]of BXS_){const x=bx-cam.x;if(x<-120||x>VW+120)continue;const y=GY+WORLD.h(bx)-cam.y,z=1,nb=nearest(),n=!!nb&&nb[0]===bx&&!pnl.classList.contains("show");
+ for(const[bx,side,label,col]of BXS_){if(!bxOn(bx))continue;const x=bx-cam.x;if(x<-120||x>VW+120)continue;const y=GY+WORLD.h(bx)-cam.y,z=1,nb=nearest(),n=!!nb&&nb[0]===bx&&!pnl.classList.contains("show");
  g.save();g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(x,y,34*z,4*z,0,0,7);g.fill();g.translate(x,y);g.scale(z,z);g.lineJoin=g.lineCap="round";
  g.strokeStyle="#3b2a18";g.lineWidth=5;g.beginPath();g.moveTo(-24,0);g.lineTo(-24,-46);g.moveTo(24,0);g.lineTo(24,-46);g.stroke();
  g.fillStyle="#1b1d2c";g.strokeStyle=col;g.lineWidth=3;g.beginPath();if(g.roundRect)g.roundRect(-40,-96,80,54,8);else g.rect(-40,-96,80,54);g.fill();g.stroke();
