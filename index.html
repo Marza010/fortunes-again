@@ -3679,8 +3679,8 @@ function fxMoney(tm,fr){// back faces behind the stickman (fr=0), front faces in
  if(fr)return;/* the whole cube is behind the player */
  const K=c=>vTone(tm,c,1),T=Math.PI*2,t=performance.now()/1000,tint=K("#ffffff");
  g.save();g.translate(P.x-cam.x,P.y-cam.y);g.scale(ZC,ZC);g.lineCap=g.lineJoin="round";
- const cy=-32+Math.sin(t*2)*2,S=50,yaw=t*1.2,pit=.2+.14*Math.sin(t*.7),cY=Math.cos(yaw),sY=Math.sin(yaw),cX=Math.cos(pit),sX=Math.sin(pit);
- if(!fr){const h=g.createRadialGradient(0,cy,8,0,cy,95);h.addColorStop(0,alpha(K("#8dff9a"),.22));h.addColorStop(.6,alpha(K("#ffd23a"),.12));h.addColorStop(1,alpha(K("#ffd23a"),0));g.fillStyle=h;g.beginPath();g.arc(0,cy,95,0,T);g.fill()}
+ const cy=-57+Math.sin(t*2)*2,S=75,yaw=t*1.2,pit=.2+.14*Math.sin(t*.7),cY=Math.cos(yaw),sY=Math.sin(yaw),cX=Math.cos(pit),sX=Math.sin(pit);
+ if(!fr){const h=g.createRadialGradient(0,cy,12,0,cy,142);h.addColorStop(0,alpha(K("#8dff9a"),.22));h.addColorStop(.6,alpha(K("#ffd23a"),.12));h.addColorStop(1,alpha(K("#ffd23a"),0));g.fillStyle=h;g.beginPath();g.arc(0,cy,142,0,T);g.fill()}
  const rotM=v=>{const x=v[0]*cY+v[2]*sY,z1=-v[0]*sY+v[2]*cY,y=v[1]*cX-z1*sX,z=v[1]*sX+z1*cX;return[x,y,z]};
  const base=[[-1,-1,1],[2,0,0],[0,2,0],[0,0,1]],R=[v=>v,v=>[v[2],v[1],-v[0]],v=>[-v[0],v[1],-v[2]],v=>[-v[2],v[1],v[0]],v=>[v[0],-v[2],v[1]],v=>[v[0],v[2],-v[1]]];
  const faces=R.map(f=>{const o2=rotM(f(base[0])),u2=rotM(f(base[1])),v2=rotM(f(base[2])),n2=rotM(f(base[3]));return{o:o2,u:u2,v:v2,n:n2,d:o2[2]+(u2[2]+v2[2])/2}}).sort((a,b)=>a.d-b.d);
@@ -3690,8 +3690,8 @@ function fxMoney(tm,fr){// back faces behind the stickman (fr=0), front faces in
   g.fillStyle=alpha(K("#2f9d4a"),.2);g.fillRect(0,0,100,100);
   g.globalAlpha=.92;g.drawImage(em,0,0,100,100);g.globalAlpha=1;
   g.fillStyle="rgba(0,10,30,"+(sh*.35)+")";g.fillRect(0,0,100,100);
-  g.globalAlpha=.7;g.strokeStyle=K("#ffd23a");g.lineWidth=2.4;g.strokeRect(0,0,100,100);g.restore()});
- if(!fr)for(let i=0;i<7;i++){const a=t*1.1+i*T/7,r=62+Math.sin(t*1.7+i)*5,px=Math.cos(a)*r,py=cy+Math.sin(a)*16+Math.sin(t*2+i*2)*6;g.globalAlpha=.5+.4*Math.sin(t*4+i*1.9);g.fillStyle=K(i%2?"#8dff9a":"#ffd23a");g.beginPath();g.arc(px,py,1.6+(i%3)*.5,0,T);g.fill()}
+  g.restore()});
+ if(!fr)for(let i=0;i<7;i++){const a=t*1.1+i*T/7,r=93+Math.sin(t*1.7+i)*7,px=Math.cos(a)*r,py=cy+Math.sin(a)*24+Math.sin(t*2+i*2)*6;g.globalAlpha=.5+.4*Math.sin(t*4+i*1.9);g.fillStyle=K(i%2?"#8dff9a":"#ffd23a");g.beginPath();g.arc(px,py,1.6+(i%3)*.5,0,T);g.fill()}
  g.globalAlpha=1;g.restore()}
 // ===== 🐑: rotating see-through cube around the stickman, a 🐑 on every side. Only rolled while 🫩 is equipped =====
 let _shB=null,_shT=null,_shK=null;
@@ -3705,8 +3705,8 @@ function fxSheep(tm,fr){// back faces behind the stickman (fr=0), front faces in
  if(fr)return;/* the whole cube is behind the player */
  const K=c=>vTone(tm,c,1),T=Math.PI*2,t=performance.now()/1000,tint=K("#ffffff");
  g.save();g.translate(P.x-cam.x,P.y-cam.y);g.scale(ZC,ZC);g.lineCap=g.lineJoin="round";
- const cy=-32+Math.sin(t*2)*2,S=50,yaw=t*1.2,pit=.2+.14*Math.sin(t*.7),cY=Math.cos(yaw),sY=Math.sin(yaw),cX=Math.cos(pit),sX=Math.sin(pit);
- if(!fr){const h=g.createRadialGradient(0,cy,8,0,cy,95);h.addColorStop(0,alpha(K("#8dff9a"),.22));h.addColorStop(.6,alpha(K("#ffd23a"),.12));h.addColorStop(1,alpha(K("#ffd23a"),0));g.fillStyle=h;g.beginPath();g.arc(0,cy,95,0,T);g.fill()}
+ const cy=-57+Math.sin(t*2)*2,S=75,yaw=t*1.2,pit=.2+.14*Math.sin(t*.7),cY=Math.cos(yaw),sY=Math.sin(yaw),cX=Math.cos(pit),sX=Math.sin(pit);
+ if(!fr){const h=g.createRadialGradient(0,cy,12,0,cy,142);h.addColorStop(0,alpha(K("#8dff9a"),.22));h.addColorStop(.6,alpha(K("#ffd23a"),.12));h.addColorStop(1,alpha(K("#ffd23a"),0));g.fillStyle=h;g.beginPath();g.arc(0,cy,142,0,T);g.fill()}
  const rotM=v=>{const x=v[0]*cY+v[2]*sY,z1=-v[0]*sY+v[2]*cY,y=v[1]*cX-z1*sX,z=v[1]*sX+z1*cX;return[x,y,z]};
  const base=[[-1,-1,1],[2,0,0],[0,2,0],[0,0,1]],R=[v=>v,v=>[v[2],v[1],-v[0]],v=>[-v[0],v[1],-v[2]],v=>[-v[2],v[1],v[0]],v=>[v[0],-v[2],v[1]],v=>[v[0],v[2],-v[1]]];
  const faces=R.map(f=>{const o2=rotM(f(base[0])),u2=rotM(f(base[1])),v2=rotM(f(base[2])),n2=rotM(f(base[3]));return{o:o2,u:u2,v:v2,n:n2,d:o2[2]+(u2[2]+v2[2])/2}}).sort((a,b)=>a.d-b.d);
@@ -3716,8 +3716,8 @@ function fxSheep(tm,fr){// back faces behind the stickman (fr=0), front faces in
   g.fillStyle=alpha(K("#2f9d4a"),.2);g.fillRect(0,0,100,100);
   g.globalAlpha=.92;g.drawImage(em,0,0,100,100);g.globalAlpha=1;
   g.fillStyle="rgba(0,10,30,"+(sh*.35)+")";g.fillRect(0,0,100,100);
-  g.globalAlpha=.7;g.strokeStyle=K("#ffd23a");g.lineWidth=2.4;g.strokeRect(0,0,100,100);g.restore()});
- if(!fr)for(let i=0;i<7;i++){const a=t*1.1+i*T/7,r=62+Math.sin(t*1.7+i)*5,px=Math.cos(a)*r,py=cy+Math.sin(a)*16+Math.sin(t*2+i*2)*6;g.globalAlpha=.5+.4*Math.sin(t*4+i*1.9);g.fillStyle=K(i%2?"#8dff9a":"#ffd23a");g.beginPath();g.arc(px,py,1.6+(i%3)*.5,0,T);g.fill()}
+  g.restore()});
+ if(!fr)for(let i=0;i<7;i++){const a=t*1.1+i*T/7,r=93+Math.sin(t*1.7+i)*7,px=Math.cos(a)*r,py=cy+Math.sin(a)*24+Math.sin(t*2+i*2)*6;g.globalAlpha=.5+.4*Math.sin(t*4+i*1.9);g.fillStyle=K(i%2?"#8dff9a":"#ffd23a");g.beginPath();g.arc(px,py,1.6+(i%3)*.5,0,T);g.fill()}
  g.globalAlpha=1;g.restore()}
 function fxDownpour(tm,fr){
  const t=performance.now()/1000,K=c=>vTone(tm,c,1),T=Math.PI*2,S=1.45,gy=FL/S,cy0=-132;
@@ -4173,7 +4173,7 @@ function yeahTint(vv,tm){const base=yeahLoad();if(!base)return null;if(vv==null|
  for(let i=0;i<src.length;i+=4){const al=src[i+3];if(!al)continue;const r=src[i],gg=src[i+1],bb=src[i+2],L=(r+gg+bb)/765,G=cl((gg-Math.max(r,bb))/70),t1=cl((L-.2)/.35),t2=cl((L-.55)/.4),sh=Math.max(.6,Math.min(1.15,.85+(L-.6)*.5));
   for(let j=0;j<3;j++){const nv=L<.55?mix(K[j],M[j],t1):mix(M[j],W[j],t2),av=Math.min(255,A[j]*sh);o[i+j]=Math.round(mix(nv,av,G))}o[i+3]=al}
  x2.putImageData(out,0,0);yeahCache.set(key,c2);return c2}
-function yeahName(x,y,vv){const efs=+(/([\d.]+)px/.exec(g.font)||[0,14])[1],im=yeahTint(vv,performance.now()/1000);if(!im)return;const asp=im.width/im.height,cs=g.canvas.style,cw=/px$/.test(cs.width)?parseFloat(cs.width):0,chh=/px$/.test(cs.height)?parseFloat(cs.height):0;let W=efs*4.2,H=W/asp;if(cw&&W>cw-2){W=cw-2;H=W/asp}if(chh&&H>chh-4){H=chh-4;W=H*asp}let top=y+efs*.35-H;if(chh)top=Math.min(Math.max(top,2),chh-H-2);g.drawImage(im,x-W/2,top,W,H)}
+function yeahName(x,y,vv){const efs=+(/([\d.]+)px/.exec(g.font)||[0,14])[1],im=yeahTint(vv,performance.now()/1000);if(!im)return;const asp=222/99/* name: only the top rectangle */,cs=g.canvas.style,cw=/px$/.test(cs.width)?parseFloat(cs.width):0,chh=/px$/.test(cs.height)?parseFloat(cs.height):0;let W=efs*3.6,H=W/asp;if(cw&&W>cw-2){W=cw-2;H=W/asp}if(chh&&H>chh-4){H=chh-4;W=H*asp}let top=y+efs*.35-H;if(chh)top=Math.min(Math.max(top,2),chh-H-2);g.drawImage(im,29,0,222,99,x-W/2,top,W,H)}
 function aura(t,x,y,k,w,S0,sc=1,vv=-1){
  if(S0&&S0.gl){glitch(t,x,y,w,S0,sc);return}
  let S=S0||AS[k];if(S.num&&sc<1)S={...S,...S.num};if(S.num&&S.num.keepSw&&String(t).includes("RNG"))S={...S,...S.num};/* ZENITH RNG line: exactly the same border thickness as the name (sw 4.5, never scaled) */const VOn=vv>=0&&eq&&eq.v===vv,VOt=performance.now()/1000,VOm=c=>vTone(VOt,c,1);// the variant never recolours the aura name / RNG line / tag: it only recolours the aura effect (except styles with vc)
@@ -12537,7 +12537,7 @@ function cheekyFace(x,y,tm){const TP=Math.PI*2,c=eq&&vc(eq.v)?`rgb(${whatCol(tm)
  g.fillStyle="#ff5c8a";g.lineWidth=1.8;g.beginPath();g.moveTo(0,8.5);g.quadraticCurveTo(1,17,6,15);g.quadraticCurveTo(10,12,7,6.5);g.closePath();g.fill();g.stroke();
  g.restore()}
 const wideTag=()=>!!eq&&["🤑","🐑","yeah"].includes(secName());
-function wideRng(x,y){const n=secName(),im=n==="yeah"?yeahTint(eq.v>=0?eq.v:-1,performance.now()/1000):n==="🤑"?window.__marzaImg:window.__sheepImg;if(!im||!(im.naturalWidth||im.width))return;g.drawImage(im,x-55,y+9,110,26)}
+function wideRng(x,y){const n=secName(),im=n==="yeah"?yeahTint(eq.v>=0?eq.v:-1,performance.now()/1000):n==="🤑"?window.__marzaImg:window.__sheepImg;if(!im||!(im.naturalWidth||im.width))return;if(n==="yeah")g.drawImage(im,0,100,280,74,x-55,y+9,110,28);/* yeah: only the wide bottom rectangle */else g.drawImage(im,x-55,y+9,110,26)}
 function drawTag(tm,rm){
  g.save();g.translate(0,-FL*ZC);{const sx=P.x-cam.x,sy=P.y-cam.y;g.translate(sx,sy);g.scale(ZC,ZC);g.translate(-sx,-sy)}if(eq){const hp=tagAt(),x=hp.x,y=hp.y-(wideTag()?22:0)-(secName()==="Guardian"?24:(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0),t1=D[eq.k],t2=ensureRngLabel(auraRngText(eq.k,storedAuraRng(eq)),eq.k);g.save();
   g.textAlign="center";g.font="bold 15px system-ui";const w=Math.max(g.measureText(t1).width,g.measureText(t2).width)+16;
@@ -12545,7 +12545,7 @@ function drawTag(tm,rm){
    const hu=performance.now()/3000%1*360,cl=`hsl(${hu},100%,60%)`;
    if(eq.v>=0){g.font="bold 12px system-ui";aura(vdn(eq.v),x,y-33,0,varSpanW(t1,eq.k,15,eq.v),V[eq.v].t)}
    g.fillStyle=cl;g.shadowColor=cl;g.shadowBlur=10;g.font="15px Michroma,sans-serif";g.fillText(t1,x,y+2);g.font="11px Michroma,sans-serif";g.fillText(t2.replace(" RNG"," LRNG"),x,y-16);g.restore();serialTag(x,y+19,eq)}else if(secName()==="EGGIS"){g.restore()}else{
-  if(eq.v>=0){g.font="bold 12px system-ui";aura(vdn(eq.v),x,y-19-(AS[eq.k].pre?8:0)-((secName()==="🫩"||(secName()==="🤑"||secName()==="🐑"))?16:0)-(secName()==="yeah"?34:0),0,varSpanW(t1,eq.k,15,eq.v),V[eq.v].t);g.font="bold 15px system-ui"}aura(t1,x,y-2,eq.k,w,null,1,eq.v);
+  if(eq.v>=0){g.font="bold 12px system-ui";aura(vdn(eq.v),x,y-19-(AS[eq.k].pre?8:0)-((secName()==="🫩"||(secName()==="🤑"||secName()==="🐑"))?16:0)-(secName()==="yeah"?34:0),0,varSpanW(t1,eq.k,15,eq.v),V[eq.v].t);g.font="bold 15px system-ui"}const ni=secName()==="🤑"?window.__marzaImg:secName()==="🐑"?window.__sheepImg:null;if(ni&&ni.complete&&ni.naturalWidth)g.drawImage(ni,x-55,y-31,110,36);/* marza / epicsheep name: same width as the rng photo below */else aura(t1,x,y-2,eq.k,w,null,1,eq.v);
   g.font="bold 12px system-ui";if(wideTag())wideRng(x,y);else aura(t2,x,y+16,eq.k,g.measureText(t2).width,null,.6,eq.v);g.restore();serialTag(x,y+(wideTag()?48:29),eq)}hcTag(x,(()=>{const f=(secName()==="🫩"||(secName()==="🤑"||secName()==="🐑"))?16:secName()==="yeah"?34:0;if(secName()==="- HYPER -")return eq.v>=0?y-48:y-29;return eq.v>=0?y-34-(AS[eq.k].pre?8:0)-f:y-18-f})(),eq)}if(rm){mpName(rm,tm);rollTag(tm,rm.n||0)}else rollTag(tm);g.restore();
 }
 // ---------- roll counter above the player: colour by tier (<100 white, 100 green, 1k yellow, 10k red, 100k black, 1M rainbow, 10M glitched dark purple) ----------
