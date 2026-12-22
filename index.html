@@ -15413,8 +15413,8 @@ window.itIconHtml=function(o,sz){if(o==="diamond"||o.k==="diamond")return '<svg 
 window.ITMETA={pack:{n:"Clover Pack",r:0,c:"#86efac"},mega:{n:"Mega Clover Pack",r:1,c:"#fdba74"},perlibox:{n:"Perlibox",r:4,c:"#ff8a95"},lolbox:{n:"Lolbox",r:5,c:"#ffc2dc"},cookie:{n:"Cookie",r:7,c:"#e0a458"},lcc:{n:"Light Clover Compressor",r:5,c:"#9ad8ff"},sproutseed:{n:"Sprout Seed",r:3,c:"#2d6bff"},egg:{n:"Egg",r:8,c:"#fff1b8"},diamond:{n:"Diamond",r:2,c:"#7dd3fc"},aii:{n:"Anti-Interference Index",r:5,c:"#e6e6ee"}};
 /* ===== DIAMONDS: tradable item from 5 repeating missions; after each one a 5 minute cooldown. Draw odds: 100 = 60%, 250 = 30%, 500 = 10% ===== */
 const DMQ={a:["Find a total of 10M RNG",1e7,100],b:["Use a lucky clover",1,100],c:["Use a potion",1,100],d:["Roll 1000 times",1000,100],e:["Find a total of 1B RNG",1e9,250],f:["Roll 5000 times",5000,250],g:["Stay in a sprout for 1 minute",60,500],h:["Find a total of 100B RNG",1e11,500]};
-const dmdPick=()=>{const r=Math.random(),g=r<.6?"abcd":r<.9?"ef":"gh";return{i:g[Math.floor(Math.random()*g.length)],p:0}};
-const dmdList=()=>{if(!Array.isArray(E.dq)||E.dq.length!==5)E.dq=[0,1,2,3,4].map(dmdPick);return E.dq};
+const dmdPick=()=>{const used=(Array.isArray(E.dq)?E.dq:[]).map(q=>q&&q.i);for(;;){const r=Math.random(),g=r<.6?"abcd":r<.9?"ef":"gh",i=g[Math.floor(Math.random()*g.length)];if(!used.includes(i))return{i,p:0}}};/* never the same mission twice, so each one completes and cools down on its own */
+const dmdList=()=>{if(!Array.isArray(E.dq)||E.dq.length!==5){E.dq=[];while(E.dq.length<5)E.dq.push(dmdPick())}E.dq.forEach((q,k)=>{if(q.i&&E.dq.findIndex(o=>o.i===q.i)<k)E.dq[k]=dmdPick()});return E.dq};
 const dmdAdd=(ids,n,j)=>{const q=dmdList()[j];if(!q.i||!ids.includes(q.i)||!(n>0))return;const M=DMQ[q.i];q.p=Math.min(M[1],q.p+n);if(q.p<M[1])return;if(!E.it||typeof E.it!=="object")E.it={};E.it.diamond=(E.it.diamond||0)+M[2];E.dq[j]={cd:Date.now()+3e5};try{toast("Mission complete: "+M[0]+" (+"+M[2]+" diamonds)")}catch(_){}try{save();render()}catch(_){}};
 const dmdEv=(ids,n)=>{for(let j=0;j<5;j++)dmdAdd(ids,n,j)};
 {const R=window.qRoll,V0=window.qEv;
