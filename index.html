@@ -13942,7 +13942,9 @@ window.giftApply=raw=>{const g=gOk(raw);if(!g)return false;
  toast("Received: "+gTxt(g));return true};
 // ---- TRADING between the 2 connected players (auras, enchants, clovers, potions, items) ----
 {const INAME={pack:"Clover pack",mega:"Mega clover pack",perlibox:"Perlibox",lolbox:"Lolbox",cookie:"Cookie",sproutseed:"Sprout seed",egg:"Egg",aii:"Anti-Interference Index",lcc:"Light clover compressor"};
-let T=null,pend=null;const MAX=20;
+let T=null,pend=null;const MAX=200,OLD_MAX=20;/* OLD_MAX = limit of a player still on the previous version */
+// potions and items of the same kind are shown as one tile with a count
+const stack=list=>{const out=[],m=new Map();list.forEach(x=>{if(x.t!=="p"&&x.t!=="i"){out.push(x);return}const k=x.t+":"+x.d.k,g=m.get(k);if(g)g.left++;else{const n={...x,left:1};m.set(k,n);out.push(n)}});return out};
 const mk=(tag,p,text,css)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(css)e.style.cssText=css;if(p)p.appendChild(e);return e};
 const BTN="border:0;border-radius:10px;padding:10px 14px;font:700 14px system-ui;color:#fff;cursor:pointer;background:#7c3aed";
 const send=o=>mpSend({t:"trade",to:T.id,...o}),snd=(to,o)=>mpSend({t:"trade",to,...o});
@@ -13981,24 +13983,25 @@ function mine(tab){const out=[],used=(t,ref)=>T.my.filter(x=>x.t===t&&x.ref===re
  if(tab===3)for(const[t,S]of[["p",E.pot||{}],["i",E.it||{}]])for(const k in S){const n=S[k]-used(t,k);if(n>0&&valid({t,d:{k}}))out.push({t,ref:k,d:{k},left:n})}
  return out}
 const reset=()=>{T.ok=T.theirOk=false;pend=null};
-function push(){if(!T)return;send({a:"offer",v:T.v,o:T.my.map(x=>({t:x.t,d:x.d}))});if(T.ok)send({a:"ok",v:[T.v,T.tv]})}
+function push(){if(!T)return;send({a:"offer",v:T.v,max:MAX,o:T.my.map(x=>({t:x.t,d:x.d}))});if(T.ok)send({a:"ok",v:[T.v,T.tv]})}
 function changed(){reset();T.v++;push();draw()}
 function close(tell){if(!T)return;if(tell)send({a:"close"});T.box.remove();T=null}
 function open(r){if(T)return;const box=mk("div",document.body,"","position:fixed;inset:0;z-index:100000;background:#12141e;color:#fff;overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 20px;font:600 13px system-ui");
  ["keydown","keyup","pointerdown"].forEach(ev=>box.addEventListener(ev,e=>e.stopPropagation()));
- T={box,id:r.id,name:r.name,my:[],their:[],v:0,tv:0,tab:0,n:30,bad:0,q:""};clrOut();clrIn();draw();push()}
+ T={box,id:r.id,name:r.name,my:[],their:[],v:0,tv:0,tab:0,n:30,bad:0,q:"",qty:1,peerMax:OLD_MAX};clrOut();clrIn();draw();push()}
 function tiles(list,p,click){const g=mk("div",p,"","display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin:6px 0 10px;min-height:30px");
  list.forEach(x=>{const b=mk("div",g,"","position:relative;background:#ffffff14;border-radius:10px;padding:5px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;"+(click?"cursor:pointer":""));b.appendChild(icon(x));if(x.left>1)mk("b",b,"x"+x.left,"position:absolute;top:2px;right:6px");if(click)b.onclick=()=>click(x)})}
 function draw(){const b=T.box,y=b.scrollTop;b.textContent="";
  const h=mk("div",b,"","display:flex;justify-content:space-between;align-items:center");mk("b",h,"🔁 Trading with "+T.name,"font-size:16px");mk("button",h,"✕",BTN).onclick=()=>close(true);
- mk("div",b,"You offer (tap to remove)"+(T.ok?" ✅":""));tiles(T.my,b,x=>{if(T.ok)return;T.my.splice(T.my.indexOf(x),1);changed()});
- mk("div",b,T.name+" offers"+(T.theirOk?" ✅":""));tiles(T.their,b);if(T.bad)mk("div",b,T.bad+" item(s) could not be read","opacity:.8;color:#f87171");
+ mk("div",b,"You offer (tap to remove)"+(T.ok?" ✅":""));tiles(stack(T.my),b,x=>{if(T.ok)return;if(x.t==="p"||x.t==="i"){let n=T.tab===3?T.qty:1;for(let i=T.my.length-1;i>=0&&n>0;i--)if(T.my[i].t===x.t&&T.my[i].ref===x.ref){T.my.splice(i,1);n--}}else T.my.splice(T.my.indexOf(x),1);changed()});
+ mk("div",b,T.name+" offers"+(T.theirOk?" ✅":""));tiles(stack(T.their),b);if(T.bad)mk("div",b,T.bad+" item(s) could not be read","opacity:.8;color:#f87171");
  const c=mk("button",b,T.ok?"Waiting for the other player…":"Confirm trade",BTN+";width:100%;background:"+(T.ok?"#555":"#16a34a"));
- c.disabled=T.ok||!(T.my.length+T.their.length);c.onclick=async()=>{if(c.disabled)return;const tb=T;c.disabled=true;c.textContent="Checking account…";let okG=true;try{okG=!window.acctGuard||await Promise.race([window.acctGuard(),new Promise(r=>setTimeout(()=>r(true),4000))])}catch(e){okG=true}/* never hangs: no answer in 4 s = allowed */if(!T||T!==tb)return;if(!okG){toast("Trade blocked: this account was changed from another device. Load it from Settings > Account first.");draw();return}if(T.ok){draw();return}T.ok=true;const v=[T.v,T.tv];pend={v:v+"",give:T.my.slice(),get:T.their.slice()};send({a:"ok",v});draw();tryCommit()};
+ c.disabled=T.ok||!(T.my.length+T.their.length);c.onclick=async()=>{if(c.disabled)return;if(T.my.length>T.peerMax){toast(T.name+" must reload the game to receive more than "+T.peerMax+" items");return}const tb=T;c.disabled=true;c.textContent="Checking account…";let okG=true;try{okG=!window.acctGuard||await Promise.race([window.acctGuard(),new Promise(r=>setTimeout(()=>r(true),4000))])}catch(e){okG=true}/* never hangs: no answer in 4 s = allowed */if(!T||T!==tb)return;if(!okG){toast("Trade blocked: this account was changed from another device. Load it from Settings > Account first.");draw();return}if(T.ok){draw();return}T.ok=true;const v=[T.v,T.tv];pend={v:v+"",give:T.my.slice(),get:T.their.slice()};send({a:"ok",v});draw();tryCommit()};
  const tabs=mk("div",b,"","display:flex;gap:5px;margin-top:12px;flex-wrap:wrap");["Auras","Enchants","Clovers","Items"].forEach((n,i)=>{mk("button",tabs,n,BTN+(i===T.tab?"":";background:#ffffff22")).onclick=()=>{T.tab=i;T.n=30;T.q="";draw()}});
  const sb=mk("input",b,"","width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:600 14px system-ui;outline:0");
  sb.type="search";sb.autocomplete="off";sb.placeholder="Search aura, variant, enchant, clover, potion, item…";sb.value=T.q||"";
- const lc=mk("div",b),pickIt=x=>{if(T.ok)return;if(T.my.length>=MAX){toast("Maximum "+MAX+" items per trade");return}T.my.push(x);changed()};
+ if(T.tab===3){const qr=mk("div",b,"","display:flex;align-items:center;gap:5px;margin-top:8px");mk("span",qr,"Amount per tap:");[[1,"1"],[10,"10"],[Infinity,"All"]].forEach(([v,l])=>{const q=mk("button",qr,l,BTN+";flex:1"+(T.qty===v?"":";background:#ffffff22"));q.setAttribute("aria-pressed",T.qty===v);q.onclick=()=>{T.qty=v;draw()}})}
+ const lc=mk("div",b),pickIt=x=>{if(T.ok)return;const room=MAX-T.my.length;if(room<=0){toast("Maximum "+MAX+" items per trade");return}const n=T.tab===3?Math.min(T.qty,x.left,room):1,add=[];for(let i=0;i<n;i++)add.push({t:x.t,ref:x.ref,d:x.d});/* the other game drops messages over 120000 characters */if(JSON.stringify(T.my.concat(add).map(y=>({t:y.t,d:y.d}))).length>110000){toast("This offer is too big to send, remove something first");return}T.my.push(...add);changed()};
  const fill=()=>{lc.textContent="";const ts=(T.q||"").toLowerCase().split(/\s+/).filter(Boolean);let L=mine(T.tab);if(ts.length)L=L.filter(x=>{const h=trHay(x);return ts.every(t=>h.includes(t))});
   tiles(L.slice(0,T.n),lc,pickIt);
   if(!L.length)mk("div",lc,ts.length?"No results for \""+T.q+"\".":"Nothing to trade here (equipped ones are excluded).","opacity:.7");
@@ -14008,7 +14011,7 @@ function apply(give,get){
  for(const x of give){if(x.t==="a"){const i=inv.indexOf(x.ref);if(i>=0)inv.splice(i,1)}else if(x.t==="e")E.inv=E.inv.filter(e=>e.id!==x.ref);else if(x.t==="c")E.cl=E.cl.filter(c=>c.id!==x.ref);else{const S=x.t==="p"?E.pot:E.it;if(S[x.ref]>0)S[x.ref]--;if(!S[x.ref])delete S[x.ref]}}
  for(const{t,d}of get){if(t==="a"){const n={...d};delete n.lk;n.tr=1;/* received by trade: never adds to the Index (aura or variant), only your own rolls do */inv.push(n)}else if(t==="e")mkEn(names(d),d.ac);else if(t==="c")E.cl.push({id:E.cid++,m:d.m,v:d.v,a:d.a,adm:d.adm,pk:d.pk});else{const k=t==="p"?"pot":"it";if(!E[k])E[k]={};E[k][d.k]=(E[k][d.k]||0)+1}}
  if(sel&&!inv.includes(sel))sel=null;inv.sort((a,b)=>b.score-a.score);save();upd();saveSoon();try{window.acctPush&&window.acctPush()}catch(_){}try{render()}catch(e){}toast("Trade completed!")}
-function okGive(g){return g.every(x=>x.t==="a"?inv.includes(x.ref):x.t==="e"?E.inv.some(e=>e.id===x.ref):x.t==="c"?E.cl.some(c=>c.id===x.ref):((x.t==="p"?E.pot:E.it)||{})[x.ref]>0)}
+function okGive(g){return g.every(x=>x.t==="a"?inv.includes(x.ref):x.t==="e"?E.inv.some(e=>e.id===x.ref):x.t==="c"?E.cl.some(c=>c.id===x.ref):((x.t==="p"?E.pot:E.it)||{})[x.ref]>=g.filter(y=>y.t===x.t&&y.ref===x.ref).length)}
 const done=()=>{const p=pend;pend=null;close(false);if(!(window.acctSigned&&window.acctSigned())){toast("Trade blocked: sign in to an account to trade");return}if(!okGive(p.give)){toast("Trade failed: an item you offered is no longer available");return}apply(p.give,p.get);if(eq&&!inv.includes(eq)){eq=inv[0]||null;upd()}};
 // both players confirmed the exact same pair of offers -> each side applies the same swap
 function tryCommit(){if(T&&pend&&T.ok&&T.theirOk)done()}
@@ -14035,7 +14038,7 @@ window.trMsg=(m,r)=>{
  if(m.a==="acc"){if(outq&&outq.id===r.id){clrOut();open(r)}return}
  if(!T)return;
  if(m.a==="close"){close(false);toast("Trade cancelled")}
- else if(m.a==="offer"&&Array.isArray(m.o)){if(m.v!==T.tv){const L=m.o.slice(0,MAX).map(norm),g=L.filter(valid);T.their=g;T.bad=L.length-g.length;T.tv=m.v;reset();draw()}}
+ else if(m.a==="offer"&&Array.isArray(m.o)){T.peerMax=m.max>0?Math.min(MAX,m.max):OLD_MAX;if(m.v!==T.tv){const L=m.o.slice(0,MAX).map(norm),g=L.filter(valid);T.their=g;T.bad=L.length-g.length;T.tv=m.v;reset();draw()}}
  else if(m.a==="ok"&&Array.isArray(m.v)&&m.v[0]===T.tv&&m.v[1]===T.v){if(!T.theirOk){T.theirOk=true;draw()}tryCommit()}};
 const fab=mk("button",null,"",BTN);
 const trs=mk("select",null,"","margin:0 0 4px;padding:6px;border-radius:8px;background:#0007;color:#fff;border:1px solid #fff3;font:600 12px system-ui;max-width:100%");
