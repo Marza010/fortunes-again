@@ -3143,8 +3143,8 @@ const WKMAX=3,mkWK=k=>({eq:k,x:null,t:null,dir:1,st:"idle",last:0,cd:0,y:0,lv:0,
 let WK=mkWK(null);const WKS=[];
 try{const k=localStorage.getItem("rngWorker");(k||"").split(",").forEach(n=>{if(WKS.length<WKMAX&&WORKERS.some(w=>w.k===n)&&true)WKS.push(mkWK(n))})}catch(_){}
 /* free the slots taken by workers you do not own (they are hidden in the inventory, so they could not be removed) */
-const wkTrim=()=>{const c={};let ch=0;for(let i=0;i<WKS.length;i++){const k=WKS[i].eq;c[k]=(c[k]||0)+1;if(c[k]>((E.wk&&E.wk[k])||0)){c[k]--;WKS.splice(i--,1);ch=1}}if(ch)try{localStorage.setItem("rngWorker",WKS.map(q=>q.eq).join(","))}catch(_){}};
-const wkEquip=(k,off)=>{wkTrim();if(off){const i=WKS.map(q=>q.eq).lastIndexOf(k);if(i>=0)WKS.splice(i,1)}else{if(WKS.filter(q=>q.eq===k).length>=((E.wk&&E.wk[k])||0))return;if(WKS.length>=WKMAX){try{toast("You can equip up to "+WKMAX+" workers")}catch(_){}return}WKS.push(mkWK(k));try{toast("Your worker is now working in the Crystal Cavern")}catch(_){}}try{localStorage.setItem("rngWorker",WKS.map(q=>q.eq).join(","))}catch(_){}};
+const wkTrim=()=>{if(!window.wkNum)return;const c={};let ch=0;for(let i=0;i<WKS.length;i++){const k=WKS[i].eq;c[k]=(c[k]||0)+1;if(c[k]>window.wkNum(k)){c[k]--;WKS.splice(i--,1);ch=1}}if(ch)try{localStorage.setItem("rngWorker",WKS.map(q=>q.eq).join(","))}catch(_){}};
+const wkEquip=(k,off)=>{wkTrim();if(off){const i=WKS.map(q=>q.eq).lastIndexOf(k);if(i>=0)WKS.splice(i,1)}else{if(WKS.filter(q=>q.eq===k).length>=(window.wkNum?window.wkNum(k):0))return;if(WKS.length>=WKMAX){try{toast("You can equip up to "+WKMAX+" workers")}catch(_){}return}WKS.push(mkWK(k));try{toast("Your worker is now working in the Crystal Cavern")}catch(_){}}try{localStorage.setItem("rngWorker",WKS.map(q=>q.eq).join(","))}catch(_){}};
 const wkStep=()=>{for(const q of WKS){WK=q;wkStep1()}};
 const wkDraw=tm=>{for(const q of WKS){WK=q;g.save();wkDraw1(tm);g.restore()}};
 /* player on the Moon (Dimension 2): the cave keeps spawning crystals and the worker keeps breaking them, out of sight */
@@ -3154,7 +3154,7 @@ function wkMoon(){const now=performance.now();HD=null;
  wkStep();CHP.length=0;FTX.length=0}
 function wkStep1(){const now=performance.now(),dt=Math.min(.1,(now-(WK.last||now))/1000);WK.last=now;const W=wkDef();if(!W)return;
  const fly=W.k==="butterfly"||W.k==="spread"||W.k==="ethereal"||W.k==="midas"||W.k==="hacker",sp=W.k==="spider";
- if(WK.x===null){WK.x=(!window.DIM2&&P.x>CV.L0&&P.x<CV.X1?P.x-60:CV.L0+200)-WKS.indexOf(WK)*55;WK.y=wkFloor(WK.x)-60;WK.sw=50+Math.random()*20}
+ if(WK.x===null){WK.x=(window.DIM2?CV.L0+200:P.x-60)-WKS.indexOf(WK)*55;/* appears next to you */WK.y=wkFloor(WK.x)-60;WK.sw=50+Math.random()*20}
  if(sp&&WK.j>0){WK.j+=dt/.8;WK.st="jump";if(WK.j>=1){WK.j=0;WK.lv^=1;WK.sw=50+Math.random()*20;WK.empty=0}return}
  const ok=c=>W.k==="poison"?!(WK.pz||[]).some(q=>q.c===c):W.k==="spread"?!(WK.cl||[]).some(q=>q.t===c):sp?(WK.lv?wkRoof(c):wkGround(c)):wkReach(c);
  for(let i=(WK.rk||[]).length-1;i>=0;i--){const r=WK.rk[i];r.p+=dt/r.d;if(r.p>=1){const q=cvCenter(r.c),fx=WK.fx||(WK.fx=[]);if(r.b){CR.filter(t=>{if(t.dead)return false;const u=cvCenter(t);return Math.hypot(u.x-q.x,u.y-q.y)<=500}).forEach(t=>cvHit(t,W.dm));fx.push({x:q.x,y:q.y,l:.7,boom:1})}else{if(!r.c.dead&&CR.includes(r.c))cvHit(r.c,W.dm);fx.push({x:q.x,y:q.y,l:.35,rock:1})}WK.rk.splice(i,1)}}
@@ -3200,7 +3200,7 @@ function wkStep1(){const now=performance.now(),dt=Math.min(.1,(now-(WK.last||now
   WK.st="idle";if(WK.cd>=4){WK.cd=0;(WK.pz||(WK.pz=[])).push({c,a:0});(WK.fx||(WK.fx=[])).push(high?{zap:1,x:WK.x+WK.dir*12,y:wkFloor(WK.x)-28,x2:q.x,y2:q.y,l:.35}:{x:q.x,y:q.y,l:.3});WK.t=null}return}
  if(W.k==="glitch"){const q=cvCenter(c),dir=WK.dir,tx=q.x-dir*22,ty=q.y+16;
   if(!WK.air||Math.hypot(tx-WK.x,ty-WK.y)>6){const fx=WK.fx||(WK.fx=[]);fx.push({x:WK.x,y:WK.y-20,l:.3});WK.x=tx;WK.y=ty;WK.air=true;fx.push({x:tx,y:ty-20,l:.3});WK.cd=0}
-  WK.st="hit";WK.cd+=dt;if(WK.cd>=.8){WK.cd-=.8;const G=E.gl||(E.gl={k:0,p:0}),boost=G.p>0;cvHit(c,boost?1e12:W.dm);if(c.dead){if(boost)G.p--;else if(++G.k>=30){G.k=0;G.p=10;try{toast("GLITCH OVERLOAD: infinite damage for 10 crystals")}catch(_){}}}}return}
+  WK.st="hit";WK.cd+=dt;if(WK.cd>=.8){WK.cd-=.8;const G=window.wkGl(),boost=G.p>0;cvHit(c,boost?1e12:W.dm);if(c.dead){if(boost)G.p--;else if(++G.k>=30){G.k=0;G.p=10;try{toast("GLITCH OVERLOAD: infinite damage for 10 crystals")}catch(_){}}}}return}
  if(W.k==="satan"){const q=cvCenter(c),d=c.x-WK.x;if(WK.ring){WK.st="hit";return}if(d)WK.dir=d>0?1:-1;WK.cd=Math.min(3,WK.cd+dt);
   if(Math.abs(d)>300){WK.st="walk";WK.x+=WK.dir*Math.min(W.sp*dt,Math.abs(d)-300);return}
   WK.st="idle";if(WK.cd>=3)WK.ring={x:q.x,y:q.y,t:0,a:0};return}
@@ -3278,7 +3278,7 @@ midas(tm,w,h,t,k){const s=Math.sin(tm*4)*3;g.strokeStyle="#ffd700";g.lineWidth=3
  wkLine(0,-8,-4+s,4,-7+s,13);wkLine(0,-8,4-s,4,3-s,14);wkLine(0,-8,1,-23);wkLine(1,-20,-9,-12+s);wkLine(1,-20,11+k*7,-17-(h?t*8:0));
  g.beginPath();g.arc(2,-31,7,0,7);g.stroke();wkLine(-4,-37,-4,-44,0,-40,3,-46,6,-40,10,-44,9,-37);g.shadowBlur=0;wkDot(5,-32,1.6,"#fff");
  for(let i=0;i<4;i++){const a=tm*2+i*1.57;wkDot(Math.cos(a)*19,-18+Math.sin(a)*24,1.8,"#fff3a0")}},
-glitch(tm){const P0=Math.floor(tm*14),rnd=n=>{const v=Math.sin(P0*12.9898+n*78.233)*43758.5453;return v-Math.floor(v)},hot=!!(E.gl&&E.gl.p>0),col="hsl("+Math.floor(rnd(1)*360)+",100%,60%)";
+glitch(tm){const P0=Math.floor(tm*14),rnd=n=>{const v=Math.sin(P0*12.9898+n*78.233)*43758.5453;return v-Math.floor(v)},hot=window.wkGl().p>0,col="hsl("+Math.floor(rnd(1)*360)+",100%,60%)";
  const man=(c,dx,dy)=>{g.save();g.translate(dx,dy);g.strokeStyle=c;g.lineWidth=3;wkLine(0,-16,6,0);wkLine(0,-16,-6,0);wkLine(0,-16,1,-32);wkLine(1,-28,-10,-19);wkLine(1,-28,13,-22-rnd(2)*8);g.beginPath();g.arc(2,-40,7,0,7);g.stroke();g.restore()};
  const j=hot?11:6;g.globalAlpha=.7;man("#ff0055",(rnd(3)-.5)*j,0);man("#00e5ff",(rnd(4)-.5)*j,(rnd(5)-.5)*4);g.globalAlpha=1;man(col,rnd(6)>.85?(rnd(7)-.5)*16:0,0);
  for(let i=0;i<(hot?14:7);i++){g.fillStyle=["#ff0055","#00e5ff","#fff","#39ff14",col][Math.floor(rnd(10+i)*5)];g.fillRect(-24+rnd(30+i)*44,-52+rnd(50+i)*52,3+rnd(70+i)*14,1+rnd(90+i)*4)}
@@ -15435,7 +15435,7 @@ try{if(localStorage.getItem("rngDmdOpen")==="1")show(true)}catch(_){}}
 setInterval(()=>{try{const Q=dmdList(),now=Date.now();for(let j=0;j<5;j++){const q=Q[j];if(!q.i){if(now>=q.cd){Q[j]=dmdPick();save()}}else if(q.i==="g"){if(window.inSprout&&window.inSprout())dmdAdd("g",1,j);else q.p=0}}document.querySelectorAll(".dmdq").forEach(x=>x.innerHTML=dmdHtml())}catch(_){}},1000);
 /* ===== WORKER BOX: bought with diamonds, up to 10 at once. Rare 85% (Zombie, Skeleton), Ultra rare 15% (Spider, Butterfly) ===== */
 const WKBOX=200;
-window.wkOwned=k=>!!(E.wk&&E.wk[k]>0);
+window.wkOwned=k=>!!(E.wk&&E.wk[k]>0);window.wkGl=()=>E.gl||(E.gl={k:0,p:0});window.wkNum=k=>(E.wk&&E.wk[k])||0;/* the worker code cannot see the save (E) directly */
 const wkTile=(w,extra)=>{const c=document.createElement("div");c.className="it";boxProps(c,w.r);c.style.cssText+=";margin:0;padding:8px 4px;gap:4px;border-width:3px;cursor:default;min-width:0";c.innerHTML=window.wkApi.svg[w.k]+'<div style="font:800 11px system-ui;color:'+RS[w.r].c+';text-shadow:0 1px 2px #000">'+RN[w.r]+'</div><div style="font:800 13px system-ui;color:'+w.col+';text-shadow:0 1px 2px #000">'+w.n+"</div>"+(extra||"");return c};
 const wkBtn=(t,fn,off)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.disabled=!!off;b.style.cssText="margin:3px;padding:7px 14px;border-radius:7px;border:0;background:"+(off?"#444":"#7c3aed")+";color:#fff;font:700 12px system-ui";b.onclick=fn;return b};
 /* physical box in the map (Dimension 1, near the start) */
