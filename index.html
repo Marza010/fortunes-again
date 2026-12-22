@@ -2803,7 +2803,7 @@ const PL=[];// no floating platforms: flat ground only
 let WXC=1,ZC=1,UQ=null,UT=0,BA=0,LPX=0,WT=0;const P={x:120,y:GY,vy:0,vx:0,dir:1,t:0,air:false,f:0},K={l:0,r:0,j:0},cam={x:0,y:0},trail=[],dust=[];
 // Teleport button: menu with the start of the world or the Crystal Cavern entrance
 try{{const tb=$("tpb"),tm_=$("tpm"),go=(x,xm)=>{window.XMAS=!!xm;tm_.classList.remove("show");P.x=x;P.vx=0;P.vy=0;P.air=true;P.y=GY+WORLD.h(x)-4;OX=0;OY=0;cam.x=P.x-VW/2;cam.y=P.y-VH*.6;puff(10,P.x,P.y)};
- tb.onclick=e=>{e.stopPropagation();tm_.classList.toggle("show")};$("tp0").onclick=()=>go(120);$("tp1").onclick=()=>go(26450);window.tpGo=go;$("tpw").onclick=()=>{window.DIM2=false;go(930)};$("tpx").onclick=()=>go(3330,true);$("tps").onclick=()=>{const x=window.sprTp?window.sprTp():null;if(x==null){tm_.classList.remove("show");try{toast("No active sprout right now")}catch(_){}return}go(x)};
+ tb.onclick=e=>{e.stopPropagation();tm_.classList.toggle("show")};$("tp0").onclick=()=>go(120);$("tp1").onclick=()=>go(26450);window.tpGo=go;$("tpw").onclick=()=>{window.DIM2=false;go(1740)};$("tpx").onclick=()=>go(3330,true);$("tps").onclick=()=>{const x=window.sprTp?window.sprTp():null;if(x==null){tm_.classList.remove("show");try{toast("No active sprout right now")}catch(_){}return}go(x)};
  document.addEventListener("pointerdown",e=>{if(tm_.classList.contains("show")&&!tm_.contains(e.target)&&e.target!==tb)tm_.classList.remove("show")})}
 }catch(__e){console.error("[init-guard]",__e)}
 // ---------- WORLD: big night map. Flat ground (no floating platforms), 5 zones, small rivers with bridges, many landmarks ----------
@@ -2860,7 +2860,7 @@ const mk=(t,x,o)=>{o=o||{};o.t=t;o.x=x;o.s=o.s||1;o.k=o.k||0;o.b=bioAt(x);o.w=o.
    if(v===null){const u=c/4,i=Math.floor(u),t=u-i;v=TB[i]*(1-t)+TB[i+1]*t}
    const rw=Math.max(40,w*2),j0=Math.max(0,Math.floor((c-w-rw)/4)),j1=Math.min(TN-1,Math.ceil((c+w+rw)/4));
    for(let i=j0;i<=j1;i++){if(PR[i]||FL[i])continue;const d=Math.abs(i*4-c);if(d<=w){TB[i]=v;FL[i]=1}else TB[i]=v+(TB[i]-v)*sst((d-w)/rw)}}for(let i=OB.length-1;i>=0;i--)if(drop.has(OB[i]))OB.splice(i,1);
-  for(let i=OB.length-1;i>=0;i--){const o=OB[i];if(!o.big&&Math.abs(o.x-970)<68+(HW[o.t]||12)*o.s)OB.splice(i,1)}/* keep the Worker Box spot (x 970) clear of scenery */
+  for(let i=OB.length-1;i>=0;i--){const o=OB[i];if(!o.big&&Math.abs(o.x-1780)<68+(HW[o.t]||12)*o.s)OB.splice(i,1)}/* keep the Worker Box spot (x 1780) clear of scenery */
   // relax the ramps between levelled spots so there are no sudden steps (levelled spots and rivers stay put)
   for(let it=0;it<400;it++)for(let i=1;i<TN-1;i++){if(PR[i]||FL[i])continue;TB[i]=(TB[i-1]+TB[i]*2+TB[i+1])/4}}}
 // ===== CRYSTAL CAVERN terrain: a huge cave with hills, rivers, small bridges, canyons with rope bridges and stone ledges. SOLID ceiling and SOLID walls (see WORLD.wall / WORLD.cap) =====
@@ -3155,7 +3155,7 @@ function wkMoon(){const now=performance.now();HD=null;
  wkStep();CHP.length=0;FTX.length=0}
 function wkStep1(){const now=performance.now(),dt=Math.min(.1,(now-(WK.last||now))/1000);WK.last=now;const W=wkDef();if(!W)return;
  const fly=W.k==="butterfly"||W.k==="spread"||W.k==="ethereal"||W.k==="midas"||W.k==="hacker",sp=W.k==="spider";
- if(WK.x===null){WK.x=(window.DIM2?CV.L0+200:P.x-60)-WKS.indexOf(WK)*55;/* appears next to you */WK.y=wkFloor(WK.x)-60;WK.sw=50+Math.random()*20}
+ if(WK.x===null){WK.x=Math.max(CV.LS+40,(!window.DIM2&&!window.XMAS&&P.x>CV.LS?P.x-60:CV.L0+200)-WKS.indexOf(WK)*55);/* appears at once in the cave: next to you if you are inside, else at the entrance */WK.y=wkFloor(WK.x)-60;WK.sw=50+Math.random()*20}
  if(sp&&WK.j>0){WK.j+=dt/.8;WK.st="jump";if(WK.j>=1){WK.j=0;WK.lv^=1;WK.sw=50+Math.random()*20;WK.empty=0}return}
  const ok=c=>W.k==="poison"?!(WK.pz||[]).some(q=>q.c===c):W.k==="spread"?!(WK.cl||[]).some(q=>q.t===c):sp?(WK.lv?wkRoof(c):wkGround(c)):wkReach(c);
  for(let i=(WK.rk||[]).length-1;i>=0;i--){const r=WK.rk[i];r.p+=dt/r.d;if(r.p>=1){const q=cvCenter(r.c),fx=WK.fx||(WK.fx=[]);if(r.b){CR.filter(t=>{if(t.dead)return false;const u=cvCenter(t);return Math.hypot(u.x-q.x,u.y-q.y)<=500}).forEach(t=>cvHit(t,W.dm));fx.push({x:q.x,y:q.y,l:.7,boom:1})}else{if(!r.c.dead&&CR.includes(r.c))cvHit(r.c,W.dm);fx.push({x:q.x,y:q.y,l:.35,rock:1})}WK.rk.splice(i,1)}}
@@ -15440,7 +15440,7 @@ window.wkOwned=k=>!!(E.wk&&E.wk[k]>0);window.wkGl=()=>E.gl||(E.gl={k:0,p:0});win
 const wkTile=(w,extra)=>{const c=document.createElement("div");c.className="it";boxProps(c,w.r);c.style.cssText+=";margin:0;padding:8px 4px;gap:4px;border-width:3px;cursor:default;min-width:0";c.innerHTML=window.wkApi.svg[w.k]+'<div style="font:800 11px system-ui;color:'+RS[w.r].c+';text-shadow:0 1px 2px #000">'+RN[w.r]+'</div><div style="font:800 13px system-ui;color:'+w.col+';text-shadow:0 1px 2px #000">'+w.n+"</div>"+(extra||"");return c};
 const wkBtn=(t,fn,off)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.disabled=!!off;b.style.cssText="margin:3px;padding:7px 14px;border-radius:7px;border:0;background:"+(off?"#444":"#7c3aed")+";color:#fff;font:700 12px system-ui";b.onclick=fn;return b};
 /* physical box in the map (Dimension 1, near the start) */
-const WBX=970;let wbAuto=false,wbBusy=false;
+const WBX=1780;let wbAuto=false,wbBusy=false;
 const wbRar=()=>{const x=Math.random();return x<.849675?2:x<.979675?3:x<.994675?4:x<.998675?5:x<.999675?6:x<.999875?7:x<.999975?8:x<.999995?9:10};
 const wbGems=()=>(E.it&&E.it.diamond)||0;
 const wbNear=()=>!window.DIM2&&!window.XMAS&&Math.abs(P.x-WBX)<80&&Math.abs(P.y-(GY+WORLD.h(WBX)))<160;
