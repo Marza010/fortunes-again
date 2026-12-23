@@ -3182,13 +3182,19 @@ function wkStep1(){const now=performance.now(),dt=Math.min(.1,(now-(WK.last||now
   const goal=T.length<3&&nx?nx.x:T.length?T.reduce((a,q)=>a+q.x,0)/T.length:null;
   if(goal!==null&&Math.abs(goal-WK.x)>30){const dir=goal>WK.x?1:-1,to=WK.x+dir*W.sp*(T.length?.5:1)*dt;if(T.every(q=>Math.abs(q.x-to)<=360||Math.abs(q.x-to)<Math.abs(q.x-WK.x))){WK.x=to;WK.dir=dir;WK.st="walk"}}
   if(T.length){WK.cd+=dt;if(WK.cd>=.5){WK.cd%=.5;WK.atk=performance.now(),T.forEach(q=>cvHit(q,W.dm))}}else WK.cd=0;return}
- if(!WK.t||WK.t.dead||!CR.includes(WK.t)){if(sp&&WK.sw<=0){WK.j=.001;WK.t=null;return}WK.t=null;let bd=1e9;for(const c of CR){if(c.dead||!ok(c))continue;const q=fly?cvCenter(c):null,d=(fly?Math.hypot(q.x-WK.x,q.y-WK.y):Math.abs(c.x-WK.x))+(WKS.some(z=>z!==WK&&z.t===c)?1e6:0);if(d<bd){bd=d;WK.t=c}}WK.cd=0}
+ /* target = the NEAREST crystal. While not attacking yet (walking / waiting, golem always) it switches if another one gets clearly nearer; a crystal another worker is on only counts as a bit farther */
+ {const dOf=c=>{const q=fly?cvCenter(c):null;return(fly?Math.hypot(q.x-WK.x,q.y-WK.y):Math.abs(c.x-WK.x))+(WKS.some(z=>z!==WK&&z.t===c)?60:0)};
+  const lost=!WK.t||WK.t.dead||!CR.includes(WK.t);
+  if(lost&&sp&&WK.sw<=0){WK.j=.001;WK.t=null;return}
+  if(lost||WK.st!=="hit"){let best=null,bd=1e9;for(const c of CR){if(c.dead||!ok(c))continue;const d=dOf(c);if(d<bd){bd=d;best=c}}
+   if(lost){WK.t=best;WK.cd=W.k==="golem"||W.k==="bomber"||W.k==="ethereal"||W.k==="satan"||W.k==="poison"?WK.cd||0:0}else if(best&&best!==WK.t&&bd<dOf(WK.t)-40)WK.t=best}}
  const c=WK.t;
  if(sp){WK.sw-=dt;WK.empty=c?0:WK.empty+dt;/* change level about once a minute, never while attacking; sooner if nothing is left here */if((WK.empty>8&&CR.some(q=>!q.dead&&(WK.lv?wkGround(q):wkRoof(q))))){WK.j=.001;WK.t=null;return}}
  if(W.k==="golem"){/* never stops walking; one rock every 2 s */
   if(c&&Math.abs(c.x-WK.x)>110)WK.dir=c.x>WK.x?1:-1;else if(!c||Math.random()<dt/6){if(Math.random()<dt/3)WK.dir*=-1}
+  if(c&&(WK.cd>3.5||now-(WK.atk||-1e9)<600))WK.dir=c.x>WK.x?1:-1;
   const nx=Math.max(CV.L0+40,Math.min(CV.X1-40,WK.x+WK.dir*W.sp*dt));if(nx===WK.x)WK.dir*=-1;WK.x=nx;WK.st="walk";
-  WK.cd=Math.min(4,WK.cd+dt);if(c&&WK.cd>=4){WK.cd=0;const q=cvCenter(c),x=WK.x,y=wkFloor(WK.x)-70;WK.atk=performance.now(),(WK.rk||(WK.rk=[])).push({c,x,y,p:0,d:Math.max(.7,Math.min(2.4,Math.hypot(q.x-x,q.y-y)/260))})}return}
+  WK.cd=Math.min(4,WK.cd+dt);if(c&&WK.cd>=4){WK.cd=0;const q=cvCenter(c),x=WK.x+WK.dir*12,y=wkFloor(WK.x)-70;WK.atk=performance.now(),(WK.rk||(WK.rk=[])).push({c,x,y,p:0,d:Math.max(.7,Math.min(2.4,Math.hypot(q.x-x,q.y-y)/260))})}return}
  if(!c){WK.st="idle";return}
  if(W.k==="ethereal"){const q=cvCenter(c);WK.cd=Math.min(10,WK.cd+dt);WK.dir=q.x>WK.x?1:-1;
   let B=WK.bm;if(B&&(B.t!==c))B=WK.bm=null;
@@ -3379,8 +3385,10 @@ for(const[k,a]of Object.entries(A)){
  WKDRAW[k]=(tm,w,h,t,kk)=>{const s=w?Math.sin(tm*11):0;g.save();g.translate(0,w?-Math.abs(s)*2:Math.sin(tm*3));
   if(a.wing){turn(a.wing,-20,0,.45+.55*Math.abs(Math.sin(tm*(w?20:9))));draw(a.body)}
   else if(!a.legF)draw(a.body);
-  else{draw(a.back);turn(a.armB,-30,s*.5);turn(a.legB,-17,-s*.5);turn(a.legF,-17,s*.5);draw(a.body);turn(a.armF,-30,h?-(t||0)*1.5+(kk||0)*.8:-s*.4);
-   if(k==="golem"&&WK.cd>3.5)draw([F(C(18,-48,7),"#8d8781")]);if(k==="bomber"&&WK.cd>9.3)draw([F(C(18,-44,7),"#25252d")])}
+  else{draw(a.back);turn(a.armB,-30,s*.5);turn(a.legB,-17,-s*.5);turn(a.legF,-17,s*.5);draw(a.body);if(k==="golem"){/* rock in hand: wind-up, throw, then a new one grows back */const u=(performance.now()-(WK.atk||-1e9))/1000,up=WK.t&&WK.cd>3.5?Math.min(1,(WK.cd-3.5)/.45):0,ease=x=>x*x*(3-2*x),rest=-s*.4;
+    const ang=u<.15?-2.2+1.3*(u/.15):u<.6?-.9+(rest+.9)*ease((u-.15)/.45):rest+(-2.2-rest)*ease(up),n=u<.6?0:Math.min(1,(u-.6)/.55),z=n?1+2.2*Math.pow(n-1,3)+1.2*Math.pow(n-1,2):0;
+    g.save();g.translate(0,-30);g.rotate(ang);g.translate(0,30);draw(a.armF);if(z>0){wkDot(18,-23,6*z,"#8f8a85");wkDot(16.5,-24.5,2.2*z,"#b8b2ab")}g.restore()}else turn(a.armF,-30,h?-(t||0)*1.5+(kk||0)*.8:-s*.4);
+   if(k==="bomber"&&WK.cd>9.3)draw([F(C(18,-44,7),"#25252d")])}
   g.restore()};
  const svg=l=>(l||[]).map(([d,f,s,w])=>'<path d="'+d+'" fill="'+(f||"none")+'" stroke="'+(s||"none")+'" stroke-width="'+w+'"/>').join("");
  const bg=(wkSvg[k].match(/background:([^;"]+)/)||[])[1]||"#222";
@@ -16341,7 +16349,7 @@ button.pn:active{transform:scale(.94)}
 // ===== LEADERBOARDS (two boards near the start of the map): top 100 players by best normal aura (RNG) and best secret (SRNG). =====
 // There is no central server: every player in the public room broadcasts his own best, everyone merges what he receives and keeps it in this browser (localStorage), and the room host sends the whole table to new players.
 (()=>{
-const KEY="rngLB",MEKEY="rngLBme",BXA=52,BXS=150,MAXE=400,TOP=100;
+const KEY="rngLB",MEKEY="rngLBme",BXA=45,BXS=160,MAXE=400,TOP=100;
 const SIDES=["a","s","ma","ms","ha","hs","hma","hms","e"];/* e = global ENCHANTS board (best enchant by total RNG / odds) *//* ha/hs/hma/hms = HARDCORE boards (real RNG/SRNG, not x250): World 1 auras, World 1 secrets, World 2 (Moon) auras, World 2 (Moon) secrets. a = Auras RNG, s = Secrets SRNG, ma = Moon (Dimension 2) auras RNG, ms = Moon (Dimension 2) secrets SRNG */
 const LB={a:new Map(),s:new Map(),ma:new Map(),ms:new Map(),ha:new Map(),hs:new Map(),hma:new Map(),hms:new Map(),e:new Map()};let me={a:null,s:null,ma:null,ms:null,ha:null,hs:null,hma:null,hms:null,e:null},lastKey="",dirty=0,openSide="a",pnl=null;
 const nk=n=>String(n||"").trim().toLowerCase().slice(0,40);
@@ -16417,7 +16425,7 @@ function open(side){openSide=side;try{lbSelf(0)}catch(e){}render();pnl.classList
 const close=()=>pnl.classList.remove("show");
 document.getElementById("lbx").onclick=close;pnl.onclick=e=>{if(e.target===pnl)close()};
 /* the two Moon boards stand in Dimension 2 (the Moon starts at x 30000) next to the rocket */
-const BXS_=[[BXA,"a","AURAS","#fbbf24"],[BXS,"s","SECRETS","#c084fc"],[30520,"ma","MOON AURAS","#7dd3fc"],[30680,"ms","MOON SECRETS","#a78bfa"],[1220,"ha","HARDCORE\nAURAS","#ff3b3b"],[1320,"hs","HARDCORE\nSECRETS","#ff3b3b"],[30840,"hma","HARDCORE\nMOON AURAS","#ff3b3b"],[31000,"hms","HARDCORE\nMOON SECRETS","#ff3b3b"],[1020,"e","ENCHANTS","#fde047"],[31160,"e","ENCHANTS","#fde047"]];/* global ENCHANTS board: one in World 1 and one in World 2, same table *//* the 4 red HARDCORE boards: World 1 at x 1220 / 1320, World 2 (Moon) next to the other two */
+const BXS_=[[BXA,"a","AURAS","#fbbf24"],[BXS,"s","SECRETS","#c084fc"],[30520,"ma","MOON AURAS","#7dd3fc"],[30680,"ms","MOON SECRETS","#a78bfa"],[920,"ha","HARDCORE\nAURAS","#ff3b3b"],[1030,"hs","HARDCORE\nSECRETS","#ff3b3b"],[30840,"hma","HARDCORE\nMOON AURAS","#ff3b3b"],[31000,"hms","HARDCORE\nMOON SECRETS","#ff3b3b"],[410,"e","ENCHANTS","#fde047"],[31160,"e","ENCHANTS","#fde047"]];/* global ENCHANTS board: one in World 1 and one in World 2, same table *//* the 4 red HARDCORE boards: World 1 at x 920 / 1030, World 2 (Moon) next to the other two */
 const bxOn=bx=>bx<30000||!!window.DIM2,/* Moon boards (x >= 30000) exist only in World 2 */near=bx=>Math.abs(P.x-bx)<90&&Math.abs(P.y-(GY+WORLD.h(bx)))<160,nearest=()=>BXS_.filter(q=>bxOn(q[0])&&near(q[0])).sort((a,b)=>Math.abs(P.x-a[0])-Math.abs(P.x-b[0]))[0];
 addEventListener("keydown",e=>{if(pnl.classList.contains("show")){if(e.key==="Escape")close();e.stopImmediatePropagation();return}
  if((e.key==="e"||e.key==="E")&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){const b=nearest();if(b){open(b[1]);e.stopImmediatePropagation()}}},true);
