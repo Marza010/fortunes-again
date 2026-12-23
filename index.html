@@ -2803,7 +2803,7 @@ const PL=[];// no floating platforms: flat ground only
 let WXC=1,ZC=1,UQ=null,UT=0,BA=0,LPX=0,WT=0;const P={x:120,y:GY,vy:0,vx:0,dir:1,t:0,air:false,f:0},K={l:0,r:0,j:0},cam={x:0,y:0},trail=[],dust=[];
 // Teleport button: menu with the start of the world or the Crystal Cavern entrance
 try{{const tb=$("tpb"),tm_=$("tpm"),go=(x,xm)=>{window.XMAS=!!xm;tm_.classList.remove("show");P.x=x;P.vx=0;P.vy=0;P.air=true;P.y=GY+WORLD.h(x)-4;OX=0;OY=0;cam.x=P.x-VW/2;cam.y=P.y-VH*.6;puff(10,P.x,P.y)};
- tb.onclick=e=>{e.stopPropagation();tm_.classList.toggle("show")};$("tp0").onclick=()=>go(120);$("tp1").onclick=()=>go(26450);window.tpGo=go;$("tpw").onclick=()=>{window.DIM2=false;go(1740)};$("tpx").onclick=()=>go(3330,true);$("tps").onclick=()=>{const x=window.sprTp?window.sprTp():null;if(x==null){tm_.classList.remove("show");try{toast("No active sprout right now")}catch(_){}return}go(x)};
+ tb.onclick=e=>{e.stopPropagation();tm_.classList.toggle("show")};$("tp0").onclick=()=>go(120);$("tp1").onclick=()=>go(26450);window.tpGo=go;$("tpw").onclick=()=>{window.DIM2=false;go(2320)};$("tpx").onclick=()=>go(3330,true);$("tps").onclick=()=>{const x=window.sprTp?window.sprTp():null;if(x==null){tm_.classList.remove("show");try{toast("No active sprout right now")}catch(_){}return}go(x)};
  document.addEventListener("pointerdown",e=>{if(tm_.classList.contains("show")&&!tm_.contains(e.target)&&e.target!==tb)tm_.classList.remove("show")})}
 }catch(__e){console.error("[init-guard]",__e)}
 // ---------- WORLD: big night map. Flat ground (no floating platforms), 5 zones, small rivers with bridges, many landmarks ----------
@@ -2860,7 +2860,7 @@ const mk=(t,x,o)=>{o=o||{};o.t=t;o.x=x;o.s=o.s||1;o.k=o.k||0;o.b=bioAt(x);o.w=o.
    if(v===null){const u=c/4,i=Math.floor(u),t=u-i;v=TB[i]*(1-t)+TB[i+1]*t}
    const rw=Math.max(40,w*2),j0=Math.max(0,Math.floor((c-w-rw)/4)),j1=Math.min(TN-1,Math.ceil((c+w+rw)/4));
    for(let i=j0;i<=j1;i++){if(PR[i]||FL[i])continue;const d=Math.abs(i*4-c);if(d<=w){TB[i]=v;FL[i]=1}else TB[i]=v+(TB[i]-v)*sst((d-w)/rw)}}for(let i=OB.length-1;i>=0;i--)if(drop.has(OB[i]))OB.splice(i,1);
-  for(let i=OB.length-1;i>=0;i--){const o=OB[i];if(!o.big&&Math.abs(o.x-1780)<68+(HW[o.t]||12)*o.s)OB.splice(i,1)}/* keep the Worker Box spot (x 1780) clear of scenery */
+  for(let i=OB.length-1;i>=0;i--){const o=OB[i];if(!o.big&&Math.abs(o.x-2360)<68+(HW[o.t]||12)*o.s)OB.splice(i,1)}/* keep the Worker Box spot (x 2360) clear of scenery */
   // relax the ramps between levelled spots so there are no sudden steps (levelled spots and rivers stay put)
   for(let it=0;it<400;it++)for(let i=1;i<TN-1;i++){if(PR[i]||FL[i])continue;TB[i]=(TB[i-1]+TB[i]*2+TB[i+1])/4}}}
 // ===== CRYSTAL CAVERN terrain: a huge cave with hills, rivers, small bridges, canyons with rope bridges and stone ledges. SOLID ceiling and SOLID walls (see WORLD.wall / WORLD.cap) =====
@@ -3165,7 +3165,7 @@ function wkStep1(){const now=performance.now(),dt=Math.min(.1,(now-(WK.last||now
   if(WK.ct>=10){WK.ct=0;for(let n=0;n<4;n++){let best=null,bd=1e9;for(const c of CR){if(c.dead||c===WK.t||C.some(q=>q.t===c))continue;const u=cvCenter(c),d=Math.hypot(u.x-WK.x,u.y-WK.y);if(d<bd){bd=d;best=c}}if(!best)break;C.push({t:best,x:WK.x,y:WK.y,cd:0,dir:1});fx.push({x:WK.x,y:WK.y-20,l:.3})}}
   for(let i=C.length-1;i>=0;i--){const q=C[i];if(q.t.dead||!CR.includes(q.t)){fx.push({x:q.x,y:q.y-20,l:.3});C.splice(i,1);continue}
    const u=cvCenter(q.t);if(Math.abs(u.x-q.x)>1)q.dir=u.x>q.x?1:-1;const dx=u.x-q.dir*24-q.x,dy=u.y+10-q.y,d=Math.hypot(dx,dy);
-   if(d>3){const m=Math.min(1,W.sp*dt/d);q.x+=dx*m;q.y+=dy*m}else{q.cd+=dt;if(q.cd>=2){q.cd-=2;cvHit(q.t,W.dm)}}}}
+   if(d>3){const m=Math.min(1,W.sp*dt/d);q.x+=dx*m;q.y+=dy*m}else{q.cd+=dt;if(q.cd>=2){q.cd-=2;WK.atk=performance.now(),cvHit(q.t,W.dm)}}}}
  if(W.k==="poison"){const Z=WK.pz||(WK.pz=[]);for(let i=Z.length-1;i>=0;i--){const q=Z[i];if(q.c.dead||!CR.includes(q.c)){Z.splice(i,1);continue}q.a+=dt;if(q.a>=2){q.a-=2;cvHit(q.c,W.dm)}}}
  if(W.k==="satan"){const O=WK.ring;
   if(O){O.t+=dt;O.a+=dt;while(O.a>=.4){O.a-=.4;for(const q of CR){if(q.dead)continue;const u=cvCenter(q);if(Math.hypot(u.x-O.x,u.y-O.y)<=250)cvHit(q,W.dm)}}if(O.t>=10){WK.ring=null;WK.cd=0}}
@@ -3181,47 +3181,47 @@ function wkStep1(){const now=performance.now(),dt=Math.min(.1,(now-(WK.last||now
   WK.st=T.length?"hit":"idle";
   const goal=T.length<3&&nx?nx.x:T.length?T.reduce((a,q)=>a+q.x,0)/T.length:null;
   if(goal!==null&&Math.abs(goal-WK.x)>30){const dir=goal>WK.x?1:-1,to=WK.x+dir*W.sp*(T.length?.5:1)*dt;if(T.every(q=>Math.abs(q.x-to)<=360||Math.abs(q.x-to)<Math.abs(q.x-WK.x))){WK.x=to;WK.dir=dir;WK.st="walk"}}
-  if(T.length){WK.cd+=dt;if(WK.cd>=.5){WK.cd%=.5;T.forEach(q=>cvHit(q,W.dm))}}else WK.cd=0;return}
+  if(T.length){WK.cd+=dt;if(WK.cd>=.5){WK.cd%=.5;WK.atk=performance.now(),T.forEach(q=>cvHit(q,W.dm))}}else WK.cd=0;return}
  if(!WK.t||WK.t.dead||!CR.includes(WK.t)){if(sp&&WK.sw<=0){WK.j=.001;WK.t=null;return}WK.t=null;let bd=1e9;for(const c of CR){if(c.dead||!ok(c))continue;const q=fly?cvCenter(c):null,d=(fly?Math.hypot(q.x-WK.x,q.y-WK.y):Math.abs(c.x-WK.x))+(WKS.some(z=>z!==WK&&z.t===c)?1e6:0);if(d<bd){bd=d;WK.t=c}}WK.cd=0}
  const c=WK.t;
  if(sp){WK.sw-=dt;WK.empty=c?0:WK.empty+dt;/* change level about once a minute, never while attacking; sooner if nothing is left here */if((WK.empty>8&&CR.some(q=>!q.dead&&(WK.lv?wkGround(q):wkRoof(q))))){WK.j=.001;WK.t=null;return}}
  if(W.k==="golem"){/* never stops walking; one rock every 2 s */
   if(c&&Math.abs(c.x-WK.x)>110)WK.dir=c.x>WK.x?1:-1;else if(!c||Math.random()<dt/6){if(Math.random()<dt/3)WK.dir*=-1}
   const nx=Math.max(CV.L0+40,Math.min(CV.X1-40,WK.x+WK.dir*W.sp*dt));if(nx===WK.x)WK.dir*=-1;WK.x=nx;WK.st="walk";
-  WK.cd=Math.min(4,WK.cd+dt);if(c&&WK.cd>=4){WK.cd=0;const q=cvCenter(c),x=WK.x,y=wkFloor(WK.x)-70;(WK.rk||(WK.rk=[])).push({c,x,y,p:0,d:Math.max(.7,Math.min(2.4,Math.hypot(q.x-x,q.y-y)/260))})}return}
+  WK.cd=Math.min(4,WK.cd+dt);if(c&&WK.cd>=4){WK.cd=0;const q=cvCenter(c),x=WK.x,y=wkFloor(WK.x)-70;WK.atk=performance.now(),(WK.rk||(WK.rk=[])).push({c,x,y,p:0,d:Math.max(.7,Math.min(2.4,Math.hypot(q.x-x,q.y-y)/260))})}return}
  if(!c){WK.st="idle";return}
  if(W.k==="ethereal"){const q=cvCenter(c);WK.cd=Math.min(10,WK.cd+dt);WK.dir=q.x>WK.x?1:-1;
   let B=WK.bm;if(B&&(B.t!==c))B=WK.bm=null;
-  if(B){WK.st="hit";B.a+=dt;while(B.n<10&&B.a>=B.n*.1){B.n++;cvHit(c,W.dm);if(c.dead)break}if(B.a>=1||c.dead)WK.bm=null;return}
+  if(B){WK.st="hit";B.a+=dt;while(B.n<10&&B.a>=B.n*.1){B.n++;WK.atk=performance.now(),cvHit(c,W.dm);if(c.dead)break}if(B.a>=1||c.dead)WK.bm=null;return}
   const dx=q.x-WK.dir*150-WK.x,dy=q.y+20-WK.y,d=Math.hypot(dx,dy);
   if(d>8){const m=Math.min(1,W.sp*dt/d);WK.x+=dx*m;WK.y+=dy*m;WK.st="walk";return}
   WK.st="idle";if(WK.cd>=10){WK.cd=0;WK.bm={t:c,a:0,n:0}}return}
  if(W.k==="poison"){WK.cd=Math.min(4,WK.cd+dt);const q=cvCenter(c),high=!wkGround(c),reach=high?120:28,d=c.x-WK.x;if(d)WK.dir=d>0?1:-1;
   if(Math.abs(d)>reach){WK.st="walk";WK.x+=WK.dir*Math.min(W.sp*dt,Math.abs(d)-reach);return}
-  WK.st="idle";if(WK.cd>=4){WK.cd=0;(WK.pz||(WK.pz=[])).push({c,a:0});(WK.fx||(WK.fx=[])).push(high?{zap:1,x:WK.x+WK.dir*12,y:wkFloor(WK.x)-28,x2:q.x,y2:q.y,l:.35}:{x:q.x,y:q.y,l:.3});WK.t=null}return}
+  WK.st="idle";if(WK.cd>=4){WK.cd=0;WK.atk=performance.now(),(WK.pz||(WK.pz=[])).push({c,a:0});(WK.fx||(WK.fx=[])).push(high?{zap:1,x:WK.x+WK.dir*12,y:wkFloor(WK.x)-28,x2:q.x,y2:q.y,l:.35}:{x:q.x,y:q.y,l:.3});WK.t=null}return}
  if(W.k==="glitch"){const q=cvCenter(c),dir=WK.dir,tx=q.x-dir*22,ty=q.y+16;
   if(!WK.air||Math.hypot(tx-WK.x,ty-WK.y)>6){const fx=WK.fx||(WK.fx=[]);fx.push({x:WK.x,y:WK.y-20,l:.3});WK.x=tx;WK.y=ty;WK.air=true;fx.push({x:tx,y:ty-20,l:.3});WK.cd=0}
-  WK.st="hit";WK.cd+=dt;if(WK.cd>=.8){WK.cd-=.8;const G=window.wkGl(),boost=G.p>0;cvHit(c,boost?1e12:W.dm);if(c.dead){if(boost)G.p--;else if(++G.k>=30){G.k=0;G.p=10;try{toast("GLITCH OVERLOAD: infinite damage for 10 crystals")}catch(_){}}}}return}
+  WK.st="hit";WK.cd+=dt;if(WK.cd>=.8){WK.cd-=.8;const G=window.wkGl(),boost=G.p>0;WK.atk=performance.now(),cvHit(c,boost?1e12:W.dm);if(c.dead){if(boost)G.p--;else if(++G.k>=30){G.k=0;G.p=10;try{toast("GLITCH OVERLOAD: infinite damage for 10 crystals")}catch(_){}}}}return}
  if(W.k==="satan"){const q=cvCenter(c),d=c.x-WK.x;if(WK.ring){WK.st="hit";return}if(d)WK.dir=d>0?1:-1;WK.cd=Math.min(3,WK.cd+dt);
   if(Math.abs(d)>300){WK.st="walk";WK.x+=WK.dir*Math.min(W.sp*dt,Math.abs(d)-300);return}
-  WK.st="idle";if(WK.cd>=3)WK.ring={x:q.x,y:q.y,t:0,a:0};return}
+  WK.st="idle";if(WK.cd>=3)WK.atk=performance.now(),WK.ring={x:q.x,y:q.y,t:0,a:0};return}
  if(W.k==="hacker"){if(WK.hc&&WK.hc!==c){WK.hc=null;WK.wait=1}WK.wait=Math.max(0,(WK.wait||0)-dt);
   const q=cvCenter(c);WK.dir=q.x>WK.x?1:-1;const dx=q.x-WK.dir*160-WK.x,dy=q.y-10-WK.y,d=Math.hypot(dx,dy);
   if(d>8){const m=Math.min(1,W.sp*dt/d);WK.x+=dx*m;WK.y+=dy*m;WK.st="walk";return}
   if(WK.wait>0){WK.st="idle";return}
   if(!WK.hc){WK.hc=c;WK.cd=0;if(!c.hk){c.hk=Math.random()<.5?.1:5;cvFt(q.x,q.y-50,"LUCK x"+c.hk,c.hk>1?"#39ff14":"#ff4d5a",90)}}
-  WK.st="hit";WK.cd+=dt;while(WK.cd>=.2&&!c.dead){WK.cd-=.2;cvHit(c,W.dm)}return}
+  WK.st="hit";WK.cd+=dt;while(WK.cd>=.2&&!c.dead){WK.cd-=.2;WK.atk=performance.now(),cvHit(c,W.dm)}return}
  if(W.k==="bomber"){WK.cd=Math.min(10,WK.cd+dt);const d=c.x-WK.x;if(d)WK.dir=d>0?1:-1;
   if(Math.abs(d)>260){WK.st="walk";WK.x+=WK.dir*Math.min(W.sp*dt,Math.abs(d)-260);return}
-  WK.st="hit";if(WK.cd>=10){WK.cd=0;const q=cvCenter(c),x=WK.x,y=wkFloor(x)-55;(WK.rk||(WK.rk=[])).push({c,x,y,b:1,p:0,d:Math.max(.7,Math.min(1.6,Math.hypot(q.x-x,q.y-y)/300))})}return}
+  WK.st="hit";if(WK.cd>=10){WK.cd=0;const q=cvCenter(c),x=WK.x,y=wkFloor(x)-55;WK.atk=performance.now(),(WK.rk||(WK.rk=[])).push({c,x,y,b:1,p:0,d:Math.max(.7,Math.min(1.6,Math.hypot(q.x-x,q.y-y)/300))})}return}
  if(W.k==="assassin"){const q=cvCenter(c),high=!wkGround(c);if(high||WK.air){const tx=high?q.x-WK.dir*22:WK.x,ty=high?q.y+18:wkFloor(WK.x);
    if(!high||!WK.air||Math.hypot(tx-WK.x,ty-WK.y)>6){const fx=WK.fx||(WK.fx=[]);fx.push({x:WK.x,y:(WK.air?WK.y:wkFloor(WK.x))-20,l:.3});
     if(high){WK.dir=q.x>WK.x?1:-1;WK.x=q.x-WK.dir*22;WK.y=q.y+18}else{WK.x=c.x-WK.dir*24;WK.y=wkFloor(WK.x)}WK.air=high;fx.push({x:WK.x,y:WK.y-20,l:.3});WK.cd=0}}
   if(!high){const d=c.x-WK.x;if(d)WK.dir=d>0?1:-1;if(Math.abs(d)>28){WK.st="walk";WK.x+=WK.dir*Math.min(W.sp*dt,Math.abs(d)-28);return}}
-  WK.st="hit";WK.cd+=dt;if(WK.cd>=1){WK.cd-=1;WK.hand^=1;cvHit(c,W.dm)}return}
+  WK.st="hit";WK.cd+=dt;if(WK.cd>=1){WK.cd-=1;WK.hand^=1;WK.atk=performance.now(),cvHit(c,W.dm)}return}
  let dx,dist;if(fly){const q=cvCenter(c);if(Math.abs(q.x-WK.x)>1)WK.dir=q.x>WK.x?1:-1;dx=q.x-WK.dir*24-WK.x;const dy=q.y+10-WK.y;dist=Math.hypot(dx,dy);if(dist>3){const m=Math.min(1,W.sp*dt/dist);WK.x+=dx*m;WK.y+=dy*m;WK.st="walk";return}}
  else{dx=c.x-WK.x;if(dx)WK.dir=dx>0?1:-1;if(Math.abs(dx)>28){WK.st="walk";WK.x+=WK.dir*Math.min(W.sp*dt,Math.abs(dx)-28);return}}
- WK.st="hit";WK.cd+=dt;if(WK.cd>=2){WK.cd-=2;if(W.k==="midas")c.md=1;cvHit(c,W.dm)}}
+ WK.st="hit";WK.cd+=dt;if(WK.cd>=2){WK.cd-=2;WK.atk=performance.now();if(W.k==="midas")c.md=1;cvHit(c,W.dm)}}
 const wkLine=(...p)=>{g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
 const wkDot=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 /* each worker: origin at the feet (body for the butterfly), facing right. w: moving, h: attacking, t: 0..1 wind-up, k: 0..1 strike */
@@ -3316,7 +3316,7 @@ function wkDraw1(tm){const W=wkDef();if(!W||WK.x===null)return;const fly=W.k==="
   g.save();g.lineCap="round";for(const[col,lw]of[["#0b1f5c",7],["#2f6bff",3.5]]){g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo(mx,my,bx,by);g.stroke()}
   for(let j=0;j<3;j++){const u=1-((tm*1.6+j/3)%1),v=1-u;wkDot(v*v*ax+2*v*u*mx+u*u*bx,v*v*ay+2*v*u*my+u*u*by,3,"#a8d4ff")}wkDot(bx,by,6,"#0b1f5c");g.restore()});
  const h=WK.st==="hit",c=WK.cd/2,t=h&&c>.5&&c<.85?(c-.5)/.35:0,k=h?(c>=.85?(c-.85)/.15:c<.2&&c>0?1-c/.2:0):0;
- g.save();g.translate(x,y);{const z=W.k==="golem"?1.5:1;g.scale(WK.dir*z,flip*z)}g.lineWidth=3;g.lineCap="round";g.lineJoin="round";WKDRAW[W.k](tm,WK.st==="walk",h,t,k);g.restore()}
+ g.save();g.translate(x,y);{const z=W.k==="golem"?1.5:1;g.scale(WK.dir*z,flip*z)}g.lineWidth=3;g.lineCap="round";g.lineJoin="round";{/* attack animation, the same for every worker: lunge forward and a slash in its colour */const u=(performance.now()-(WK.atk||-1e9))/350;if(u>=0&&u<1){const p=Math.sin(u*Math.PI);g.save();g.globalAlpha=1-u;g.strokeStyle=W.col;g.lineWidth=4;g.beginPath();g.arc(8,-24,18+u*16,-1.1,1.1);g.stroke();g.restore();g.translate(p*10,0);g.rotate(p*.22)}}WKDRAW[W.k](tm,WK.st==="walk",h,t,k);g.restore()}
 const wkAn=(type,values,dur)=>'<animateTransform attributeName="transform" type="'+type+'" values="'+values+'" dur="'+dur+'" repeatCount="indefinite"/>';
 const wkCard=(bg,body)=>'<svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="background:'+bg+';border-radius:8px">'+body+'</svg>';
 const wkSvg={
@@ -15440,7 +15440,7 @@ window.wkOwned=k=>!!(E.wk&&E.wk[k]>0);window.wkGl=()=>E.gl||(E.gl={k:0,p:0});win
 const wkTile=(w,extra)=>{const c=document.createElement("div");c.className="it";boxProps(c,w.r);c.style.cssText+=";margin:0;padding:8px 4px;gap:4px;border-width:3px;cursor:default;min-width:0";c.innerHTML=window.wkApi.svg[w.k]+'<div style="font:800 11px system-ui;color:'+RS[w.r].c+';text-shadow:0 1px 2px #000">'+RN[w.r]+'</div><div style="font:800 13px system-ui;color:'+w.col+';text-shadow:0 1px 2px #000">'+w.n+"</div>"+(extra||"");return c};
 const wkBtn=(t,fn,off)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.disabled=!!off;b.style.cssText="margin:3px;padding:7px 14px;border-radius:7px;border:0;background:"+(off?"#444":"#7c3aed")+";color:#fff;font:700 12px system-ui";b.onclick=fn;return b};
 /* physical box in the map (Dimension 1, near the start) */
-const WBX=1780;let wbAuto=false,wbBusy=false;
+const WBX=2360;let wbAuto=false,wbBusy=false;
 const wbRar=()=>{const x=Math.random();return x<.849675?2:x<.979675?3:x<.994675?4:x<.998675?5:x<.999675?6:x<.999875?7:x<.999975?8:x<.999995?9:10};
 const wbGems=()=>(E.it&&E.it.diamond)||0;
 const wbNear=()=>!window.DIM2&&!window.XMAS&&Math.abs(P.x-WBX)<80&&Math.abs(P.y-(GY+WORLD.h(WBX)))<160;
