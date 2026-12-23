@@ -15477,7 +15477,12 @@ function wkOpen(n){const cost=WKBOX*n;if(wbBusy)return;if(wbGems()<cost){wbAuto=
   const next=()=>{if(done)return;done=true;clearTimeout(t);add(x);i++;i<n?one():end()};
   skip=null;if(!x.isNew){hint.textContent="Tap to skip";skip=next}
   t=setTimeout(()=>{stage.textContent="";const c=wkTile(x.w);c.style.width="140px";c.style.animation="wbPop .45s ease-out";if(x.isNew)stage.appendChild(wbEl("NEW WORKER!","color:#ffe45a;font-size:20px"));stage.appendChild(c);if(x.isNew)hint.textContent="First time: it cannot be skipped";t=setTimeout(next,3500)},1500)};
- one()}
+ /* several boxes: all on screen together, opening in a cascade 0.1 s apart */
+ const all=()=>{head.textContent=n+" Worker Boxes";stage.style.display="none";
+  const cells=got.map(()=>{const b=wbEl("\u{1F4E6}","width:72px;min-height:90px;display:flex;align-items:center;justify-content:center;font-size:44px;animation:wbShake .5s linear infinite");row.appendChild(b);return b});
+  const show=k=>{const x=got[k],c=wkTile(x.w);c.style.width="72px";c.style.animation="wbPop .1s ease-out";c.querySelector("svg").setAttribute("width","48");c.querySelector("svg").setAttribute("height","48");if(x.isNew)c.appendChild(wbEl("NEW!","color:#ffe45a;font-size:12px"));cells[k].replaceWith(c);if(k<n-1)t=setTimeout(()=>show(k+1),100);else end()};
+  t=setTimeout(()=>show(0),1500)};
+ n>1?all():one()}
 {const d0=WORLD.draw;WORLD.draw=tm=>{d0(tm);const n=wbNear(),want=n&&!wbM&&!wbBusy?"block":"none";if(wbAsk.style.display!==want)wbAsk.style.display=want;if(!n&&wbM)wbClose();
  if(window.DIM2||window.XMAS)return;const x=WBX-cam.x,y=GY+WORLD.h(WBX)-cam.y;if(x<-90||x>VW+90)return;
  const P2=(d,f,w)=>{const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}g.strokeStyle="#1b1630";g.lineWidth=w||3;g.stroke(p)},G=(y0,y1,a,b)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
