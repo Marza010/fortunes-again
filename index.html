@@ -12851,14 +12851,14 @@ if(eq&&eq.v>=0&&vname(eq.v)==="evil")zt=1.55;// EVIL: the player is also x1.55 b
  try{mpDraw(tm)}catch(_){}
  if(!window.POTATO)try{enOrb(0)}catch(_){}
  {const q=eq&&SEC[eq.k-A.length],bn=!!q&&q.n==="evil bnuy";if(bn&&(!P.air||EGGY==null))EGGY=P.y;/* evil bnuy: the egg stays on the real ground, you stand on top of it */EBS+=((bn?EBH:0)-EBS)*.12;if(Math.abs(EBS-(bn?EBH:0))<.4)EBS=bn?EBH:0;SERFL=EBS;zonkSnd(!!q&&q.n==="ZONK")}P.y-=SERFL;// SERENDIPITY floats
- drawActor(tm);
+ window.fwMask?fwMask(()=>drawActor(tm)):drawActor(tm);
  if(!window.POTATO)try{enOrb(1)}catch(_){}
  try{clvDraw()}catch(_){}
 
  WORLD.front(tm);
  try{window.rainWorld&&window.rainWorld()}catch(_){}
 if(!window.POTATO) dust.forEach(d=>{g.fillStyle=`rgba(240,230,200,${d.l/30})`;g.beginPath();g.arc(d.x-cam.x,d.y-cam.y-2,2+(22-d.l)*.15,0,7);g.fill()});
- drawTag(tm,null);P.y+=SERFL;
+ window.fwMask?fwMask(()=>drawTag(tm,null)):drawTag(tm,null);P.y+=SERFL;
 }
 // GRIEF: the castle is a huge background; it is drawn FIRST for everybody, so it never covers other players (their body, aura and name tag are drawn on top)
 function griefBack(tm){try{const dm=durMul(eq?eq.v:-1);DMc=dm;const sx=P.x-cam.x,sy=P.y-cam.y;g.save();g.translate(0,-FL*ZC);g.save();g.translate(sx,sy);g.scale(ZC*WXC,ZC);g.translate(-sx,-sy);leanSh(0,sy);AFX(()=>fxBack(tm));g.restore();g.restore()}catch(e){}finally{DMc=1}}
@@ -12896,7 +12896,7 @@ function drawTag(tm,rm){
 let RTV=null;
 const RT_COL=[null,"#2fd84a","#ffd426","#ff2d2d"];
 const rollY=hp=>hp.y-(wideTag()?22:0)-(eq&&secName()==="Guardian"?24:eq&&(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0)+(eq?(eq.v>=0?-37:-21):0)-(eq&&secName()==="- HYPER -"?10:0)-(eq&&(secName()==="🫩"||(secName()==="Marza"||secName()==="EpicSheep"||secName()==="yeah"))?16:0)-(eq&&eq.hc?16:0)-(eq&&secName()==="EGGIS"?80:0);/* height of the roll counter: the multiplayer name is placed above it */
-function rollTag(tm,nn){const n=nn!=null?nn:RTV!=null?RTV:rolls,t=n>=1e7?6:n>=1e6?5:n>=1e5?4:n>=1e4?3:n>=1e3?2:n>=100?1:0,
+function rollTag(tm,nn){const n=nn!=null?nn:window.FWFAKE!=null?window.FWFAKE:RTV!=null?RTV:rolls,t=n>=1e7?6:n>=1e6?5:n>=1e5?4:n>=1e4?3:n>=1e3?2:n>=100?1:0,
   hp=tagAt(),x=hp.x,y=rollY(hp),txt="Rolls: "+n.toLocaleString("en-US");
  g.save();g.translate(x,y);g.textAlign="center";g.textBaseline="alphabetic";g.font="bold 11px system-ui";g.lineJoin="round";
  const w=g.measureText(txt).width,ol=(c,lw)=>{g.lineWidth=lw;g.strokeStyle=c;g.strokeText(txt,0,0)};
@@ -13667,7 +13667,7 @@ function mpDraw(tm){
   const sx=r.x-cam.x;if((r.d?1:0)!==(window.DIM2?1:0))continue;/* players of the other world (e.g. in the Dimension 1 cave) are not shown */if(sx>-450&&sx<VW+450)list.push(r);
  }
  list.sort((a,b)=>a.y-b.y);
- try{if(eq&&secName()==="GRIEF")griefBack(tm);for(const r of list)mpDrawOne(r,tm,1);window.GRFR=tm}catch(e){}
+ try{if(eq&&secName()==="GRIEF"&&window.FWFAKE==null)griefBack(tm);for(const r of list)mpDrawOne(r,tm,1);window.GRFR=tm}catch(e){}
  for(const r of list)mpDrawOne(r,tm);
 }
 function mpDrawOne(r,tm,pass){
@@ -16561,42 +16561,43 @@ el.style.display="flex";requestAnimationFrame(function(){requestAnimationFrame(f
 el.addEventListener("click",end);el.addEventListener("touchend",end);setTimeout(end,12000)})();
 </script>
 <script>
-/* FAKE WIPE (admin troll): only a layer drawn ON TOP of the game for 10 s. It never reads or writes the save,
-   the inventory, the account or localStorage, so leaving / reloading simply shows everything again. */
+/* FAKE WIPE (admin troll): for 10 s the real game LOOKS like a brand new one (0 rolls, no aura, empty inventory).
+   Nothing is changed: only what is drawn / shown is masked, so the save, inventory and account are never touched
+   and leaving / reloading simply shows everything again. */
 (()=>{let on=false,lastId="";
-const DUR=10000,SPLASH=1300;
-function show(admin){if(on)return false;on=true;
- const end=Date.now()+DUR,o=document.createElement("div");o.id="fwo";
- o.innerHTML='<style>#fwo{position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;font:700 14px Inter,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}'
- +'#fwo .sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000;text-align:center}'
- +'#fwo .sp b{font-size:min(46px,11vw);letter-spacing:4px;color:#8fd3ff}#fwo .sp span{letter-spacing:3px;color:#9aa;font-weight:500}'
- +'#fwo .gm{position:absolute;inset:0;display:none;background:linear-gradient(#10132e,#2b2a5e 70%,#1b1b33)}'
- +'#fwo .top{position:absolute;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;gap:8px}'
- +'#fwo button{border:0;border-radius:12px;background:#0009;color:#fff;font:700 14px system-ui;padding:10px 14px;cursor:pointer}'
- +'#fwo .man{position:absolute;left:50%;top:46%;transform:translateX(-50%);text-align:center}'
- +'#fwo .st{position:absolute;right:14px;bottom:calc(20px + env(safe-area-inset-bottom,0px));font-size:12px;line-height:1.7;text-align:left}'
- +'#fwo .die{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:86px;height:86px;border-radius:50%;font-size:40px;padding:0}'
- +'#fwo .bx{position:absolute;left:16px;right:16px;top:90px;background:#14141ff2;border-radius:16px;padding:18px;display:none;text-align:center}'
- +'#fwo .tt{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);width:max-content;max-width:85%;background:#2d7ff0;border-radius:12px;padding:10px 14px;text-align:center}</style>'
- +'<div class="gm"><div class="top"><button type="button">Stats</button><button type="button" data-f="Index|0 discovered">Index</button><button type="button" data-f="Inventory (0)|Nothing here yet.">Inventory</button></div>'
- +'<div class="man"><div>Rolls: 0</div><svg width="70" height="110" viewBox="0 0 70 110" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><circle cx="35" cy="20" r="14"/><path d="M35 34V70M35 44 14 60M35 44 56 60M35 70 18 104M35 70 52 104"/></svg></div>'
- +'<div class="bx"><b></b><p></p></div><div class="st">\uD83C\uDF40 x1<br>\uD83D\uDD2E x1<br>\u2728 x1<br>\uD83C\uDFB2 x1</div><button type="button" class="die">\uD83C\uDFB2</button><div class="tt"></div></div>'
- +'<div class="sp"><span>Bootleg Fortune\u2019s End:</span><b>A NEW ERA</b><span>(Fortune\u2019s Again)</span></div>';
- const q=c=>o.querySelector(c);q(".tt").textContent="\uD83D\uDEE0 "+admin+" reset your data and account";
- o.addEventListener("click",e=>{const b=e.target.closest("[data-f]"),x=q(".bx");if(!b){x.style.display="none";return}const t=b.dataset.f.split("|");x.querySelector("b").textContent=t[0];x.querySelector("p").textContent=t[1];x.style.display="block"});
- const block=e=>{e.preventDefault();e.stopImmediatePropagation()};addEventListener("keydown",block,true);
- let iv=0,t1=0;
- const stop=()=>{if(!on)return;on=false;clearInterval(iv);clearTimeout(t1);removeEventListener("keydown",block,true);document.removeEventListener("visibilitychange",chk);o.remove();
+const DUR=10000,$f=id=>document.getElementById(id);
+const MASK={hr:"0",ht:"0",hts:"0",hth:"0",hths:"0",xph:"0",ysL:"x1",ysS:"x1",ysV:"x1",ysB:"x1",ysE:"x1",ysP:"0%",ic:""};
+/* draws the local player without aura / name tag (eq is put back at once, in the same frame) */
+window.fwMask=fn=>{if(window.FWFAKE==null)return fn();const k=eq;eq=null;try{return fn()}finally{eq=k}};
+function show(){if(on)return false;on=true;window.FWFAKE=0;
+ const end=Date.now()+DUR,real={},css=document.createElement("style");
+ css.textContent="#inv>*,#enl>*,#enh>*,#xpp{visibility:hidden!important}#inv::before{content:'Nothing here yet.';display:block;padding:12px}";
+ document.head.appendChild(css);
+ ["hud","ip","xp","sp","adm"].forEach(i=>{const e=$f(i);if(e)e.classList.remove("show")});
+ let auto=false;try{if(AR){auto=true;$f("ar").click()}}catch(_){}
+ const mask=()=>{for(const id in MASK){const e=$f(id);if(e&&e.textContent!==MASK[id]){real[id]=e.textContent;e.textContent=MASK[id]}}};
+ /* you can walk around, open Stats / Inventory and tap the die (fake rolls); every other button does nothing */
+ const OK="#c,#touch-move-buttons,#touch-jump-button,#stb,#ib,#bl,#br,#bj";
+ let pop=null,pt=0;
+ const fake=()=>{window.FWFAKE++;if(!pop){pop=document.createElement("div");pop.style.cssText="position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:50;background:#000b;color:#fff;font:800 18px system-ui;padding:14px 22px;border-radius:14px;text-align:center;pointer-events:none";document.body.appendChild(pop)}
+  let n="Common";try{n=D[0]}catch(_){}pop.textContent=n;pop.style.display="block";clearTimeout(pt);pt=setTimeout(()=>pop.style.display="none",700)};
+ const EV=["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","click","dblclick","change","input"];
+ const guard=e=>{const t=e.target&&e.target.closest?e.target:null;if(t&&t.closest(OK))return;if(e.type==="click"&&t&&t.closest("#rb"))fake();e.stopImmediatePropagation();if(e.type==="click")e.preventDefault()};
+ const keys=e=>{if(/^(Arrow|Key[WASD]$)/.test(e.code))return;e.stopImmediatePropagation();e.preventDefault();if(e.type==="keydown"&&!e.repeat&&(e.code==="Space"||e.code==="Enter"))fake()};
+ EV.forEach(n=>addEventListener(n,guard,true));addEventListener("keydown",keys,true);
+ let iv=0;
+ const stop=()=>{if(!on)return;on=false;clearInterval(iv);clearTimeout(pt);if(pop)pop.remove();
+  EV.forEach(n=>removeEventListener(n,guard,true));removeEventListener("keydown",keys,true);document.removeEventListener("visibilitychange",chk);
+  css.remove();window.FWFAKE=null;for(const id in real){const e=$f(id);if(e)e.textContent=real[id]}
+  try{updLite()}catch(_){}try{if(auto&&!AR)$f("ar").click()}catch(_){}
   const m=document.createElement("div");m.textContent="\uD83D\uDE02 Just kidding! All your stuff is back";m.style.cssText="position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2147483647;width:max-content;max-width:85vw;background:#16a34a;color:#fff;font:800 16px system-ui;padding:14px 18px;border-radius:14px;text-align:center;pointer-events:none";document.body.appendChild(m);setTimeout(()=>m.remove(),4000)};
- const chk=()=>{if(Date.now()>=end)stop()};
- document.body.appendChild(o);
- t1=setTimeout(()=>{q(".sp").style.display="none";q(".gm").style.display="block"},SPLASH);
- iv=setInterval(chk,250);document.addEventListener("visibilitychange",chk);return true}
-window.fwTest=admin=>show(admin);
+ const chk=()=>{if(Date.now()>=end)stop();else mask()};
+ mask();iv=setInterval(chk,100);document.addEventListener("visibilitychange",chk);return true}
+window.fwTest=()=>show();
 window.fwRemote=(str,admin,from,myId,send)=>{try{const p=String(str).split("|");if(String(p[1])!==String(myId))return;
  if(p[0]==="\u00a7fwk"){if(window.fwAck)window.fwAck(from);return}
  if(p[0]!=="\u00a7fwp")return;const id=from+":"+p[2];if(id===lastId)return;lastId=id;/* the same command can arrive twice */
- if(show(String(admin||"Admin").slice(0,24))&&send)send({t:"chat",m:"\u00a7fwk|"+from})}catch(e){console.error("[fake-wipe]",e)}};
+ if(show()&&send)send({t:"chat",m:"\u00a7fwk|"+from})}catch(e){console.error("[fake-wipe]",e)}};
 })();
 </script>
 </body>
