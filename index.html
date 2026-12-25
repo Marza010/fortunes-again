@@ -8993,33 +8993,67 @@ function fxDoNotSleep(tm,fr){// DO NOT SLEEP: dark red night, a huge glowing rea
   a[0]=t0;return f.apply(this,arguments)};
  fxFlux=durW(colW(fxFlux));fxBlossom=durW(colW(fxBlossom));fxCata=durW(colW(fxCata));fxElectro=durW(colW(fxElectro));fxSnowstorm=durW(colW(fxSnowstorm));fxRunic=durW(colW(fxRunic));fxSpaceStation=durW(colW(fxSpaceStation));fxLoyalty=(()=>{const f0=fxLoyalty,wr=durW(colW(f0)),rw=durW(f0);return function(){let sv="";try{sv=eq&&eq.v>=0?vname(eq.v):""}catch(e){}return(sv==="shiny"&&/SOLAR/.test(secName()))?rw.apply(this,arguments):wr.apply(this,arguments)}})();fxQyoh=durW(colW(fxQyoh))
 }catch(__e){console.error("[d2-var-wrap]",__e)}}
-function fxHi(tm,fr){// hi: simple but soft aura - light pillar, ripple rings, comet orbs, rising bubbles, sparkles
- const x=P.x-cam.x,y=P.y-cam.y,cy=y-70+Math.sin(performance.now()/1000*1.7)*5,T=Math.PI*2,[c1,c2]=fxCols("hi",tm),
-  dot=(px,py,r,c,a)=>{g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.arc(px,py,r,0,T);g.fill()},
-  oval=(py,rx,ry,c,w,a,a0=0,a1=T)=>{g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,py,rx,ry,0,a0,a1);g.stroke()},
-  star=(px,py,r,c,a)=>{g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.moveTo(px,py-r);g.quadraticCurveTo(px,py,px+r,py);g.quadraticCurveTo(px,py,px,py+r);g.quadraticCurveTo(px,py,px-r,py);g.quadraticCurveTo(px,py,px,py-r);g.fill()},
-  H=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
- g.save();g.lineCap="round";
+let hiSpr=null;
+function hiSprites(c1,c2){// pre-rendered at 256px so the orbs stay sharp; rebuilt only when the colours change
+ const key=c1+"|"+c2;if(hiSpr&&hiSpr.key===key)return hiSpr;
+ const mk=()=>{const c=document.createElement("canvas");c.width=c.height=256;return[c,c.getContext("2d")]},
+  rad=(q,x0,y0,r,stops)=>{const gr=q.createRadialGradient(x0,y0,0,x0,y0,r);stops.forEach(s=>gr.addColorStop(s[0],s[1]));q.fillStyle=gr;q.fillRect(0,0,256,256)},
+  tint=(col,x0,y0,r,stops)=>{const[c,q]=mk();rad(q,x0,y0,r,stops.map(s=>[s[0],"rgba(255,255,255,"+s[1]+")"]));q.globalCompositeOperation="source-in";q.fillStyle=col;q.fillRect(0,0,256,256);return c},
+  glow=tint(c1,128,128,128,[[0,.95],[.3,.55],[.65,.14],[1,0]]),[orb,q]=mk();
+ q.beginPath();q.arc(128,128,120,0,Math.PI*2);q.save();q.clip();q.fillStyle=c2;q.fillRect(0,0,256,256);
+ q.drawImage(tint(c1,108,100,165,[[0,1],[.45,.92],[1,0]]),0,0);
+ rad(q,128,128,121,[[0,"rgba(0,20,60,0)"],[.66,"rgba(0,20,60,0)"],[.93,"rgba(0,20,60,.42)"],[1,"rgba(255,255,255,.55)"]]);
+ rad(q,92,82,88,[[0,"rgba(255,255,255,.98)"],[.3,"rgba(255,255,255,.6)"],[1,"rgba(255,255,255,0)"]]);
+ rad(q,158,222,88,[[0,"rgba(255,255,255,.8)"],[1,"rgba(255,255,255,0)"]]);
+ q.translate(90,66);q.rotate(-.6);const gl=q.createLinearGradient(0,-24,0,24);gl.addColorStop(0,"rgba(255,255,255,1)");gl.addColorStop(1,"rgba(255,255,255,.1)");
+ q.fillStyle=gl;q.beginPath();q.ellipse(0,0,48,24,0,0,Math.PI*2);q.fill();q.restore();
+ q.fillStyle="#ffffff";q.beginPath();q.arc(58,112,9,0,Math.PI*2);q.fill();
+ q.strokeStyle="rgba(255,255,255,.75)";q.lineWidth=3;q.beginPath();q.arc(128,128,118,0,Math.PI*2);q.stroke();
+ return hiSpr={key,glow,orb}}
+function fxHi(tm,fr){// hi: glass orbs with ribbon tails and gyro rings, light pillar, ground circles, glossy title, sparkles
+ const x=P.x-cam.x,y=P.y-cam.y,cy=y-70+Math.sin(performance.now()/1000*1.7)*5,T=Math.PI*2,[c1,c2]=fxCols("hi",tm),S=hiSprites(c1,c2),
+  img=(im,px,py,w,a,h=w)=>{g.globalAlpha=a;g.drawImage(im,px-w/2,py-h/2,w,h)},
+  oval=(px,py,rx,ry,c,w,a,a0=0,a1=T,rot=0)=>{g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(px,py,rx,ry,rot,a0,a1);g.stroke()},
+  star=(px,py,r,c,a)=>{img(S.glow,px,py,r*4,a*.6);g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.moveTo(px,py-r*1.5);g.quadraticCurveTo(px,py,px+r,py);g.quadraticCurveTo(px,py,px,py+r*1.5);g.quadraticCurveTo(px,py,px-r,py);g.quadraticCurveTo(px,py,px,py-r*1.5);g.fill()},
+  H=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)},
+  pos=a=>[x+Math.cos(a)*74,cy+Math.sin(a)*23+Math.cos(a)*12];
+ g.save();g.lineCap="round";g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";
  if(!fr){
-  const halo=g.createRadialGradient(x,cy,0,x,cy,70);halo.addColorStop(0,"rgba(255,255,255,.45)");halo.addColorStop(.45,"rgba(127,212,255,.3)");halo.addColorStop(1,"rgba(127,212,255,0)");
-  g.globalAlpha=.85+.15*Math.sin(tm*2);g.fillStyle=halo;g.fillRect(x-70,cy-70,140,140);
-  const beam=g.createLinearGradient(0,y,0,y-120);beam.addColorStop(0,"rgba(190,235,255,.4)");beam.addColorStop(1,"rgba(190,235,255,0)");
-  g.globalAlpha=1;g.fillStyle=beam;g.beginPath();g.moveTo(x-32,y-2);g.lineTo(x-18,y-120);g.lineTo(x+18,y-120);g.lineTo(x+32,y-2);g.fill();
-  for(let i=0;i<Math.ceil((3)*DMc);i++){const t=(tm/DMc*.45+i/(3*DMc))%1;oval(y-2,18+DMc*34*t,4.5+8*t,c1,2,(1-t)*.8)}
-  oval(y-2,36,9,"#ffffff",2.5,.9,tm*2,tm*2+2);oval(y-2,36,9,c2,2.5,.9,tm*2+Math.PI,tm*2+Math.PI+2)}
- // three big spheres on a tilted orbit, each with a soft tail
- for(let i=0;i<3;i++)for(let k=6;k>=0;k--){const a=tm*1.4+i*T/3-k*.13,sn=Math.sin(a);if((sn>0)!==!!fr)continue;
-  const px=x+Math.cos(a)*68,py=cy+sn*20+Math.cos(a)*12,r=(14-k*1.6)*(1+sn*.18);
-  if(k){dot(px,py,r,c1,.3*(1-k/7));continue}
-  dot(px,py,r*1.7,c1,.25);const gr=g.createRadialGradient(px-r*.35,py-r*.4,1,px,py,r);gr.addColorStop(0,"#ffffff");gr.addColorStop(.45,c1);gr.addColorStop(1,c2);dot(px,py,r,gr,1)}
- // huge "hi" above the player
- if(!fr){const ty=y-185+Math.sin(tm*2)*4;g.save();g.translate(x+Math.sin(tm*53)*.8,ty);
-  g.font="bold 120px Arial,'Liberation Sans',Helvetica,sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";g.globalAlpha=1;
-  const tg=g.createLinearGradient(0,-50,0,50);tg.addColorStop(0,"#9fe4ff");tg.addColorStop(.5,"#35b5f5");tg.addColorStop(1,"#0a6fd0");
-  g.shadowColor=c1;g.shadowBlur=24;g.strokeStyle="#ffffff";g.lineWidth=10;g.strokeText("hi",0,0);g.shadowBlur=0;g.fillStyle=tg;g.fillText("hi",0,0);g.restore()}
- // bubbles of light rising, then twinkling four-point sparkles
- for(let i=0;i<Math.ceil((14)*DMc);i++){if((i&1)!==fr)continue;const t=(tm/DMc*(.16+H(i)*.14)+H(i+20))%1,px=x+(H(i+40)-.5)*80+Math.sin(tm*1.5+i)*5;dot(px,y-6-t*100*DMc,1.2+H(i+60)*2.2,i%3?c1:"#ffffff",Math.sin(t*Math.PI)*.9)}
- for(let i=0;i<8;i++){if((i&1)!==fr)continue;const t=tm*.55+H(i+80),n=Math.floor(t),k=Math.sin((t-n)*Math.PI);star(x+(H(i+n*7)-.5)*100,y-12-H(i+n*13+5)*95,2+5*k,i%3?"#ffffff":c1,k)}
+  img(S.glow,x,cy,190,.6+.1*Math.sin(tm*2));
+  for(const[w,a]of[[34,.16],[20,.2],[8,.28]]){const b=g.createLinearGradient(0,y,0,y-140);b.addColorStop(0,"rgba(215,244,255,1)");b.addColorStop(1,"rgba(215,244,255,0)");g.globalAlpha=a;g.fillStyle=b;g.beginPath();g.moveTo(x-w,y-2);g.lineTo(x-w*.55,y-140);g.lineTo(x+w*.55,y-140);g.lineTo(x+w,y-2);g.fill()}
+  img(S.glow,x,y-2,130,.8,36);
+  for(let i=0;i<Math.ceil(3*DMc);i++){const t=(tm/DMc*.45+i/(3*DMc))%1;oval(x,y-2,20+DMc*36*t,5+9*t,c1,2,(1-t)*.8)}
+  oval(x,y-2,44,11,c2,1,.7);oval(x,y-2,31,7.5,"#ffffff",1,.8);
+  for(let i=0;i<4;i++){const a=tm*1.6+i*T/4;oval(x,y-2,38,9.4,i&1?c2:"#ffffff",2.6,.95,a,a+.8)}
+  for(let i=0;i<8;i++){const a=-tm*.9+i*T/8;img(S.orb,x+Math.cos(a)*44,y-2+Math.sin(a)*11,4.5,.95)}}
+ // the three orbiting orbs
+ for(let i=0;i<3;i++){const a=tm*1.4+i*T/3,sn=Math.sin(a),front=sn>0;
+  for(let j=30;j>=1;j--){const a0=a-(j-1)*.048;if((Math.sin(a0)>0)!==!!fr)continue;const f=1-j/31,p=pos(a0),q=pos(a-j*.048);
+   for(const[c,w,al,cap]of[[c1,22*f,.42*f,"butt"],["#ffffff",4*f,.9*f*f,"round"]]){g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=w;g.lineCap=cap;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(p[0],p[1]);g.stroke()}
+   if(j%6===3){const k=(tm*1.3+H(j+i))%1;star(p[0]+(H(j*3+i)-.5)*14,p[1]+k*12,.8+1.8*(1-k),"#ffffff",f*(1-k))}}
+  if(front!==!!fr)continue;
+  g.lineCap="round";
+  const[px,py]=pos(a),r=16*(1+sn*.24),pulse=1+.08*Math.sin(tm*5+i*2),rot=Math.sin(tm*.9+i*2.1)*.7,
+   ring=(a0,a1)=>{oval(px,py,r*1.7,r*.52,c2,3,.85,a0,a1,rot);oval(px,py,r*1.7,r*.52,"#ffffff",1.1,1,a0,a1,rot)},
+   ma=tm*3.2+i*2,moon=()=>{const ex=Math.cos(ma)*r*1.7,ey=Math.sin(ma)*r*.52,mx=px+ex*Math.cos(rot)-ey*Math.sin(rot),my=py+ex*Math.sin(rot)+ey*Math.cos(rot);img(S.glow,mx,my,r,.9);img(S.orb,mx,my,r*.42,1)};
+  img(S.glow,px,py,r*4.6*pulse,.8);
+  ring(Math.PI,T);if(Math.sin(ma)<0)moon();
+  img(S.orb,px,py,r*2*256/240,1);
+  for(let k=0;k<2;k++){const s=tm*(k?-2.6:3.1)+i+k*2;oval(px,py,r*(.72-k*.18),r*(.3+k*.06),"#ffffff",1.2,.55,s,s+2.1,s*.35+k*1.4)}
+  ring(0,Math.PI);if(Math.sin(ma)>=0)moon();
+  star(px-r*.4,py-r*.45,1.6+1.6*Math.max(0,Math.sin(tm*3+i*2)),"#ffffff",.95)}
+ // glossy "hi" above the player
+ if(!fr){const ty=y-185+Math.sin(tm*2)*4;img(S.glow,x,ty,230,.55,150);g.save();g.translate(x+Math.sin(tm*53)*.8,ty);g.globalAlpha=1;
+  g.font="bold 120px Arial,'Liberation Sans',Helvetica,sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";
+  const lin=(a,b,st)=>{const l=g.createLinearGradient(0,a,0,b);st.forEach((c,i)=>l.addColorStop(i/(st.length-1),c));return l};
+  g.strokeStyle="#084f96";g.lineWidth=15;for(let d=6;d>0;d-=2)g.strokeText("hi",0,d);
+  g.shadowColor=c1;g.shadowBlur=28;g.strokeStyle="#ffffff";g.lineWidth=11;g.strokeText("hi",0,0);g.shadowBlur=0;
+  g.fillStyle=lin(-45,48,["#c9f1ff","#35b5f5","#0a6fd0","#2a9be8"]);g.fillText("hi",0,0);
+  g.fillStyle=lin(-48,2,["rgba(255,255,255,.9)","rgba(255,255,255,0)"]);g.fillText("hi",0,0);g.restore();
+  for(let i=0;i<4;i++){const k=Math.max(0,Math.sin(tm*2.3+i*1.7));star(x+[-62,58,-40,66][i],ty+[-35,-42,38,22][i],6*k,"#ffffff",k)}}
+ // rising bubbles and twinkles
+ for(let i=0;i<Math.ceil(16*DMc);i++){if((i&1)!==fr)continue;const t=(tm/DMc*(.16+H(i)*.14)+H(i+20))%1,px=x+(H(i+40)-.5)*90+Math.sin(tm*1.5+i)*5;img(S.orb,px,y-6-t*105*DMc,3+H(i+60)*5,Math.sin(t*Math.PI)*.9)}
+ for(let i=0;i<10;i++){if((i&1)!==fr)continue;const t=tm*.55+H(i+80),n=Math.floor(t),k=Math.sin((t-n)*Math.PI);star(x+(H(i+n*7)-.5)*130,y-12-H(i+n*13+5)*115,1+3.5*k,i%3?"#ffffff":c1,k)}
  g.restore()}
 function fxLaggyDevice(tm,fr){// Mut's Laggy Device: a phone floating and orbiting the player in laggy steps (frozen frames that snap ahead, ghost copies, buffering ring, flickering signal, data packets). Recoloured by the variant (fxCols); a stronger variant (higher multiplier) lags more and the screen shows the variant name
  const x=P.x-cam.x,y=P.y-cam.y,cy=y-40,T=Math.PI*2,[c1,c2]=fxCols("Mut's Laggy Device",tm),
@@ -13785,8 +13819,8 @@ function idxSong(name,vs){idxSongStop();try{const f=songFv(vs>=0?{v:vs}:null,AUR
 const VSPD={"bubblegum":2,"mint":1.4,"candycane":1.7,"rusty":0.75,"toxic":1.1,"sunset":0.9,"sakura":0.85,"mythril":0.95,"epic":1.9,"stormal":0.6,"ocean":1.2,"broken":0.8,"autumn":0.875,"jungle":0.925,"burger":0.8,"magma":1.05,"neon":1.15,"pixel":1.3,"banana":1.5,"aurora":0.825,"vampire":0.85,"lava":0.7,"plasma":1.25,"cyber":1.175,"error":0.925,"sheep":1.67,"shit":0.9,"royal":0.85,"no":0.4,"nebula":1.15,"eclipse":0.775,"bronze":.95,"silver":.95,"amethyst":.95,"sapphire":.95,"emerald":.95,"ruby":.95,"shiny":.9,"midas":1,"chromatic":1.2,"spectral":1.7,"abyssal":.85,"dark":.65,"invisible":1.1,"bygone":.8,"flame":1.2,"overseer":.9,"tidal":1,"nautical":.7,"candy":1.8,"mythic":.9,"evil":.65,"divine":.75,"plot armor":1.35,"pearl":1.1};
 /* BASS BOOST by variant: the song of the aura gets its low frequencies multiplied (low-shelf filter, Web Audio). {SUPER} x1.25, {OMEGA} x1.5, INFINITE x1.75, COLOSSAL x2, {ASTRONOMIC} x2.25, U n i v e r s a l x2.5. The filter is only wired in when a boosted variant plays (needs a running AudioContext, otherwise the song stays as it is). */
 const VBASS={"super":1.25,"omega":1.5,"infinite":1.75,"colossal":2,"astronomic":2.25,"u n i v e r s a l":2.5};
-const ABASS={"hi":1.5,"P E R L I C A":1.5,"her":1.5,"P R I M O R D I A L":1.5,"TON 618":2,"PRISMAGOD":1.5,"{The Honored}":2,"UNOBTAINABLE":1.5},ARATE={"PRISMAGOD":1.1,"D O P A M I N E":1.1};/* ARATE: base speed/pitch of the aura song, it multiplies with the variant speed (PRISMAGOD Shiny = 1.1 x 0.9) *//* base bass of the aura itself: it multiplies with the variant (e.g. P E R L I C A {SUPER} = 1.5 x 1.25) */
-function songBassOf(e){try{if(!e)return 1;const b=ABASS[e.n!==undefined?e.n:auraNm(e.k)]||1,v=(e.v==null||e.v<0||!V[e.v])?1:(VBASS[vname(e.v)]||1);return b*v}catch(_){return 1}}
+const ABASS={"P E R L I C A":1.5,"her":1.5,"P R I M O R D I A L":1.5,"TON 618":2,"PRISMAGOD":1.5,"{The Honored}":2,"UNOBTAINABLE":1.5},ARATE={"PRISMAGOD":1.1,"D O P A M I N E":1.1};/* ARATE: base speed/pitch of the aura song, it multiplies with the variant speed (PRISMAGOD Shiny = 1.1 x 0.9) *//* base bass of the aura itself: it multiplies with the variant (e.g. P E R L I C A {SUPER} = 1.5 x 1.25) */
+function songBassOf(e){try{if(!e)return 1;if((e.n!==undefined?e.n:auraNm(e.k))==="hi")return 1;/* hi: no bass boost, variants included */const b=ABASS[e.n!==undefined?e.n:auraNm(e.k)]||1,v=(e.v==null||e.v<0||!V[e.v])?1:(VBASS[vname(e.v)]||1);return b*v}catch(_){return 1}}
 function songBass(a,m){try{
  /* "bass boosted" meme sound: huge low shelf + sub thump, then a soft-clipping waveshaper (the distorted, crushed, ultra loud bass) and a limiter. The higher the multiplier the heavier it gets: x1.25 = +4 dB bass, x1.5 = +6, x2 = +10, x2.5 = +14, x3.75 = +18 (max), distortion grows with it */
  let n=a._bn;
