@@ -2329,8 +2329,8 @@ function idxRender(){
    if(q&&q.trng){rows.push(["TRNG",!unl&&q.n===":)"?"???":"1 in "+idxN(mv(q.trng))]);rows.push(["SRNG","1 in "+idxN(mv(q.srng))])}else if(q&&q.shop){}else if(q&&q.hs&&q.d2){rows.push(["SRNG","1 in "+idxN(mv(q.srng))])}else if(q&&q.d2){rows.push(["RNG","1 in "+idxN(mv(q.srng))])}else if(q&&q.noroll&&q.n!=="Lol"&&q.n!=="Damned"&&q.n!=="DOND"&&q.n!=="Bootleg DOND")rows.push(["SRNG","1 in "+(vs<0&&q.n==="Skibidinium"?"999.99B":idxN(mv(q.srng)))]);else rows.push(q?["SRNG","1 in "+(q.n==="Lol"?(vs>=0?lolF(nmS(q.srng,vm)):"1Ce"):vs<0&&q.n==="Maximum"?"9.99B":idxN(mv(q.srng)))]:["RNG","1 in "+idxN(mv(val))]);
    if(q)rows.push(["Type",secType(q)]);
    if(vs>=0){rows.push(["Variant",vdn(vs)]);rows.push(["Variant chance",V[vs].n==="Ember"?"1 in "+idxN(V[vs].c)+" (only with the Ember enchant)":V[vs].n==="Snowy"?"1 in "+idxN(V[vs].c)+" (only during Snow)":V[vs].n==="Rainy"?"1 in "+idxN(V[vs].c)+" (only during Rain)":V[vs].n==="Radioactive"?"1 in "+idxN(V[vs].c)+" (only during Nuclear Moon)":V[vs].n==="Bloody"?"1 in "+idxN(V[vs].c)+" (only during Blood Moon)":V[vs].n==="Glitch"?"1 in "+idxN(V[vs].c)+" (only during Glitched Moon)":V[vs].n==="666666666666666"?"1 in "+idxN(V[vs].c)+" (only during the 666666666666666 biome)":V[vs].n==="Blossom"?"1 in "+idxN(V[vs].c)+" (only during Blossom Moon)":V[vs].n==="Cosmic"?"1 in "+idxN(V[vs].c)+" (only during Cosmic Moon)":V[vs].n==="null"?"1 in "+idxN(V[vs].c)+" (only during Null Moon)":V[vs].m<0?"Only from the hourly negative clover rain (one random negative variant each hour, same for everyone)":V[vs].unob?"Unobtainable (admin panel or admin clover only)":V[vs].nr?"Only from the hourly clover":"1 in "+idxN(V[vs].c)]);rows.push(["Multiplier","\u00d7"+idxN(V[vs].m)])}
-   rows.push(["Owned",String(inv.filter(o=>o.k===k&&(vs<0||o.v===vs)).length)]);
-   const inf=document.createElement("div");inf.className="xinf";rows.forEach(([a,b])=>{const r=document.createElement("div"),l=document.createElement("span"),v=document.createElement("b");l.textContent=a;v.textContent=b;r.appendChild(l);r.appendChild(v);inf.appendChild(r)});d.appendChild(inf)}
+   const exOk=!!(window.exElig&&window.exElig(k,vs));rows.push(exOk?["Exist","…"]:["Owned",String(inv.filter(o=>o.k===k&&(vs<0||o.v===vs)).length)]);
+   const inf=document.createElement("div");inf.className="xinf";rows.forEach(([a,b])=>{const r=document.createElement("div"),l=document.createElement("span"),v=document.createElement("b");l.textContent=a;v.textContent=b;r.appendChild(l);r.appendChild(v);inf.appendChild(r)});d.appendChild(inf);if(exOk)window.exFill(inf.lastChild.lastChild,ALLV?{k}:{k,v:vs})}
   const cl=document.createElement("button");cl.type="button";cl.className="xcl";cl.textContent="Close";cl.onclick=()=>{window._xdOpen=false;sel=null;m.style.display="none"};d.appendChild(cl);
   window._xdOpen=true;sel=null;freeCv(m);m.innerHTML="";m.appendChild(d);m.style.display="flex";try{idxSong(auraNm(k),vs)}catch(_){}};
  const fill=(box,list)=>{freeCv(box);box.innerHTML="";list.forEach(([k,val,txt,score])=>{tot++;
@@ -2353,8 +2353,8 @@ function xvInfo(i,unl){const m=$("dt"),q=V[i],rr=q.m<0?18:rar(q.c),d=document.cr
  const rc=document.createElement("div");rc.className="rc";rc.appendChild(rarCanvas(rr));d.appendChild(rc);
  if(unl){const t=document.createElement("div");t.className="tt2";t.appendChild(fit(varCanvas(i,22),270));d.appendChild(t)}else{const z=document.createElement("div");z.className="xq";z.textContent="?";d.appendChild(z)}
  const st=document.createElement("div");st.className="rc";st.appendChild(fit(rarCanvas(rr,"\u2605".repeat(rr+1),18),270));d.appendChild(st);
- {const rows=[["Rarity",RN[rr]],["Chance",xvHow(q)]];if(unl){rows.push(["Multiplier","\u00d7"+idxN(q.m)]);rows.push(["Owned",String(inv.filter(o=>o.v===i).length)])}
-  const inf=document.createElement("div");inf.className="xinf";rows.forEach(([a,b])=>{const r=document.createElement("div"),l=document.createElement("span"),v=document.createElement("b");l.textContent=a;v.textContent=b;r.appendChild(l);r.appendChild(v);inf.appendChild(r)});d.appendChild(inf)}
+ {const rows=[["Rarity",RN[rr]],["Chance",xvHow(q)]];if(unl){rows.push(["Multiplier","\u00d7"+idxN(q.m)]);rows.push(["Exist","…"])}
+  const inf=document.createElement("div");inf.className="xinf";rows.forEach(([a,b])=>{const r=document.createElement("div"),l=document.createElement("span"),v=document.createElement("b");l.textContent=a;v.textContent=b;r.appendChild(l);r.appendChild(v);inf.appendChild(r)});d.appendChild(inf);if(unl)window.exFill&&window.exFill(inf.lastChild.lastChild,{v:i})}
  const cl=document.createElement("button");cl.type="button";cl.className="xcl";cl.textContent="Close";cl.onclick=()=>{window._xdOpen=false;sel=null;m.style.display="none"};d.appendChild(cl);
  window._xdOpen=true;sel=null;freeCv(m);m.innerHTML="";m.appendChild(d);m.style.display="flex"}
 function xvIdx(){const box=$("xvg"),TW=Math.floor((Math.min(440,innerWidth*.96)-24-18)/4)-10,got=new Set();UV.forEach(n=>got.add(String(n).slice(String(n).lastIndexOf("|")+1).toLowerCase()));
@@ -15599,8 +15599,8 @@ function enInfo(d,unl){const m=document.getElementById("dt"),o=d[3],rr=rar(o),q=
  else{const z=document.createElement("div");z.className="xq";z.textContent="?";q.appendChild(z)}
  const st=document.createElement("div");st.className="rc";st.appendChild(fit(rarCanvas(rr,"\u2605".repeat(rr+1),18),270));q.appendChild(st);
  {const rows=[["Rarity",RN[rr]],["Odds",oddsTxt(o)],["Category",enCatOf(d[1])]];
-  if(unl){const ef=desc({n:d[0],line:d[1],s:d[2]});if(ef)rows.push(["Effect",ef]);rows.push(["Owned",String(E.inv.filter(x=>String(x.n).split(" + ").includes(d[0])).length)])}
-  const inf=document.createElement("div");inf.className="xinf";rows.forEach(([a,b])=>{const r=document.createElement("div"),l=document.createElement("span"),v=document.createElement("b");l.textContent=a;v.textContent=b;r.appendChild(l);r.appendChild(v);inf.appendChild(r)});q.appendChild(inf)}
+  if(unl){const ef=desc({n:d[0],line:d[1],s:d[2]});if(ef)rows.push(["Effect",ef]);rows.push(["Exist","…"])}
+  const inf=document.createElement("div");inf.className="xinf";rows.forEach(([a,b])=>{const r=document.createElement("div"),l=document.createElement("span"),v=document.createElement("b");l.textContent=a;v.textContent=b;r.appendChild(l);r.appendChild(v);inf.appendChild(r)});q.appendChild(inf);if(unl)window.exFill&&window.exFill(inf.lastChild.lastChild,{e:d[0]})}
  const cl=document.createElement("button");cl.type="button";cl.className="xcl";cl.textContent="Close";cl.onclick=()=>{window._xdOpen=false;m.style.display="none"};q.appendChild(cl);
  window._xdOpen=true;m.innerHTML="";m.appendChild(q);m.style.display="flex"}
 window.enIdxRender=box=>{box.innerHTML="";const cats=[];D0.forEach(d=>{const c=enCatOf(d[1]);if(!cats.includes(c))cats.push(c)});const solo=c=>D0.filter(d=>enCatOf(d[1])===c).length===1;cats.sort((a,b)=>solo(a)-solo(b));/* single-enchant categories go last */let have=0;
@@ -17012,6 +17012,24 @@ window.fwRemote=(str,admin,from,myId,send)=>{try{const p=String(str).split("|");
  if(p[0]!=="\u00a7fwp")return;const id=from+":"+p[2];if(id===lastId)return;lastId=id;/* the same command can arrive twice */
  if(show()&&send)send({t:"chat",m:"\u00a7fwk|"+from})}catch(e){console.error("[fake-wipe]",e)}};
 })();
+</script>
+<script>
+/* ===== EXIST: how many of an aura / variant / enchant exist in the whole game (read from the Worker) ===== */
+(()=>{try{
+const base=()=>{let u="";try{u=WS_URL}catch(_){}return (u||"wss://fe-multiplayer.bootlegfortunesend.workers.dev").replace(/^ws/,"http").replace(/[?#].*$/,"").replace(/\/+$/,"")};
+const post=async(path,body)=>(await fetch(base()+path,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)})).json();
+/* same 1M+ rule as the serials */
+window.exElig=(k,v)=>{try{const q=k>=A.length?SEC[k-A.length]:null,b=q?q.rng:A[k][1],m=v>=0&&V[v]?V[v].m:1;return snElig({k,v,b,r:nm(b,m),score:q?nmS(q.srng,m):nm(b,m)})}catch(_){return false}};
+window.exFill=(el,query)=>{el.textContent="…";post("/acct/exist",query).then(j=>{el.textContent=j&&j.ok?Number(j.n).toLocaleString("en-US"):"—"}).catch(()=>{el.textContent="—"})};
+/* enchants had no global counter: every legit enchant obtained is reported (kept on the device until the server confirms) */
+const KEY="rngExEn";let busy=false;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(_){return{}}},store=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(_){}};
+const give=window.enGiveAll;
+if(give)window.enGiveAll=function(ds){const legit=!!window.__enLg&&!(ds&&ds.forced),r=give.apply(this,arguments);if(legit&&r&&ds){const o=load();ds.forEach(d=>{o[d[0]]=(o[d[0]]||0)+1});store(o)}return r};
+const flush=async()=>{if(busy||window._noSave)return;const a=window.__dcAuth&&window.__dcAuth();if(!a)return;const o=load(),e={};Object.keys(o).slice(0,100).forEach(n=>{e[n]=Math.min(o[n],1000)});if(!Object.keys(e).length)return;busy=true;
+ try{const j=await post("/acct/enadd",{name:a.name,tok:a.tok,did:window.fxDid?window.fxDid():"",e});if(j&&j.ok){const now=load();for(const n in e){now[n]-=e[n];if(!(now[n]>0))delete now[n]}store(now)}}catch(_){}busy=false};
+setInterval(flush,10000);
+}catch(e){console.error("[exist]",e)}})();
 </script>
 </body>
 </html>
