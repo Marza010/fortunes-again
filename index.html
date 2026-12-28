@@ -14729,7 +14729,7 @@ function icon(x){const b=mk("div",null,"","pointer-events:none;width:100%;displa
  return b}
 // my tradable things for a tab: equipped aura and enchants are left out
 function mine(tab){const out=[],used=(t,ref)=>T.my.filter(x=>x.t===t&&x.ref===ref).length;
- if(tab===0)inv.forEach(o=>{if(o!==eq&&!o.lk&&!used("a",o))out.push({t:"a",ref:o,d:{...o,b:mpFin(o.b),r:mpFin(o.r),score:mpFin(o.score)}})});
+ if(tab===0)inv.forEach(o=>{if(o!==eq&&!used("a",o))/* locked auras can be traded too: they show a lock */out.push({t:"a",ref:o,d:{...o,b:mpFin(o.b),r:mpFin(o.r),score:mpFin(o.score)}})});
  if(tab===1)E.inv.forEach(e=>{if(!E.eq.includes(e.id)&&!e.kp&&!used("e",e.id))out.push({t:"e",ref:e.id,d:(e.n==="Alpha"&&e.s&&e.s.ac>1)?{n:e.n,ac:Math.min(45,e.s.ac)}:{n:e.n}})});
  if(tab===1){const od=e=>{try{return enOdds({n:e.d.n,s:e.d.ac>1?{ac:e.d.ac}:undefined})}catch(_){return 1}};out.sort((a,b)=>od(b)-od(a)||String(a.d.n).localeCompare(String(b.d.n)))}// rarest first
  if(tab===2)E.cl.forEach(c=>{if(!used("c",c.id))out.push({t:"c",ref:c.id,d:{m:c.m,v:c.v,a:c.a,adm:c.adm}})});
@@ -14750,7 +14750,7 @@ function open(r){if(T)return;const box=mk("div",document.body,"","position:fixed
  ["keydown","keyup","pointerdown"].forEach(ev=>box.addEventListener(ev,e=>e.stopPropagation()));
  T={box,id:r.id,name:r.name,my:[],their:[],v:0,tv:0,tab:0,n:30,bad:0,q:"",qty:1,peerMax:OLD_MAX};T.chat=tradeChat();clrOut();clrIn();draw();push()}
 function tiles(list,p,click){const g=mk("div",p,"","display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin:6px 0 10px;min-height:30px");
- list.forEach(x=>{const b=mk("div",g,"","position:relative;background:#ffffff14;border-radius:10px;padding:5px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;"+(click?"cursor:pointer":""));b.appendChild(icon(x));if(x.left>1)mk("b",b,"x"+x.left,"position:absolute;top:2px;right:6px");if(click)b.onclick=()=>click(x)})}
+ list.forEach(x=>{const b=mk("div",g,"","position:relative;background:#ffffff14;border-radius:10px;padding:5px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;"+(click?"cursor:pointer":""));b.appendChild(icon(x));if(x.t==="a"&&x.ref&&x.ref.lk)mk("b",b,"🔒","position:absolute;top:2px;left:6px");if(x.left>1)mk("b",b,"x"+x.left,"position:absolute;top:2px;right:6px");if(click)b.onclick=()=>click(x)})}
 function draw(){const b=T.box,y=b.scrollTop,typing=document.activeElement===T.chat.inp;b.textContent="";
  const h=mk("div",b,"","display:flex;justify-content:space-between;align-items:center");mk("b",h,"🔁 Trading with "+T.name,"font-size:16px");mk("button",h,"✕",BTN).onclick=()=>close(true);
  mk("div",b,"You offer (tap to remove)"+(T.ok?" ✅":""));tiles(stack(T.my),b,x=>{if(T.ok)return;if(x.t==="p"||x.t==="i"){let n=T.tab===3?T.qty:1;for(let i=T.my.length-1;i>=0&&n>0;i--)if(T.my[i].t===x.t&&T.my[i].ref===x.ref){T.my.splice(i,1);n--}}else T.my.splice(T.my.indexOf(x),1);changed()});
