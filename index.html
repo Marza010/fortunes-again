@@ -15913,7 +15913,7 @@ pn.addEventListener("click",ev=>{const a=ev.target.dataset&&ev.target.dataset.a;
  else if(a==="cb5"||a==="cb10"||a==="cb100"){clvUseMany(clvShown().filter(c=>c.a!=="x").slice(0,+a.slice(2)))}
  else if(a==="mi"||a==="mb"){try{localStorage.setItem("rngClvUse",a[1])}catch(_){}}
  else if(a==="cm"){CLVPG+=48;render();return}
- else if(a==="k"){if(E.act){E.cl.push({id:E.cid++,m:E.act.m,v:E.act.v,a:E.act.a,e:E.act.e,adm:E.act.adm,pk:E.act.pk});E.act=null;CLV=null;if(E.cq&&E.cq.length){E.act=E.cq.shift();CLV=E.act}}}
+ else if(a==="k"){if(E.cq){for(const c of E.cq.splice(0))E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,e:c.e,adm:c.adm,pk:c.pk})}if(E.act){E.cl.push({id:E.cid++,m:E.act.m,v:E.act.v,a:E.act.a,e:E.act.e,adm:E.act.adm,pk:E.act.pk});E.act=null;CLV=null}}
  else if(a.slice(0,2)==="qr"){const i=+a.slice(2),c=E.cq&&E.cq[i];if(c){E.cq.splice(i,1);E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,e:c.e,adm:c.adm,pk:c.pk})}}
  else if(a.slice(0,2)==="p:"){potUse(a.slice(2))}
  else if(a==="hc"){if(Date.now()-(E.hc||0)>=HCMS){E.hc=Date.now();const m=window.evm(Math.random()<1/500?1:50+Math.floor(Math.random()*151));{const a=clvAttr();E.cl.push({id:E.cid++,m,v:hcVar(),a});toast("+1 clover x"+abbr(m)+" Fortunate"+(a&&CAT[a]?" ["+CAT[a].n+"]":""))}}}
