@@ -13749,7 +13749,7 @@ label:has(#mpu),label:has(#mpn){display:none!important}
  ["mpn","mpr","mpu","mpm","mpmin"].forEach(id=>["keydown","keyup","keypress"].forEach(ev=>$q(id).addEventListener(ev,e=>e.stopPropagation())));
  b.addEventListener("click",()=>p.classList.toggle("show"));$q("mpx").addEventListener("click",()=>p.classList.remove("show"));
  $q("mpc").addEventListener("click",()=>{if(MP.want||MP.ws){mpLs("rngMPoff","1");mpDisconnect()}else{mpLs("rngMPoff",null);MP.slot=1;MP.fail=0;MP.room="public";mpLs("rngMPpriv",null);MP.url=$q("mpu").value.trim();mpConnect()}});
- const chat=()=>{const i=$q("mpm"),t=i.value.trim();if(t&&MP.id){mpSend({t:"chat",m:t});}i.value=""};
+ const chat=()=>{const i=$q("mpm"),t=i.value.trim();if(t&&MP.id&&t[0]!=="\u00a7"){mpSend({t:"chat",m:t});}i.value=""};
  $q("mpsend").addEventListener("click",chat);$q("mpm").addEventListener("keydown",e=>{if(e.key==="Enter")chat()});
 })();
 }catch(__e){console.error("[init-guard]",__e)}
@@ -13782,7 +13782,7 @@ try{(function(){
  w.innerHTML=`<div class="mpls" id="mpcr"></div><div class="mpls" id="mpcc"></div><div class="mpin"><input id="mpci" maxlength="140" placeholder="Chat…" autocomplete="off"><button id="mpcs">Send</button></div><button id="mpcbt" type="button" title="Open / close chat">💬</button>`;
  document.body.appendChild(w);
  const i=document.getElementById("mpci");["keydown","keyup","keypress"].forEach(ev=>i.addEventListener(ev,e=>e.stopPropagation()));
- const send=()=>{const t=i.value.trim();if(t&&MP.id)mpSend({t:"chat",m:t});i.value=""};
+ const send=()=>{const t=i.value.trim();if(t&&MP.id&&t[0]!=="\u00a7")mpSend({t:"chat",m:t});i.value=""};
  document.getElementById("mpcs").addEventListener("click",send);i.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
  document.getElementById("mpcbt").addEventListener("click",()=>{mpCW.open=!mpCW.open;mpCWSync();if(mpCW.open)setTimeout(()=>{try{i.focus()}catch(e){}},0)});
 })();
@@ -13994,7 +13994,7 @@ function mpMsg(m){
   case"st":if(r)mpApplySt(r,m);break;
   case"eq":if(r){r.en=Array.isArray(m.en)?m.en.slice(0,2):[];r.eq=mpOkEq(m.eq)?{...m.eq}:null;if(r.eq){if(r.eq.hc)r.eq.hc=1;else if(r.eq.e===SN_EP_HC)r.eq.hc=1;else delete r.eq.hc}/* HARDCORE: others see the HARDCORE tag and the right serial epoch (not "old") */r.ut=now}break;
   case"name":if(r){r.name=String(m.name||r.name).slice(0,40);mpUI()}break;
-  case"chat":{if(typeof m.m==="string"&&/^\u00a7fw[pk]\|/.test(m.m)){if(m.id!==MP.id&&window.fwRemote)window.fwRemote(m.m,r&&r.name,m.id,MP.id,mpSend);break}if(typeof m.m==="string"&&/^\u00a7a(wp|xp)\|/.test(m.m)){if(m.id!==MP.id){const p=m.m.split("|");if(String(p[1])===String(MP.id)){if(p[0]==="\u00a7awp"){if(window.admWipeRecv)window.admWipeRecv({id:m.id,to:MP.id,ts:+p[2]||0},r)}else if(window.admXmasRecv)window.admXmasRecv({id:m.id,to:MP.id,op:p[2],n:+p[3],ts:+p[4]||0},r)}}break}if(typeof m.m==="string"&&/^\u00a7lb[br]\|/.test(m.m)){if(m.id!==MP.id&&window.lbRemote)window.lbRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7bio")){if(m.id!==MP.id&&window.bioRemote)window.bioRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprp|")){if(m.id!==MP.id&&window.sprpRemote)window.sprpRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprs")){if(m.id!==MP.id&&window.sprsRemote)window.sprsRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7(enr|fka|fke)\|/.test(m.m)){if(m.id!==MP.id&&window.feedRemote)window.feedRemote(m.m,r);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7trl")){if(m.id!==MP.id&&window.trlRemote)window.trlRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7si[qns]\|/.test(m.m)){if(m.id!==MP.id&&window.snaRemote)window.snaRemote(m.m,m.id);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7spr")){if(m.id!==MP.id&&window.sprRemote)window.sprRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7clv")){if(m.id!==MP.id&&window.clvRemote)window.clvRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7cad")){if(m.id!==MP.id&&window.cadRemote)window.cadRemote(m.m);break}const who=m.id===MP.id?"You":r?r.name:"?",t=String(m.m||"").slice(0,140);mpFeed(who+": "+t);if(r){r.say=t;r.sayT=now+8}break}
+  case"chat":{if(typeof m.m==="string"&&m.m.startsWith("\u00a7gva|")){if(m.id!==MP.id&&window.gvaRemote)window.gvaRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7fw[pk]\|/.test(m.m)){if(m.id!==MP.id&&window.fwRemote)window.fwRemote(m.m,r&&r.name,m.id,MP.id,mpSend);break}if(typeof m.m==="string"&&/^\u00a7a(wp|xp)\|/.test(m.m)){if(m.id!==MP.id){const p=m.m.split("|");if(String(p[1])===String(MP.id)){if(p[0]==="\u00a7awp"){if(window.admWipeRecv)window.admWipeRecv({id:m.id,to:MP.id,ts:+p[2]||0},r)}else if(window.admXmasRecv)window.admXmasRecv({id:m.id,to:MP.id,op:p[2],n:+p[3],ts:+p[4]||0},r)}}break}if(typeof m.m==="string"&&/^\u00a7lb[br]\|/.test(m.m)){if(m.id!==MP.id&&window.lbRemote)window.lbRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7bio")){if(m.id!==MP.id&&window.bioRemote)window.bioRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprp|")){if(m.id!==MP.id&&window.sprpRemote)window.sprpRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprs")){if(m.id!==MP.id&&window.sprsRemote)window.sprsRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7(enr|fka|fke)\|/.test(m.m)){if(m.id!==MP.id&&window.feedRemote)window.feedRemote(m.m,r);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7trl")){if(m.id!==MP.id&&window.trlRemote)window.trlRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7si[qns]\|/.test(m.m)){if(m.id!==MP.id&&window.snaRemote)window.snaRemote(m.m,m.id);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7spr")){if(m.id!==MP.id&&window.sprRemote)window.sprRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7clv")){if(m.id!==MP.id&&window.clvRemote)window.clvRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7cad")){if(m.id!==MP.id&&window.cadRemote)window.cadRemote(m.m);break}const who=m.id===MP.id?"You":r?r.name:"?",t=String(m.m||"").slice(0,140);mpFeed(who+": "+t);if(r){r.say=t;r.sayT=now+8}break}
   case"asfx":mpHearAura(m,r);break;
   case"sng":if(m.id!==MP.id)sngRecv(m);break;
   case"roll":if(r&&mpPubChat()&&mpOkEq({k:m.k,v:m.v,b:0,r:m.r,score:m.score})){let l=null;try{l=mpRareLine(r.name,{k:m.k,v:m.v,r:m.r,score:m.score},+m.n||0)}catch(e){}if(l)mpFeed(l,1)}break;
@@ -15283,6 +15283,39 @@ window.bioRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7bio"||p.l
  const pq=()=>Math.max(1,Math.min(1000,Math.floor(Number(ptn.value)||1))),pd=()=>{const p=POTS.find(z=>z.k===ptk.value);pth.textContent=p?(p.lines?p.lines.map(q=>q[0]).join(" \u00b7 "):p.d)+" \u00b7 you have: "+(E.pot[p.k]||0):""};ptk.onchange=pd;pd();
  C.querySelector(".ptg").onclick=()=>{if(!AM._on||!AM._on())return;const p=POTS.find(z=>z.k===ptk.value);if(!p)return;const n=pq();E.pot[p.k]=(E.pot[p.k]||0)+n;save();try{render()}catch(_){}pd();toast("+"+n+" "+p.n)};
  C.querySelector(".ptga").onclick=()=>{if(!AM._on||!AM._on())return;const n=pq();POTS.forEach(p=>{E.pot[p.k]=(E.pot[p.k]||0)+n});save();try{render()}catch(_){}pd();toast("+"+n+" of every potion")}}
+// admin panel section: Give to everyone (items / potions / clovers, to me + every connected player, with or without notification)
+{const AM=document.getElementById("adm"),C=AM.querySelector(".adc");
+ const IT={perlibox:"Perlibox",lolbox:"Lolbox",coupon:"Gift Coupon",cookie:"Cookie",pack:"Clover Pack",mega:"Mega Clover Pack",lcc:"Light Clover Compressor",sproutseed:"Sprout Seed",egg:"Egg",diamond:"Diamond",aii:"Anti-Interference Index"};
+ C.insertAdjacentHTML("beforeend",'<h4>Give to everyone</h4><div class="adr"><select class="gvt"><option value="i">Item</option><option value="p">Potion</option><option value="c">Clover</option></select><select class="gvk" style="flex:1;min-width:0"></select><input type="number" min="1" max="1000000" value="1" inputmode="numeric" class="gvq" title="How many"></div><div class="adr gvc" style="margin-top:6px;display:none"><input type="text" class="gvm" value="100" inputmode="decimal" title="Clover luck, e.g. 100, 5k, 1e6" style="width:90px"><select class="gvv"></select><select class="gva"></select></div><label><input type="checkbox" class="gvn" checked> Show notification ("EVERYONE GOT ...")</label><label><input type="checkbox" class="gvl"> Legit: counts as obtained normally</label><div class="adr"><button type="button" class="gvs">Give to everyone</button></div>');
+ const g=x=>C.querySelector(x),ty=g(".gvt"),ks=g(".gvk"),qt=g(".gvq"),cr=g(".gvc"),lm=g(".gvm"),vs=g(".gvv"),as=g(".gva");
+ const opt=(el,v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;el.appendChild(o)};
+ opt(vs,"-1","Variant: none");V.forEach((x,i)=>opt(vs,String(i),x.n));
+ as.innerHTML=(g(".csa")||{}).innerHTML||'<option value="">No attribute</option>';
+ const fillK=()=>{ks.innerHTML="";const t=ty.value;if(t==="i")Object.keys(IT).forEach(k=>opt(ks,k,IT[k]));if(t==="p")POTS.forEach(p=>opt(ks,p.k,p.n));ks.style.display=t==="c"?"none":"";cr.style.display=t==="c"?"":"none"};
+ ty.onchange=fillK;fillK();
+ const plural=(n,q)=>(q>1?n+(/x$/i.test(n)?"es":"s"):n).toUpperCase();
+ // checks a gift and adds it to THIS device; returns false if the data is not valid
+ const apply=o=>{const q=o.q;if(!Number.isInteger(q)||q<1||q>1e6)return false;let name="";
+  if(o.t==="i"){if(!Object.prototype.hasOwnProperty.call(IT,o.k))return false;name=IT[o.k];window.adminGiveItem(o.k,q,o.l)}
+  else if(o.t==="p"){const p=POTS.find(z=>z.k===o.k);if(!p||q>1000)return false;name=p.n;E.pot[p.k]=(E.pot[p.k]||0)+q}
+  else if(o.t==="c"){if(q>1000||!(o.m>=1&&isFinite(o.m))||!(Number.isInteger(o.v)&&o.v>=-1&&o.v<V.length))return false;const a=o.a&&CAT[o.a]?o.a:undefined;
+   for(let i=0;i<q;i++)E.cl.push({id:E.cid++,m:o.m,v:o.v,a,adm:o.l?0:1});
+   const vn=o.v>=0?String(V[o.v].d||V[o.v].n).replace(/[{}]/g,"")+" ":"",an=a?CAT[a].n+" ":"";
+   name=an+vn+"Clover";name=plural(name,q)+" x"+abbr(o.m)}
+  else return false;
+  try{save()}catch(_){}try{potHud()}catch(_){}try{clvUi()}catch(_){}try{render()}catch(_){}
+  if(o.note){const txt="EVERYONE GOT "+q+" "+(o.t==="c"?name:plural(name,q));window.clvBan?window.clvBan(txt):toast(txt)}
+  return true};
+ const seen=new Set();
+ window.gvaRemote=str=>{try{const p=String(str).split("|");if(p[0]!=="\u00a7gva"||p.length<10||seen.has(str))return;seen.add(str);
+  apply({t:p[1],k:p[2],q:+p[3],m:+p[4],v:+p[5],a:p[6],note:p[7]==="1",l:p[8]==="1"})}catch(e){console.error("[gva]",e)}};
+ g(".gvs").onclick=()=>{if(!AM._on||!AM._on())return;const t=ty.value,q=Math.max(1,Math.min(t==="i"?1e6:1000,Math.floor(Number(qt.value)||1)));
+  const o={t,k:t==="c"?"":ks.value,q,m:t==="c"?clvPn(lm.value):1,v:t==="c"?+vs.value:-1,a:t==="c"?as.value:"",note:g(".gvn").checked,l:g(".gvl").checked};
+  if(t==="c"&&!(o.m>=1&&isFinite(o.m))){toast("Enter a valid clover luck");return}
+  const online=typeof MP!=="undefined"&&MP.ws&&MP.ws.readyState===1&&MP.id;
+  if(!online){toast("Not connected to multiplayer: nothing was given");return}
+  if(!apply(o)){toast("Invalid gift");return}
+  try{mpSend({t:"chat",m:["\u00a7gva",o.t,o.k,o.q,o.m,o.v,o.a,o.note?1:0,o.l?1:0,Date.now()].join("|")});toast("Given to everyone online ("+(MP.players.size+1)+" players)")}catch(e){toast("Could not send to the others")}}}
 // 2D four-leaf clover with a 3D look (stacked depth layers, shaded leaves, highlights), long slightly crooked stem, NO rotation. Falls slowly from the sky and lands on the ground.
 // size follows the clover's luck; colour + shading follow its variant. Unlike auras, clovers are ALSO coloured by variants that normally only change size / duration (super, endless, tiny, omega...)
 const CH=[];
