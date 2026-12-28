@@ -3171,7 +3171,7 @@ function cvPick(cx,cy,pad){const r=cv.getBoundingClientRect(),k=SC*ZM,wx=cam.x+(
 function cvFt(x,y,txt,col,l){const gap=17/ZM,hw=(String(txt).length*7+10)/ZM/2;
  for(let n=0;n<60;n++){let hit=null;for(const f of FTX){const w=(String(f.txt).length*7+10)/ZM/2;if(Math.abs(f.x-x)<hw+w&&Math.abs(f.y-y)<gap){if(!hit||f.y<hit.y)hit=f}}if(!hit)break;y=hit.y-gap}
  FTX.push({x,y,txt,col,l})}
-function cvHit(c,dmg){const now=performance.now();if(!c||c.dead)return;c.hit=now;c.hp-=dmg||1+((window.achPctC?window.achPctC():0)/100);c.sh=1;{const f=1-c.hp/c.max;cvChips(c,4+Math.round(f*10),f>.6?1:0)}
+function cvHit(c,dmg){const now=performance.now();if(!c||c.dead)return;c.hit=now;c.hp=Math.max(0,c.hp-(dmg||1+((window.achPctC?window.achPctC():0)/100)));c.sh=1;{const f=Math.max(0,Math.min(1,1-c.hp/c.max));cvChips(c,4+Math.round(f*10),f>.6?1:0)}
  if(c.hp<=0){c.dead=now;try{window.qEv&&window.qEv("cry")}catch(_){}try{window.achCry&&window.achCry()}catch(_){}cryMark(c.t);cvChips(c,26,1);const T=CRYT[c.t],r=(window.crystalDrop&&window.crystalDrop(T.luck*(c.md?5:1)*(c.hk||1),T.n))||[],q=cvCenter(c);if(c.t==="christmas"&&window.xmasAdd){window.xmasAdd(250,T.n);r.push({txt:"+250 \u{1F384} Christmas Points",col:"#ff6b6b"})}r.forEach((z,j)=>cvFt(q.x,q.y-34*c.s,z.txt,z.col,110+j*6))}}
 // pointer input: tap = 1 hit, hold still = a hit every 0.4 s; dragging still pans the camera
 function tapDown(cx,cy,id){const now=performance.now();
