@@ -17079,5 +17079,6 @@ const flush=async()=>{if(busy||window._noSave)return;const a=window.__dcAuth&&wi
 setInterval(flush,10000);
 }catch(e){console.error("[exist]",e)}})();
 </script>
+<style>/* landscape: Roll dock raised; stats end at the dock bottom so Roll speed is never cut off */@media(orientation:landscape){html body #bar{bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}html body #bar>#your-stats{top:auto!important;bottom:0!important;transform:none!important}}</style>
 </body>
 </html>
