@@ -17173,7 +17173,7 @@ const BX2=18470,BW=200,BH=226,LH=135,RH=45,IMS={};let off=0,nk="",nl=[],HV=null,
 /* same art and same rarity box as the inventory */
 function icoSrc(b){const k=b.it?"i"+b.it.k:b.tk?"tk":"c"+b.v+"|"+b.m+"|"+b.a;let im=IMS[k];if(!im){let h="";
  if(b.tk)h=window.itIconHtml("rst",64);/* same ticket art as the inventory: one centred hole */
- else try{h=b.it?window.itIconHtml(b.it,64):window.clvIcon(b).replace('width="100%" height="100%"','width="64" height="64"')}catch(_){}
+ else try{h=b.it?window.itIconHtml(b.it.k,64):window.clvIcon(b).replace('width="100%" height="100%"','width="64" height="64"')}catch(_){}
  /* photo icons (Light Clover Compressor, Anti-Interference Index) come as <img>: load the same picture the inventory uses */
  const ph=/^<img\s[^>]*?src="([^"]+)"/.exec(h);if(!ph&&!h.includes("xmlns"))h=h.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
  im=IMS[k]=new Image();im.src=ph?ph[1]:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(h)}return im}
