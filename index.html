@@ -7300,10 +7300,17 @@ function fxHyper(tm,fr){
   g.globalCompositeOperation=LO();
   // coloured glow on the floor and around the body
   glow(x,gy,R*1.3,CL,.5,K);glow(x,y-45,70,CL,.28);
-  // tall light pillar rising behind the player + thin vertical streaks
-  {const h=190,gr=g.createLinearGradient(0,gy,0,gy-h);gr.addColorStop(0,alpha(CB,.85));gr.addColorStop(.5,alpha(CL,.4));gr.addColorStop(1,alpha(CL,0));
-   g.globalAlpha=1;g.fillStyle=gr;g.beginPath();g.moveTo(x-30,gy);g.quadraticCurveTo(x-12+Math.sin(tm*1.4)*6,gy-h*.55,x-9,gy-h);g.lineTo(x+9,gy-h);g.quadraticCurveTo(x+12+Math.sin(tm*1.4+1)*6,gy-h*.55,x+30,gy);g.closePath();g.fill();
-   for(let i=0;i<9;i++){const px=x+(i-4)*9+Math.sin(tm*1.6+i*1.7)*3,hh=70+hs9(i+3)*110+Math.sin(tm*2.2+i*2.1)*14,q=g.createLinearGradient(0,gy,0,gy-hh);q.addColorStop(0,alpha(CB,.9));q.addColorStop(1,alpha(CL,0));g.strokeStyle=q;g.lineWidth=1.4+hs9(i+9)*1.4;g.beginPath();g.moveTo(px,gy);g.lineTo(px+Math.sin(i*3.1)*5,gy-hh);g.stroke()}}
+  // tall light pillar rising behind the player: a soft 3D cylinder of light (rounded base that follows the floor, no flat edge)
+  {const h=190;
+   // nested translucent shells: the base of each one is a half ellipse on the ground and its alpha fades in from zero
+   for(const[w,al]of[[40,.16],[31,.2],[23,.24],[15,.28],[8,.3]]){const ry=w*K*1.25,sw=Math.sin(tm*1.4)*5,
+     gr=g.createLinearGradient(0,gy+ry,0,gy-h);
+     gr.addColorStop(0,alpha(CB,0));gr.addColorStop(.06,alpha(CB,al*.7));gr.addColorStop(.14,alpha(CB,al*1.5));gr.addColorStop(.5,alpha(CL,al*.8));gr.addColorStop(1,alpha(CL,0));
+     g.fillStyle=gr;g.beginPath();g.moveTo(x-w,gy);g.bezierCurveTo(x-w*.55+sw,gy-h*.3,x-w*.3+sw,gy-h*.65,x-w*.3,gy-h);g.lineTo(x+w*.3,gy-h);g.bezierCurveTo(x+w*.3+sw,gy-h*.65,x+w*.55+sw,gy-h*.3,x+w,gy);g.ellipse(x,gy,w,ry,0,0,Math.PI);g.closePath();g.fill()}
+   // bright pool of light where the pillar touches the floor
+   glow(x,gy,58,CB,.75,K);glow(x,gy,26,"#ffffff",.45,K);
+   // streaks start at different depths on the floor ellipse and fade in
+   for(let i=0;i<9;i++){const u=(i-4)/4.6,px=x+u*38+Math.sin(tm*1.6+i*1.7)*3,py=gy+(i%2?1:-1)*Math.sqrt(1-u*u)*38*K,hh=70+hs9(i+3)*110+Math.sin(tm*2.2+i*2.1)*14,q=g.createLinearGradient(0,py,0,py-hh);q.addColorStop(0,alpha(CB,0));q.addColorStop(.18,alpha(CB,.9));q.addColorStop(1,alpha(CL,0));g.strokeStyle=q;g.lineWidth=1.4+hs9(i+9)*1.4;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.sin(i*3.1)*5,py-hh);g.stroke()}}
   // swirling arcs inside the disc
   for(let i=0;i<5;i++){const a0=tm*(.9+i*.22)*(i%2?-1:1)+i*1.3,rr=R*(.3+i*.13);g.globalAlpha=.85;g.strokeStyle=CL;g.lineWidth=2.4;g.beginPath();g.ellipse(x,gy,rr,rr*K,0,a0,a0+1.6+i*.25);g.stroke()}
  }
@@ -7311,6 +7318,8 @@ function fxHyper(tm,fr){
  const from=fr?0:Math.PI;
  // thick glowing rings (outer, main and inner); back halves behind the player, front halves in front
  for(const[rm,w,al]of[[1.36,3,.9],[1,18,.22],[1,8,.6],[1,3,1],[.62,10,.25],[.62,3.4,1]]){g.globalAlpha=al;g.strokeStyle=rm<1||w<4?CB:CL;g.lineWidth=w;g.beginPath();g.ellipse(x,gy,R*rm,R*rm*K,0,from,from+Math.PI);g.stroke()}
+ // rings of light climbing the pillar (back half behind, front half in front: gives the 3D volume)
+ for(let i=0;i<4;i++){const u=(tm*.4+i/4)%1,rr=(46-u*26),yy=gy-u*115;g.globalAlpha=Math.sin(u*Math.PI)*(fr?.55:.9);g.strokeStyle=CB;g.lineWidth=2.6-u*1.4;g.beginPath();g.ellipse(x,yy,rr,rr*K,0,from,from+Math.PI);g.stroke()}
  // dotted ring, all dots the same colour
  {const R2=R*1.2,n=64;g.fillStyle=CB;for(let i=0;i<n;i++){const a=i/n*T+tm*.3,sn=Math.sin(a);if(fr?sn<0:sn>=0)continue;g.globalAlpha=.95;g.beginPath();g.arc(x+Math.cos(a)*R2,gy+sn*R2*K,1.5+(i%4===0?.9:0),0,T);g.fill()}}
  if(fr){
@@ -14692,10 +14701,13 @@ window.hasGrief=()=>E.eq.some(id=>{const e=E.inv.find(x=>x.id===id);return !!e&&
 const enOdds=e=>{const d=D0.find(z=>z[0]===e.n);if(d)return e.n==="Alpha"&&e.s&&e.s.ac>1?Math.min(1e300,Math.pow(d[3],e.s.ac)):d[3];if(!e.ln&&!/ \+ /.test(e.n))return 1;let o=1;String(e.n).split(" + ").forEach(x=>{const q=D0.find(z=>z[0]===x);if(q)o*=q[3]});return o},
  oddsTxt=o=>o<1e6?Math.round(o).toLocaleString("en-US"):abbr(o);
 /* LEADERBOARD hooks: best enchant owned (total RNG = enOdds: merged enchants multiply the odds of every enchant inside), validation of a name, colour */
-/* only SINGLE enchants count: combos (merged, or event packs such as the Christmas ones) are excluded; a merged Alpha counts as one Alpha */
-window.lbEnX=n=>{const d=D0.find(z=>z[0]===n);return d?Math.min(d[3],1.7e308):0};
-window.lbEnBest=()=>{let b=null;for(const e of E.inv){if(!e||typeof e.n!=="string")continue;const x=window.lbEnX(e.n);if(!(x>0))continue;if(!b||x>b.x)b={n:e.n,x}}return b};
-window.lbEnOk=(n,x)=>typeof n==="string"&&window.lbEnX(n)>0&&x===window.lbEnX(n);
+/* every enchant counts, combos included (total odds = product of the odds inside, Alpha xN = Alpha^N); copies obtained from events (ev:1) are excluded */
+window.lbEnX=n=>{if(typeof n!=="string")return 0;const al=/^Alpha x(\d+)$/.exec(n);if(al){const k=+al[1];return k>1&&k<=45?Math.min(1e300,Math.pow(D0.find(z=>z[0]==="Alpha")[3],k)):0}
+ const ps=n.split(" + ");if(ps.length>10||curseCount(ps)>1)return 0;let o=1;for(const p of ps){const d=D0.find(z=>z[0]===p);if(!d)return 0;o*=d[3]}return Math.min(o,1.7e308)};
+window.lbEnBest=()=>{let b=null;for(const e of E.inv){if(!e||e.ev||typeof e.n!=="string")continue;const n=e.n==="Alpha"&&e.s&&e.s.ac>1?"Alpha x"+Math.min(45,e.s.ac):e.n,x=window.lbEnX(n);if(!(x>0))continue;if(!b||x>b.x)b={n,x}}return b};
+window.lbEnOk=(n,x)=>window.lbEnX(n)>0&&x===window.lbEnX(n);
+/* one time: packs already bought in the Christmas Shop are marked as event enchants */
+if(!E.evMig){const PK=["Speed III + Dupe III","Fortune II + Bizarre","Clover I + Clover II + Clover III + Sprout","Wisdom + Replica"];E.inv.forEach(e=>{if(PK.includes(e.n))e.ev=1});E.evMig=1;save()}
 window.lbEnCol=n=>{try{const ps=String(n).split(" + ");return ps.length>1?"#e5e7eb":(ECO[ps[0]]||LC[(D0.find(d=>d[0]===ps[0])||[])[1]]||"#fde68a")}catch(e){return"#fde68a"}};
 // a merged enchant keeps every line it contains
 (()=>{const A=document.getElementById("adm"),sl=A.querySelector(".adens");D0.forEach(d=>{const o=document.createElement("option");o.value=d[0];o.textContent=d[0];sl.appendChild(o)});A.querySelector(".adenall").onclick=()=>{const n=Math.max(1,Math.min(50,parseInt(A.querySelector(".adenq").value)||1));for(let i=0;i<n;i++)D0.forEach(d=>E.inv.push({id:E.id++,n:d[0],line:d[1],s:JSON.parse(JSON.stringify(d[2])),lock:0}));save();render();toast("Given all enchants x"+n)};A.querySelector(".adena").onclick=()=>{const d=D0.find(q=>q[0]===sl.value),n=Math.max(1,Math.min(50,parseInt(A.querySelector(".adenq").value)||1));if(!d)return;try{window.dcAdminEn&&window.dcAdminEn([d])}catch(_){}for(let i=0;i<n;i++)E.inv.push({id:E.id++,n:d[0],line:d[1],s:JSON.parse(JSON.stringify(d[2])),lock:0});save();render();toast("Given "+n+" x "+d[0])};
@@ -14705,8 +14717,8 @@ A.querySelector(".adcclr").onclick=()=>{cb=[];shw()};
 A.querySelector(".adcgive").onclick=()=>{const ds=cb.map(x=>D0.find(q=>q[0]===x)).filter(Boolean);if(ds.length<2){toast("Add at least 2 enchants to the combo");return}try{window.dcAdminEn&&window.dcAdminEn(ds)}catch(_){}const n=Math.max(1,Math.min(50,parseInt(A.querySelector(".adenq").value)||1));for(let i=0;i<n;i++){let st={};ds.forEach(d=>{st=merge(st,JSON.parse(JSON.stringify(d[2])))});E.inv.push({id:E.id++,n:ds.map(d=>d[0]).join(" + "),line:ds[0][1],ln:ds.map(d=>d[1]),s:st,lock:1})}save();render();toast("Given combo x"+n)};
 })();
 // ---- GIFTS: the admin gives aura / variant / one or more enchants to this device or to another connected player ----
-const mkEn=(names,ac)=>{const ds=names.map(x=>D0.find(q=>q[0]===x)).filter(Boolean);if(!ds.length||curseCount(names)>1)return false;try{euAdd(ds.map(d=>d[0]))}catch(_){}if(ds.length===1){const d=ds[0],k=(d[0]==="Alpha"&&Number.isInteger(ac)&&ac>1)?Math.min(45,ac):0,st1=JSON.parse(JSON.stringify(d[2]));/* a merged Alpha (x2..x45) keeps its count and its multiplied stats when it is traded */if(k){Object.keys(st1).forEach(x=>{if(x!=="ac")st1[x]=st1[x]*k});st1.ac=k}E.inv.push({id:E.id++,n:d[0],line:d[1],s:st1,lock:0});return true}let st={};ds.forEach(d=>{st=merge(st,JSON.parse(JSON.stringify(d[2])))});E.inv.push({id:E.id++,n:ds.map(d=>d[0]).join(" + "),line:ds[0][1],ln:ds.map(d=>d[1]),s:st,lock:1});return true};
-window.shopGive=names=>{if(!mkEn(names))return false;save();render();return true};
+const mkEn=(names,ac,ev)=>{const ds=names.map(x=>D0.find(q=>q[0]===x)).filter(Boolean);if(!ds.length||curseCount(names)>1)return false;try{euAdd(ds.map(d=>d[0]))}catch(_){}if(ds.length===1){const d=ds[0],k=(d[0]==="Alpha"&&Number.isInteger(ac)&&ac>1)?Math.min(45,ac):0,st1=JSON.parse(JSON.stringify(d[2]));/* a merged Alpha (x2..x45) keeps its count and its multiplied stats when it is traded */if(k){Object.keys(st1).forEach(x=>{if(x!=="ac")st1[x]=st1[x]*k});st1.ac=k}E.inv.push({id:E.id++,n:d[0],line:d[1],s:st1,lock:0,...(ev?{ev:1}:{})});return true}let st={};ds.forEach(d=>{st=merge(st,JSON.parse(JSON.stringify(d[2])))});E.inv.push({id:E.id++,n:ds.map(d=>d[0]).join(" + "),line:ds[0][1],ln:ds.map(d=>d[1]),s:st,lock:1,...(ev?{ev:1}:{})});return true};
+window.shopGive=names=>{if(!mkEn(names,0,1))return false;save();render();return true};
 const gOk=g=>{if(!g||typeof g!=="object")return null;let a=null,e=null,n=1;
  if(g.a){const k=g.a.k,v=g.a.v,q=g.a.q;if(!(Number.isInteger(k)&&k>=0&&k<A.length+SEC.length&&Number.isInteger(v)&&v>=-1&&v<V.length&&Number.isInteger(q)&&q>=1&&q<=50))return null;a={k,v,q}}
  if(g.e){if(!Array.isArray(g.e)||!g.e.length||g.e.length>6||!g.e.every(x=>typeof x==="string"&&D0.some(d=>d[0]===x))||curseCount(g.e)>1)return null;n=g.n;if(!(Number.isInteger(n)&&n>=1&&n<=50))return null;e=g.e.slice()}
@@ -14753,7 +14765,7 @@ function icon(x){const b=mk("div",null,"","pointer-events:none;width:100%;displa
 // my tradable things for a tab: equipped aura and enchants are left out
 function mine(tab){const out=[],used=(t,ref)=>T.my.filter(x=>x.t===t&&x.ref===ref).length;
  if(tab===0)inv.forEach(o=>{if(o!==eq&&!used("a",o))/* locked auras can be traded too: they show a lock */out.push({t:"a",ref:o,d:{...o,b:mpFin(o.b),r:mpFin(o.r),score:mpFin(o.score)}})});
- if(tab===1)E.inv.forEach(e=>{if(!E.eq.includes(e.id)&&!e.kp&&!used("e",e.id))out.push({t:"e",ref:e.id,d:(e.n==="Alpha"&&e.s&&e.s.ac>1)?{n:e.n,ac:Math.min(45,e.s.ac)}:{n:e.n}})});
+ if(tab===1)E.inv.forEach(e=>{if(!E.eq.includes(e.id)&&!e.kp&&!used("e",e.id))out.push({t:"e",ref:e.id,d:{n:e.n,...(e.n==="Alpha"&&e.s&&e.s.ac>1?{ac:Math.min(45,e.s.ac)}:{}),...(e.ev?{ev:1}:{})}})});
  if(tab===1){const od=e=>{try{return enOdds({n:e.d.n,s:e.d.ac>1?{ac:e.d.ac}:undefined})}catch(_){return 1}};out.sort((a,b)=>od(b)-od(a)||String(a.d.n).localeCompare(String(b.d.n)))}// rarest first
  if(tab===2)E.cl.forEach(c=>{if(!used("c",c.id))out.push({t:"c",ref:c.id,d:{m:c.m,v:c.v,a:c.a,adm:c.adm,pk:c.pk}})});
  if(tab===3)for(const[t,S]of[["p",E.pot||{}],["i",E.it||{}]])for(const k in S){const n=S[k]-used(t,k);if(n>0&&valid({t,d:{k}}))out.push({t,ref:k,d:{k},left:n})}
@@ -14812,7 +14824,7 @@ function draw(){tipOff();const b=T.box,y=b.scrollTop,typing=document.activeEleme
  sb.oninput=()=>{T.q=sb.value;T.n=30;fill()};fill();b.scrollTop=y}
 function apply(give,get){
  for(const x of give){if(x.t==="a"){const i=inv.indexOf(x.ref);if(i>=0)inv.splice(i,1)}else if(x.t==="e")E.inv=E.inv.filter(e=>e.id!==x.ref);else if(x.t==="c")E.cl=E.cl.filter(c=>c.id!==x.ref);else{const S=x.t==="p"?E.pot:E.it;if(S[x.ref]>0)S[x.ref]--;if(!S[x.ref])delete S[x.ref]}}
- for(const{t,d}of get){if(t==="a"){const n={...d};delete n.lk;n.tr=1;/* received by trade: never adds to the Index (aura or variant), only your own rolls do */inv.push(n)}else if(t==="e")mkEn(names(d),d.ac);else if(t==="c")E.cl.push({id:E.cid++,m:d.m,v:d.v,a:d.a,adm:d.adm,pk:d.pk});else{const k=t==="p"?"pot":"it";if(!E[k])E[k]={};E[k][d.k]=(E[k][d.k]||0)+1}}
+ for(const{t,d}of get){if(t==="a"){const n={...d};delete n.lk;n.tr=1;/* received by trade: never adds to the Index (aura or variant), only your own rolls do */inv.push(n)}else if(t==="e")mkEn(names(d),d.ac,d.ev);else if(t==="c")E.cl.push({id:E.cid++,m:d.m,v:d.v,a:d.a,adm:d.adm,pk:d.pk});else{const k=t==="p"?"pot":"it";if(!E[k])E[k]={};E[k][d.k]=(E[k][d.k]||0)+1}}
  if(sel&&!inv.includes(sel))sel=null;inv.sort((a,b)=>b.score-a.score);save();upd();saveSoon();try{window.acctPush&&window.acctPush()}catch(_){}try{render()}catch(e){}toast("Trade completed!")}
 function okGive(g){return g.every(x=>x.t==="a"?inv.includes(x.ref):x.t==="e"?E.inv.some(e=>e.id===x.ref):x.t==="c"?E.cl.some(c=>c.id===x.ref):((x.t==="p"?E.pot:E.it)||{})[x.ref]>=g.filter(y=>y.t===x.t&&y.ref===x.ref).length)}
 const done=()=>{const p=pend;pend=null;close(false);if(!(window.acctSigned&&window.acctSigned())){toast("Trade blocked: sign in to an account to trade");return}if(!okGive(p.give)){toast("Trade failed: an item you offered is no longer available");return}apply(p.give,p.get);if(eq&&!inv.includes(eq)){eq=inv[0]||null;upd()}};
@@ -15184,7 +15196,7 @@ window.crystalDrop=(luck)=>{luck=Math.max(0,+luck||1);const out=[];
  const sv=()=>{if(window._noSave)return;try{localStorage.setItem(K,JSON.stringify(C))}catch(_){}};
  const OPT=D0.filter(d=>d[3]<1e6),dOf=n=>D0.find(q=>q[0]===n),isXmas=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()>=25};
  const daysTo=()=>{const n=new Date(),t=new Date(n.getFullYear(),11,25);return Math.max(0,Math.ceil((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5))};
- const give=()=>{if(C.given||!C.want||!isXmas())return;const d=dOf(C.want);if(!d)return;E.inv.push({id:E.id++,n:d[0],line:d[1],s:JSON.parse(JSON.stringify(d[2])),lock:0});C.given=Date.now();sv();try{save()}catch(_){}try{render()}catch(_){}try{toast("🎅 Santa brought you "+d[0]+"! Merry Christmas!")}catch(_){}ui()};// the enchant is added once, ever
+ const give=()=>{if(C.given||!C.want||!isXmas())return;const d=dOf(C.want);if(!d)return;E.inv.push({id:E.id++,n:d[0],line:d[1],s:JSON.parse(JSON.stringify(d[2])),lock:0,ev:1});C.given=Date.now();sv();try{save()}catch(_){}try{render()}catch(_){}try{toast("🎅 Santa brought you "+d[0]+"! Merry Christmas!")}catch(_){}ui()};// the enchant is added once, ever
  const st=document.createElement("style");st.textContent="#xcb{position:fixed;left:56px;top:calc(96px + env(safe-area-inset-top,0px));z-index:3;border:0;color:#fff;padding:8px 11px;font:600 13px system-ui}#xcb.dot::after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 2px #000}#xcp{position:fixed;left:10px;top:calc(140px + env(safe-area-inset-top,0px));width:min(340px,92vw);max-height:calc(100dvh - 160px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;padding:14px;display:none;z-index:6;color:#fff;font:600 13px system-ui;box-sizing:border-box;border:2px solid #e0121f;background:linear-gradient(160deg,#3a0610,#12101f 60%)!important}#xcp.show{display:block}#xcp h3{margin:0 0 6px;font:800 17px Georgia,serif;color:#ffd35a}#xcp .ds{font:italic 700 15px Georgia,serif;margin:4px 0 8px}#xcp .ls{max-height:230px;overflow-y:auto;overscroll-behavior:contain;border-radius:10px;background:rgba(0,0,0,.3);padding:4px}#xcp .o{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;border:2px solid transparent}#xcp .o.sel{border-color:#ffd35a;background:rgba(255,211,90,.15)}#xcp .o span.od{margin-left:auto;font:600 11px system-ui;opacity:.7;white-space:nowrap}#xcp button{border:0;border-radius:8px;padding:8px 14px;font:800 13px system-ui;color:#fff;background:#c8102e;margin-top:8px}#xcp button:disabled{opacity:.4}#xcp .nt{font:600 12px system-ui;opacity:.85;margin-top:8px}";document.head.appendChild(st);
  const xb=document.createElement("button");xb.id="xcb";xb.className="pn";xb.type="button";xb.title="Letter to Santa";xb.textContent="🎅";/* button removed after Christmas: not added to the page; letters already sent are still delivered by give() */
  const xp=document.createElement("div");xp.id="xcp";xp.className="pn";document.body.appendChild(xp);
@@ -17046,7 +17058,7 @@ const st=document.createElement("style");st.textContent=`#lbp{position:fixed;ins
 #lbp .lbrw.me{outline:1px solid #3b82f6}#lbp .lbrw.me:not(.g1):not(.g2):not(.g3){background:#3b82f633}#lbp .lbrk{width:34px;opacity:.7}#lbp .lbpl{flex:1;min-width:0}#lbp .lbpl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbp .lbpl i{font-style:normal;font-size:12px;opacity:.85}#lbp .lbvl{font-size:12px;text-align:right;white-space:nowrap;color:#fde68a}
 #lbnb{position:fixed;left:50%;bottom:calc(170px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:none;border:0;border-radius:12px;padding:10px 16px;font:700 14px system-ui;color:#fff;background:#3b82f6;box-shadow:0 4px 18px #0006;cursor:pointer}
 #lbp .lbft{font-size:11px;opacity:.6;font-weight:500}`;document.head.appendChild(st);
-pnl=document.createElement("div");pnl.id="lbp";pnl.innerHTML=`<div class="lbbx"><div class="lbhd"><span id="lbt"></span><span class="lbxx" id="lbx">✕</span></div><div class="lbls" id="lbl"></div><div class="lbft">Top 100 players and their best aura or enchant (Hardcore boards show the real RNG, not x250; the Enchants board counts single enchants only, no merged or event combos). Updated by the players connected in the public room.</div></div>`;document.body.appendChild(pnl);
+pnl=document.createElement("div");pnl.id="lbp";pnl.innerHTML=`<div class="lbbx"><div class="lbhd"><span id="lbt"></span><span class="lbxx" id="lbx">✕</span></div><div class="lbls" id="lbl"></div><div class="lbft">Top 100 players and their best aura or enchant (Hardcore boards show the real RNG, not x250; the Enchants board counts every enchant, merged ones included, except those obtained from events). Updated by the players connected in the public room.</div></div>`;document.body.appendChild(pnl);
 const nbtn=document.createElement("button");nbtn.id="lbnb";nbtn.type="button";document.body.appendChild(nbtn);nbtn.onclick=()=>{const b=nearest();if(b)open(b[1])};
 const TT={a:"Top 100 Auras (RNG)",s:"Top 100 Secret Auras (SRNG)",ma:"Top 100 Moon Auras (RNG)",ms:"Top 100 Moon Secret Auras (SRNG)",ha:"Top 100 HARDCORE Auras (RNG)",hs:"Top 100 HARDCORE Secret Auras (SRNG)",hma:"Top 100 HARDCORE Moon Auras (RNG)",hms:"Top 100 HARDCORE Moon Secret Auras (SRNG)",e:"Top 100 Enchants (RNG)"};
 function render(){const side=openSide,sec=side==="s"||side==="ms"||side==="hs"||side==="hms"; const tt=document.getElementById("lbt");tt.textContent=TT[side]||TT.a;tt.style.color=side[0]==="h"?"#ff4b4b":side==="e"?"#fde047":"";
