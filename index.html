@@ -3842,9 +3842,9 @@ function puff(n,x,y){for(let i=0;i<n;i++)dust.push({x,y,vx:(Math.random()-.5)*2.
 function step(){
  const mv=K.r-K.l,wd=!P.air&&WORLD.inRiver(P.x);P.vx+=(mv*4.6*ZC*(wd?.72:1)*(eq&&secName()==="Slim Shady"?1.5:1)-P.vx)*.22;if(mv)P.dir=mv;if(wd&&Math.abs(P.vx)>1&&P.f%5===0)WORLD.splash();
  {const tx0=Math.max(15,Math.min(WW-15,P.x+P.vx)),tx1=WORLD.wall(P.x,tx0,P.y);if(tx1!==tx0)P.vx=0;P.x=tx1}WORLD.mine();
- const GG=GY+WORLD.h(P.x);if(!P.air){const sp=WORLD.perch(P.x,P.y);if(sp!==null)P.y=sp;else if(Math.abs(P.y-GG)<=18)P.y=GG}// walk up and down slopes
+ const GG=GY+WORLD.h(P.x);if(!P.air){const sp=WORLD.perch(P.x,P.y);if(sp!==null)P.y=sp;else if(Math.abs(P.y-GG)<=Math.max(18,Math.abs(P.vx)*1.3))P.y=GG;P.gy0=P.y}// walk up and down slopes
  if((K.j||K.jb>performance.now())&&!P.air){K.jb=0;P.vy=-11.8*Math.sqrt(ZC)*(window.DIM2?.78:1)*(eq&&(secName()==="lebron"||secName()==="かさねてと"||secName()===miku)?Math.SQRT2:1);/* lebron: jump twice as high (same gravity, vy x sqrt 2) */P.air=true;puff(5,P.x,P.y)}/* Dimension 2 (the Moon): low gravity, longer floaty jumps *//* K.jb = jump buffer: a quick key tap (down+up inside one frame) or a press just before landing still jumps */
- const py=P.y,was=P.air;P.vy+=window.DIM2?.25:.56;P.y+=P.vy;P.air=true;
+ const py=P.y,was=P.air;P.vy+=window.DIM2&&!(P.vy>=0&&P.y>=P.gy0)?.25:.56;P.y+=P.vy;P.air=true;
  if(P.vy>=0){
   if(P.y>=GG){P.y=GG;P.vy=0;P.air=false}
   else for(const p of PL)if(P.x>p[0]-4&&P.x<p[0]+p[2]+4&&py<=p[1]&&P.y>=p[1]){P.y=p[1];P.vy=0;P.air=false;break}
