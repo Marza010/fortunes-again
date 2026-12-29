@@ -14762,6 +14762,12 @@ function icon(x){const b=mk("div",null,"","pointer-events:none;width:100%;displa
  else if(x.t==="p"){const p=POTS.find(q=>q.k===d.k);html(potIcon(p,64));mk("div",b,RN[p.r||1],"font:800 12px system-ui;color:"+RS[p.r||1].c+";text-shadow:0 1px 2px #000");mk("div",b,p.n,"font:800 13px system-ui;color:"+p.c3+";text-shadow:0 1px 2px #000;text-align:center")}
  else{const m=window.ITMETA[d.k]||{n:INAME[d.k],r:0,c:"#fff"};html(window.itIconHtml(d.k,64));mk("div",b,RN[m.r],"font:800 12px system-ui;color:"+RS[m.r].c+";text-shadow:0 1px 2px #000");mk("div",b,m.n,"font:800 13px system-ui;color:"+m.c+";text-shadow:0 1px 2px #000;text-align:center")}}catch(e){cap("?")}
  return b}
+/* trade order: rarest on top, most common at the bottom (rarity tier first, then RNG value; negative variants and ?What? last) */
+const trKey=x=>{try{const d=x.d;if(x.t==="a")return d.score<0?[-1,d.score]:[rar(d.score),d.score];
+ if(x.t==="c"){const m=d.v>=0&&V[d.v]?V[d.v].m:1,n=window.clvRv(d);return m<0?[-1,m]:[rar(n),n]}
+ if(x.t==="e"){const n=enOdds({n:d.n,s:d.ac>1?{ac:d.ac}:undefined});return[rar(n),n]}
+ const r=x.t==="p"?(POTS.find(q=>q.k===d.k)||{}).r||1:(window.ITMETA[d.k]||{}).r||0;return[r===18?-1:r,0]}catch(e){return[-2,0]}};
+const trCmp=(x,y)=>{const a=trKey(x),b=trKey(y);return b[0]-a[0]||(b[1]>a[1]?1:b[1]<a[1]?-1:0)};
 // my tradable things for a tab: equipped aura and enchants are left out
 function mine(tab){const out=[],used=(t,ref)=>T.my.filter(x=>x.t===t&&x.ref===ref).length;
  if(tab===0)inv.forEach(o=>{if(o!==eq&&!used("a",o))/* locked auras can be traded too: they show a lock */out.push({t:"a",ref:o,d:{...o,b:mpFin(o.b),r:mpFin(o.r),score:mpFin(o.score)}})});
@@ -14769,6 +14775,7 @@ function mine(tab){const out=[],used=(t,ref)=>T.my.filter(x=>x.t===t&&x.ref===re
  if(tab===1){const od=e=>{try{return enOdds({n:e.d.n,s:e.d.ac>1?{ac:e.d.ac}:undefined})}catch(_){return 1}};out.sort((a,b)=>od(b)-od(a)||String(a.d.n).localeCompare(String(b.d.n)))}// rarest first
  if(tab===2)E.cl.forEach(c=>{if(!used("c",c.id))out.push({t:"c",ref:c.id,d:{m:c.m,v:c.v,a:c.a,adm:c.adm,pk:c.pk}})});
  if(tab===3)for(const[t,S]of[["p",E.pot||{}],["i",E.it||{}]])for(const k in S){const n=S[k]-used(t,k);if(n>0&&valid({t,d:{k}}))out.push({t,ref:k,d:{k},left:n})}
+ if(tab===2||tab===3)out.sort(trCmp);
  return out}
 const reset=()=>{T.ok=T.theirOk=false;pend=null};
 function push(){if(!T)return;send({a:"offer",v:T.v,max:MAX,o:T.my.map(x=>({t:x.t,d:x.d}))});if(T.ok)send({a:"ok",v:[T.v,T.tv]})}
@@ -14807,8 +14814,8 @@ function tiles(list,p,click){const g=mk("div",p,"","display:grid;grid-template-c
  list.forEach(x=>{const b=mk("div",g,"","position:relative;background:#ffffff14;border-radius:10px;padding:5px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;"+(click?"cursor:pointer":""));b.appendChild(icon(x));if(x.t==="a"&&x.ref&&x.ref.lk)mk("b",b,"🔒","position:absolute;top:2px;left:6px");if(x.left>1)mk("b",b,"x"+x.left,"position:absolute;top:2px;right:6px");if(x.t==="e"||x.t==="c")tipBind(b,x.d);if(click)b.onclick=()=>{if(b._held){b._held=0;return}click(x)}})}
 function draw(){tipOff();const b=T.box,y=b.scrollTop,typing=document.activeElement===T.chat.inp;b.textContent="";
  const h=mk("div",b,"","display:flex;justify-content:space-between;align-items:center");mk("b",h,"🔁 Trading with "+T.name,"font-size:16px");mk("button",h,"✕",BTN).onclick=()=>close(true);
- mk("div",b,"You offer (tap to remove)"+(T.ok?" ✅":""));tiles(stack(T.my),b,x=>{if(T.ok)return;if(x.t==="p"||x.t==="i"){let n=T.tab===3?T.qty:1;for(let i=T.my.length-1;i>=0&&n>0;i--)if(T.my[i].t===x.t&&T.my[i].ref===x.ref){T.my.splice(i,1);n--}}else T.my.splice(T.my.indexOf(x),1);changed()});
- mk("div",b,T.name+" offers"+(T.theirOk?" ✅":""));tiles(stack(T.their),b);if(T.bad)mk("div",b,T.bad+" item(s) could not be read","opacity:.8;color:#f87171");
+ mk("div",b,"You offer (tap to remove)"+(T.ok?" ✅":""));tiles(stack(T.my).sort(trCmp),b,x=>{if(T.ok)return;if(x.t==="p"||x.t==="i"){let n=T.tab===3?T.qty:1;for(let i=T.my.length-1;i>=0&&n>0;i--)if(T.my[i].t===x.t&&T.my[i].ref===x.ref){T.my.splice(i,1);n--}}else T.my.splice(T.my.indexOf(x),1);changed()});
+ mk("div",b,T.name+" offers"+(T.theirOk?" ✅":""));tiles(stack(T.their).sort(trCmp),b);if(T.bad)mk("div",b,T.bad+" item(s) could not be read","opacity:.8;color:#f87171");
  const c=mk("button",b,T.ok?"Waiting for the other player…":"Confirm trade",BTN+";width:100%;background:"+(T.ok?"#555":"#16a34a"));
  c.disabled=T.ok||!(T.my.length+T.their.length);c.onclick=async()=>{if(c.disabled)return;if(T.my.length>T.peerMax){toast(T.name+" must reload the game to receive more than "+T.peerMax+" items");return}const tb=T;c.disabled=true;c.textContent="Checking account…";let okG=true;try{okG=!window.acctGuard||await Promise.race([window.acctGuard(),new Promise(r=>setTimeout(()=>r(true),4000))])}catch(e){okG=true}/* never hangs: no answer in 4 s = allowed */if(!T||T!==tb)return;if(!okG){toast("Trade blocked: this account was changed from another device. Load it from Settings > Account first.");draw();return}if(T.ok){draw();return}T.ok=true;const v=[T.v,T.tv];pend={v:v+"",give:T.my.slice(),get:T.their.slice()};send({a:"ok",v});draw();tryCommit()};
  b.appendChild(T.chat.el);T.chat.log.scrollTop=T.chat.log.scrollHeight;if(typing)T.chat.inp.focus({preventScroll:true});
