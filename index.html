@@ -1199,8 +1199,8 @@ const RS=[
 {c:"#ff9a2d",f:"#000",s:["#ff9a2d","#d4640a"],v:1},
 {c:"#3fd45a",f:["#4fe86a","#1a8a38"],fv:1,s:["#35c453","#0f5a22"],v:1},
 {c:"#ff5fa2",f:VR,s:["#a01010","#a05a10","#a09a10","#1f8a35","#1a7fa0","#3a2fa0","#a02a85"]},
-{c:"#6a6a74",f:["#8a8a94","#34343c"],fv:1,s:["#4a4a54","#1e1e24"]},
-{c:"#ffec7a",f:"#ffffff",s:["#ffe566","#fffbe0"],v:1},
+{c:"#5c5c66",f:"#5c5c66",s:["#b4b4be","#8a8a94"]},
+{c:"#fff3a3",f:"#fff3a3",s:["#b89a1e","#e8d35a"],v:1},
 {c:"#2e8b46",f:"#0a2a12",s:["#2f9a4a","#14522a"],v:1},
 {c:"#a82a2a",f:"#2a0508",s:["#b53030","#6a0f12"],v:1},
 {c:"#ff6b78",f:"#3a0a18",s:["#ffffff","#ff6b78"],v:1},{c:"#2a5fff",f:["#6aa0ff","#1a3aa8"],fv:1,s:["#2a5fff","#06103a"],sh:"#2a5fff",v:1},{c:"#0f8a2a",f:["#000000","#1fd050"],fv:1,s:["#1fd050","#000000"],sh:"#2aff5a",v:1},{c:"#3fe86a",f:["#ffffff","#1fd050"],fv:1,s:["#1fd050","#ffffff"],sh:"#7dffa0",v:1},{c:"#f7bbff",f:"#f7bbff",s:["#6a2a7a"],sh:"#f7bbff"},{c:"#d0141e",f:["#ff2a2a","#8a0000"],fv:1,s:["#2a0000"]}].map(q=>({...q,sw:3}));
@@ -16769,7 +16769,7 @@ const post=async(url,embeds)=>{const nm=embeds&&embeds[0]&&embeds[0]._nm;/* _nm:
 const flush=async url=>{T[url]=0;const q=Q[url]||[];if(!q.length||!OK(url)){Q[url]=[];return}const b=q.splice(0,1);/* ONE embed per Discord message: messages are never stuck together, they go out one after the other */try{await post(url,b)}catch(_){}if(q.length)T[url]=setTimeout(()=>flush(url),1200)};
 const push=(url,e)=>{if(!OK(url))return;const q=Q[url]||(Q[url]=[]);if(q.length>100)q.shift();q.push(e);if(!T[url])T[url]=setTimeout(()=>flush(url),1500)};
 /* border colour by rarity (RNG for normal auras, SRNG for secrets); below 1B the default colour is used */
-const TIERS=[[1e303,0xf7bbff],[1e27,0x9dffb0],[1e24,0x26a352],[1e21,0x3498db],[1e18,0xff7b7b],[1e15,0x8b0000],[1e14,0x1e7b34],[1e12,0xfff3a3],[1e11,0x4f545c],[1e10,0x9b59b6],[1e9,0x2ecc71]];
+const TIERS=[[1e303,0xffd6e7],[1e27,0x9dffb0],[1e24,0x26a352],[1e21,0x3498db],[1e18,0xff7b7b],[1e15,0x8b0000],[1e14,0x1e7b34],[1e12,0xfff3a3],[1e11,0x4f545c],[1e10,0x9b59b6],[1e9,0x2ecc71]];
 const UR_COL=0x0000ff,AS_COL=0xd6f4ff;/* Ultra Rare (100K-<1M): solid strong blue; Ascended (10M-<100M): very pale blue */
 const tierColor=v=>{for(const[t,c]of TIERS)if(v>=t)return c;return v>=1e8?0:v>=1e7?AS_COL:v>=1e6?0:v>=1e5?UR_COL:0};
 const TN=[[1e303,"Lol"],[1e27,"Ok"],[1e24,"Hacked"],[1e21,"Get Out Of My Head"],[1e18,"Stop"],[1e15,"no"],[1e14,"yes"],[1e12,"skibidi"],[1e11,"WHY"],[1e10,"Ultimate"],[1e9,"Transcendent"],[1e8,"Fabled"],[1e7,"Ascended"],[1e6,"Miracle"],[1e5,"Ultra Rare"]];/* rarity word in the title (auras by RNG, secrets by SRNG, enchants by odds); below 100K = Rare */
@@ -16785,7 +16785,7 @@ const emb=(o,afk)=>{const sec=window.isSK(o.k),sc=sec?SEC[o.k-A.length]:null,vn=
  return{author:{name:who()},title:(o.cheat?"🚨 ADMIN / CHEAT — ":"")+(vn==="Bum"?"Common":isWhat(o)?"?What?":tierName(tv))+" "+(sec?"Secret":"Aura")+" Rolled",description:d+(o.cheat?"\n\n🚨 **This roll was obtained via the admin panel (illegitimate / cheat)**":""),color:o.cheat?0xff0000:vn==="Bum"?0x9aa0a6:(isWhat(o)?0xa81c1c:tierColor(tv)||(sec?0xa855f7:0x3fb8ff)),timestamp:new Date().toISOString()}};
 const always=o=>{if(o.k<A.length)return false;const n=SEC[o.k-A.length].n;return String(C.a||"").split(",").some(x=>x.trim()!==""&&x.trim()===n)};
 /* enchant border colour: 100K blue, 1M red, 10M light blue, 100M orange, 1B green, 10B and above purple (Discord cannot do a rainbow: an embed has one fixed colour) */
-const enColor=v=>v>=1e303?0xf7bbff:v>=1e10?0x9b59b6:v>=1e9?0x2ecc71:(v>=1e8?0xe67e22:v>=1e7?0xd6f4ff:v>=1e6?0xe74c3c:v>=1e5?0x0000ff:0xf1c40f);
+const enColor=v=>v>=1e10?tierColor(v):v>=1e9?0x2ecc71:(v>=1e8?0xe67e22:v>=1e7?0xd6f4ff:v>=1e6?0xe74c3c:v>=1e5?0x0000ff:0xf1c40f);
 const enc=(ds,del,admn)=>{const cht=!!(admn||ds&&ds.forced||!del&&!window.__enLg);/* cheat = admin panel, forced enchant, or not given by a real roll */if(!ds||!ds.length)return;const odds=ds.reduce((a,d)=>a*d[3],1),th=num(C.en),th6=num(C.nn6),top=Math.max(...ds.map(x=>x[3])),to3=th>0&&(top>=th||odds>=th*1000),to6=th6>0&&(top>=th6||odds>=th6*1000);/* one single enchant at the limit, OR a combined total of 1000x the limit (100K/100M, 1M/1B) */if(!to3&&!to6)return;
  let el=1;try{el=Math.max(1,EN.el*ELK)}catch(_){}const pct=Math.round((el-1)*100*100)/100;
  const d=who()+" :\n"+ds.map(x=>"**"+x[0]+"** - *1/"+plain(x[3])+"*").join("\n")+"\n\n**Value:** 1/"+plain(odds)+"\n\n🍀 They have **"+pct.toLocaleString("en-US")+"%**\nEnchantment Luck\n"+(del?"🗑️ This Enchant was auto-deleted":"✅ This Enchant was claimed");
