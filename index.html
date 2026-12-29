@@ -17254,10 +17254,10 @@ function cci(){const E=Ev();if(!E.cci)E.cci={t:0,uses:0,br:0,at:Date.now(),acc:0
 function accrue(){const c=cci(),now=Date.now();c.acc+=c.t*.01*Math.max(0,now-c.at)/36e5;c.at=now;const n=Math.floor(c.acc);if(n){c.acc-=n;const E=Ev();E.it=E.it||{};E.it.cshard=(E.it.cshard||0)+n;saveSoon()}}
 let svT=0;function saveSoon(){if(svT)return;svT=setTimeout(()=>{svT=0;try{window.mktApi.save();window.mktApi.render()}catch(_){}},400)}
 let AC=null;function ding(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const t=AC.currentTime;[880,1320].forEach((f,i)=>{const o=AC.createOscillator(),v=AC.createGain(),a=t+i*.05;o.frequency.value=f;v.gain.setValueAtTime(.05,a);v.gain.exponentialRampToValueAtTime(.001,a+.09);o.connect(v);v.connect(AC.destination);o.start(a);o.stop(a+.1)})}catch(_){}}
-function invest(){const c=cci();if(c.br>Date.now()||shards()<1)return;ding();accrue();Ev().it.cshard--;c.t++;c.uses++;
+function invest(){const c=cci();if(c.br>Date.now()||shards()<1)return;if(c.br){c.br=0;c.uses=0}/* back on after a break: 10 safe uses again */ding();accrue();Ev().it.cshard--;c.t++;c.uses++;
  const g=GOALS.find(x=>x[0]===c.t);if(g){if(g[2]){const it=Ev().it;it[g[2]]=(it[g[2]]||0)+g[3]}else key=-1;try{toast("Milestone: "+g[1]+"!")}catch(_){}}
- /* first 10 uses are safe, then 1 in 20 to break for one hour */
- if(c.uses>10&&Math.random()<.05){c.br=Date.now()+36e5;try{toast("The Investor broke down!")}catch(_){}}
+ /* first 10 uses are safe, then 1 in 30 to break for one hour */
+ if(c.uses>10&&Math.random()<1/30){c.br=Date.now()+36e5;try{toast("The Investor broke down!")}catch(_){}}
  saveSoon()}
 const IW=300,IH=268;let prs=0;
 const press=()=>{prs=performance.now()+120;if(cci().br>Date.now())return;if(shards()<1){try{toast("No Clover Shards")}catch(_){}return}invest()};
