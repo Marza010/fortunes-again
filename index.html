@@ -2906,7 +2906,7 @@ const sst=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 function palAt(x){let f=0;for(let i=1;i<BIO.length;i++)f+=sst((x-(BIO[i].x-400))/800);const lo=Math.min(BIO.length-2,Math.floor(f)),t=Math.min(1,f-lo),A=BIO[lo].c,B=BIO[lo+1].c,o={};for(const k in A)o[k]=mixc(A[k],B[k],t);if(window.snowOn&&window.snowOn()){o.top=[250,253,255];o.g=[218,231,244];o.d=[138,162,196]}return o}
 const bioAtF=x=>{let i=0;BIO.forEach((b,j)=>{if(x>=b.x)i=j});return i},bioAt=x=>Math.min(4,bioAtF(x));
 // rivers: [from, to, bridge 0 none / 1 wood / 2 stone]
-const RV=[[1900,2200,1],[3700,3860,0],[4300,4560,0],[6300,6800,1],[7700,7880,0],[9300,9550,0],[11800,12250,1],[13200,13380,0],[13900,14100,0],[15350,15800,1],[16100,16280,0],[16600,16800,0],[17100,17600,2],[17900,18100,0],[18500,18700,0],[19200,19700,2],[21000,21200,0],[22300,22750,1],[23400,23560,0],[24100,24200,0]];
+const RV=[[1900,2200,1],[3700,3860,0],[4300,4560,0],[6300,6800,1],[7700,7880,0],[9300,9550,0],[11800,12250,1],[13200,13380,0],[13900,14100,0],[15350,15800,1],[16100,16280,0],[16600,16800,0],[17100,17600,2],[19200,19700,2],[21000,21200,0],[22300,22750,1],[23400,23560,0],[24100,24200,0]];
 const inRiver=x=>{for(const r of RV)if(x>r[0]&&x<r[1]&&!r[2])return true;return false};
 const rng32=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // landmarks: [type, x, half width (also keeps the scatter away), extra]
@@ -2928,8 +2928,9 @@ const TN=Math.ceil(WW/4)+3,TB=new Float32Array(TN),GAPS=[];
 const hh=x=>{const u=Math.max(0,Math.min(WW,x))/4,i=Math.floor(u),t=u-i;return TB[i]*(1-t)+TB[i+1]*t};
 const BIGT=new Set(["tree0","tree1","pine","willow","dead","cpil","cclu","col","bcol","obe","mush"]);
 const mk=(t,x,o)=>{o=o||{};o.t=t;o.x=x;o.s=o.s||1;o.k=o.k||0;o.b=bioAt(x);o.w=o.w||130;o.z=o.big||BIGT.has(t)||!"lamp bush rock flw fence reed".includes(t)?0:1;OB.push(o)};
-{const R=rng32(20260);
- const nearR=(x,m)=>RV.some(r=>x>r[0]-m&&x<r[1]+m),EX=LM.map(l=>[l[1]-l[2],l[1]+l[2]]),free=x=>!nearR(x,60)&&!EX.some(e=>x>e[0]&&x<e[1]);
+for(let i=4412;i<=4825;i++){const x=i*4,k=Math.max(0,Math.min(1,(x-17650)/200,(19300-x)/200));TB[i]*=1-k}/* flat plaza: Investor + Merchant */
+ {const R=rng32(20260);
+ const nearR=(x,m)=>RV.some(r=>x>r[0]-m&&x<r[1]+m),EX=LM.map(l=>[l[1]-l[2],l[1]+l[2]]).concat([[17850,19150]]),free=x=>!nearR(x,60)&&!EX.some(e=>x>e[0]&&x<e[1]);
  LM.forEach(l=>mk(l[0],l[1],{k:l[3]||0,w:l[2]+120,big:1}));
  const W=[[["tree0",.34],["lamp",.1],["bush",.2],["rock",.1],["flw",.18],["fence",.08]],[["cpil",.24],["cclu",.12],["tree1",.2],["lamp",.07],["bush",.1],["rock",.1],["flw",.17]],[["pine",.45],["mush",.12],["bush",.12],["rock",.08],["lamp",.06],["dead",.1],["flw",.07]],[["willow",.3],["reed",.12],["lamp",.1],["rock",.12],["bush",.1],["tree0",.1],["flw",.16]],[["col",.2],["bcol",.14],["dead",.14],["rock",.2],["obe",.08],["lamp",.08],["cpil",.16]]];
  const pk=(r,w)=>{let s=0;for(const[t,p]of w){s+=p;if(r<s)return t}return w[w.length-1][0]};
@@ -4686,12 +4687,8 @@ function fxNew(tm,fr){
    const a0=fr?0:Math.PI,a1=fr?Math.PI:Math.PI*2;g.lineCap="round";g.shadowColor=col;g.shadowBlur=14;g.strokeStyle=col;g.lineWidth=6;g.beginPath();g.arc(0,0,R,a0,a1);g.stroke();
    g.shadowBlur=0;g.strokeStyle="#fff";g.globalAlpha=.4;g.lineWidth=1.8;g.beginPath();g.arc(0,0,R,a0,a1);g.stroke();g.restore();
    const an=tm*1.3+j*Math.PI,sn=Math.sin(an);
-   if((sn>0)===!!fr){const qx=Math.cos(an)*R,qy=sn*R*sy,px=x+qx*Math.cos(rot)-qy*Math.sin(rot),py=cy+qx*Math.sin(rot)+qy*Math.cos(rot);const H=GOALS.length*15,top=y-H-44;
- g.save();g.shadowColor=col;g.shadowBlur=18;g.fillStyle=off?"#7a1010":"#12812f";g.fillRect(x-80,top,160,y-top);g.shadowBlur=0;g.textAlign="center";g.textBaseline="middle";
- g.fillStyle="#000";g.fillRect(x-60,top+4,120,18);g.fillStyle=col;g.font="bold 12px system-ui";g.fillText(off?"DISABLED":"OPEN",x,top+13);g.fillText("Clover Charts Investor",x,top-9);
- g.font="bold 9px system-ui";GOALS.forEach(([at,n],k)=>{const r=top+26+k*15;g.fillStyle=c.t>=at?"#1fa84a":"#000";g.fillRect(x-75,r,150,13);g.fillStyle="#fff";g.fillText(n+" · "+fmt(at),x,r+7)});
- g.fillText(fmt(c.t)+" invested",x,y-9);g.restore()}}
-  if(!fr)rs(8,105,.25,(px,py,i,ph)=>{g.fillStyle=P1(i,i%2?c2:c1,ph);g.beginPath();g.arc(px,py,1.6+i%2,0,7);g.fill()})}
+   if((sn>0)===!!fr){const qx=Math.cos(an)*R,qy=sn*R*sy,px=x+qx*Math.cos(rot)-qy*Math.sin(rot),py=cy+qx*Math.sin(rot)+qy*Math.cos(rot);g.save();g.shadowColor=col;g.shadowBlur=14;g.fillStyle="#fff";g.beginPath();g.arc(px,py,4,0,7);g.fill();g.restore()}}
+   if(!fr)rs(8,105,.25,(px,py,i,ph)=>{g.fillStyle=P1(i,i%2?c2:c1,ph);g.beginPath();g.arc(px,py,1.6+i%2,0,7);g.fill()})}
  else if(k===6){// Unreal: a living black-hole vortex AROUND the player (dark shadow, spiral arms, inflowing comet particles, photon rings, shockwave, lightning)
   const hs=n=>{const h=Math.sin(n*127.1)*43758.5453;return h-Math.floor(h)},
    pos=(i,ph)=>{const rad=72*DMc*Math.pow(1-ph,1.15)+12,an=i*2.4+ph*6.5*DMc,sn=Math.sin(an);return[x+Math.cos(an)*rad,cy+sn*rad*.5,sn]},
@@ -10930,7 +10927,7 @@ function fxTrio(n,tm,fr){const x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,C=c=>vTone(tm
    g.beginPath();g.moveTo(-42,-52);g.quadraticCurveTo(-74,-60,-78,-82);g.quadraticCurveTo(-48,-64,-20,-62);g.bezierCurveTo(30,-70,66,-52,58,-28);g.bezierCurveTo(50,4,-48,8,-60,-22);g.quadraticCurveTo(-64,-44,-42,-52);out();
    g.beginPath();g.arc(48,-72,23,0,T);out();g.fillStyle=O;g.beginPath();g.moveTo(66,-77);g.quadraticCurveTo(94,-76,92,-66);g.quadraticCurveTo(78,-58,66,-64);out();
    el(56,-79,4.5,5.5,"#111");el(57.5,-81,1.6,1.8,"#fff");el(-14,-32,27,15,C("#ffc400"),.15+Math.sin(tm*6)*.08);el(40,-86,6,3,alpha("#ffffff",.6),-.6)}
-  for(let i=fr?0:1;i<18;i+=2){const u=(tm*(.2+rn(i)*.2)/DMc+rn(i+7))%1,px=x+(rn(i+2)-.5)*190,py=y-u*135*DMc,r=2+rn(i+5)*5;g.strokeStyle=alpha(C("#d8f6ff"),Math.sin(u*Math.PI));g.lineWidth=1.3;g.beginPath();g.arc(px,py,r,0,T);g.stroke();el(px-r*.35,py-r*.35,r*.25,r*.25,alpha("#ffffff",1-u))}}
+  for(let i=0;fr&&i<18;i+=2){const u=(tm*(.2+rn(i)*.2)/DMc+rn(i+7))%1,px=x+(rn(i+2)-.5)*190,py=y-u*135*DMc,r=2+rn(i+5)*5;g.strokeStyle=alpha(C("#d8f6ff"),Math.sin(u*Math.PI));g.lineWidth=1.3;g.beginPath();g.arc(px,py,r,0,T);g.stroke();el(px-r*.35,py-r*.35,r*.25,r*.25,alpha("#ffffff",1-u))}}
  else{
   const K=C("#1f8f88"),V=C("#5b37a8"),L=C("#8ff0e0"),lift=(46+Math.sin(tn*1.8)*5)+28;
   const tent=(x0,x1,y1,w,ph,c)=>{const pts=[];for(let i=0;i<=18;i++){const u=i/18,q=1-u,cx=x0+(x0-x1)*.5+Math.sin(tm*2+ph)*24;pts.push([q*q*x0+2*q*u*cx+u*u*x1+Math.sin(u*7-tm*3+ph)*7*u,q*q*y+2*q*u*(y1*.6+y*.4-30)+u*u*y1,w*(1-u*.8)])}
@@ -17136,7 +17133,7 @@ window.exEnch=box=>{if(io)io.disconnect();const els=box.querySelectorAll(".enex"
 </script>
 <style>/* landscape: Roll dock raised; stats end at the dock bottom so Roll speed is never cut off */@media(orientation:landscape){html body #bar{bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}html body #bar>#your-stats{top:auto!important;bottom:0!important;transform:none!important}}</style>
 <script>/* ---------- Merchant: green stickman on a chair + clover boxes that fall from the sky (Dimension 1) ---------- */
-(()=>{const MX=640,Z0=760,Z1=1260,EVERY=36e5,TN=["","Mega ","Giga ","Nexus ","Titanic ","Perlica "],PM=[1,3,10,25,60,150];
+(()=>{const MX=18620,Z0=18740,Z1=19100,EVERY=36e5,TN=["","Mega ","Giga ","Nexus ","Titanic ","Perlica "],PM=[1,3,10,25,60,150];
 let boxes=[],key=-1,last=0;const fmt=n=>Number(Math.round(n)).toLocaleString("en-US"),Ev=()=>window.mktApi.E(),shards=()=>(Ev().it&&Ev().it.cshard)||0;
 const gy=x=>GY+WORLD.h(x),label=b=>b.it?b.it.rn:b.tk?"Ultra rare":vdn(b.v),odds=b=>b.it?b.it.o:b.tk?100:V[b.v].c,name=b=>b.it?(b.qt>1?b.qt+"x ":"")+b.it.n:b.tk?b.tk+"x Merchant Ticket":(b.m===window.EVM?"Evil Clover":TN[b.t]+"Lucky Clover")+(window.mktAttr(b.a)?" ["+window.mktAttr(b.a)+"]":""),col=b=>b.it?b.it.c:b.tk?"#52ffb0":["#7dff6e","#fdba74","#ff8a95","#c084fc","#7dd3fc","#ffd23a"][b.t];
 /* each stock number always gives the same clovers, so reloading does not reroll it and the next stock can be shown in advance */
@@ -17169,7 +17166,7 @@ function open(b){K.l=K.r=K.j=0;M.innerHTML='<div style="width:min(300px,88vw);pa
  const[buy,no]=M.querySelectorAll("button");no.onclick=close;if(shards()<b.price){buy.disabled=true;buy.style.opacity=".4"}
  buy.onclick=()=>{if(!boxes.includes(b)||shards()<b.price||!window.mktGive){close();return}const E=Ev();E.it.cshard-=b.price;E.mkt.b.push(b.i);/* 1 Merchant Ticket for every 75 shards spent; the remainder carries over */E.mktSp=(E.mktSp||0)+b.price;const tk=Math.floor(E.mktSp/75);E.mktSp%=75;if(tk){E.it.rst=(E.it.rst||0)+tk;setTimeout(()=>{try{toast("+"+tk+" Merchant Ticket"+(tk>1?"s":""))}catch(_){}},1500)}boxes.splice(boxes.indexOf(b),1);if(b.tk)E.it.rst=(E.it.rst||0)+b.tk;else if(b.it)E.it[b.it.k]=(E.it[b.it.k]||0)+b.qt;else window.mktGive(b.m,b.v,b.a);try{window.mktApi.save();window.mktApi.render()}catch(_){}try{toast("Bought: "+(b.tk||b.it?"":label(b)+" ")+name(b))}catch(_){}close()};M.style.display="flex"}
 /* billboard: the next stock, scrollable with a finger, the mouse wheel or by dragging */
-const BX2=540;function board(){K.l=K.r=K.j=0;const q=state(),L=gen(q.k+1).sort((a,b)=>b.price-a.price),min=Math.max(1,Math.ceil((q.end-Date.now())/6e4));
+const BX2=18520;function board(){K.l=K.r=K.j=0;const q=state(),L=gen(q.k+1).sort((a,b)=>b.price-a.price),min=Math.max(1,Math.ceil((q.end-Date.now())/6e4));
  M.innerHTML='<div style="width:min(320px,92vw);padding:14px;border-radius:14px;background:#1c1c2b;border:3px solid #4ade80;color:#fff;font:700 13px system-ui"><div style="text-align:center;font-size:17px;color:#4ade80">Next stock ('+L.length+')</div><div style="text-align:center;opacity:.7;margin:4px">Arrives in '+min+' min</div>'+spBar()+'<div class="mbl" style="max-height:52vh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;cursor:grab;user-select:none">'+L.map(b=>'<div style="margin:6px 0;padding:8px;border-radius:9px;border:2px solid '+col(b)+'"><div style="color:'+col(b)+'">'+name(b)+(b.tk||b.it?"":" · x"+fmt(b.m))+'</div><div>'+label(b)+' · 1 in '+fmt(odds(b))+'</div><div style="color:#7dff6e">'+fmt(b.price)+' Clover Shards</div></div>').join("")+'</div><button type="button" style="display:block;margin:10px auto 0;padding:9px 18px;border:0;border-radius:8px;background:#444;color:#fff;font:800 14px system-ui">Close</button></div>';
  M.querySelector("button").onclick=close;const l=M.querySelector(".mbl");let y=null;
  for(const ev of["wheel","touchstart","touchmove","touchend"])l.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
@@ -17187,39 +17184,43 @@ function draw(){if(window.DIM2||!window.mktApi||!window.mktRoll)return;step();g.
  if(near){const px=P.x-cam.x,py=near.y-near.w-cam.y-12,ty=Math.min(py,P.y-cam.y-80);g.fillStyle="rgba(15,15,30,.92)";g.fillRect(px-105,ty-62,210,66);g.strokeStyle=col(near);g.lineWidth=2;g.strokeRect(px-105,ty-62,210,66);
   txt(name(near),px,ty-47,col(near),12);txt(label(near),px,ty-31,"#fff",13);txt("1 in "+fmt(odds(near)),px,ty-16,"#ffd23a",11);txt("Tap the box to buy",px,ty-2,"#7dff6e",10)}
  g.restore()}
-/* ---------- Clover Charts Investor ---------- */
-const IX=420,GOALS=[[100,"Extra stock"],[250,"10x Anti-Interference Index","aii",10],[500,"Extra stock"],[1000,"Perlibox","perlibox",1],[2000,"3x Golden Ticket","gst",3],[3000,"Extra stock"],[4000,"40,000 Diamonds","diamond",40000],[5000,"Lolbox","lolbox",1],[6000,"Extra stock"],[7500,"10,000 Clover Shards","cshard",10000],[10000,"Cookie","cookie",1]];
+/* ---------- Clover Shards Investor ---------- */
+const IX=18150,GOALS=[[100,"Extra stock"],[250,"10x Anti-Interference Index","aii",10],[500,"Extra stock"],[1000,"Perlibox","perlibox",1],[2000,"3x Golden Ticket","gst",3],[3000,"Extra stock"],[4000,"40,000 Diamonds","diamond",40000],[5000,"Lolbox","lolbox",1],[6000,"Extra stock"],[7500,"10,000 Clover Shards","cshard",10000],[10000,"Cookie","cookie",1]];
 function cci(){const E=Ev();if(!E.cci)E.cci={t:0,uses:0,br:0,at:Date.now(),acc:0};return E.cci}
 /* 1% of the total invested every hour, also while away */
 function accrue(){const c=cci(),now=Date.now();c.acc+=c.t*.01*Math.max(0,now-c.at)/36e5;c.at=now;const n=Math.floor(c.acc);if(n){c.acc-=n;const E=Ev();E.it=E.it||{};E.it.cshard=(E.it.cshard||0)+n;saveSoon()}}
 let svT=0;function saveSoon(){if(svT)return;svT=setTimeout(()=>{svT=0;try{window.mktApi.save();window.mktApi.render()}catch(_){}},400)}
-const P=document.createElement("div");P.style.cssText="position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)";
-P.innerHTML='<style>.cci{--c:#22e55a;--d:#0b2a14;width:min(330px,92vw);max-height:92vh;overflow-y:auto;box-sizing:border-box;padding:12px;border-radius:16px;background:var(--d);border:3px solid var(--c);box-shadow:0 0 28px var(--c);color:#fff;text-align:center;font:700 13px system-ui}.cci.off{--c:#ff2d2d;--d:#2a0707}.cci h3{margin:0;color:var(--c)}.cci .s{margin:8px 0;padding:6px;border-radius:8px;background:#000;color:var(--c);font-size:18px}.cci .g{display:flex;gap:8px;align-items:center;margin:4px 0;padding:6px 8px;border:2px solid #333;border-radius:7px;background:#000;text-align:left}.cci .g.on{border-color:#22e55a;background:#14803a}.cci .g.on .bx{border-color:#fff}.cci .g b{margin-left:auto}.cci .bx{width:14px;height:12px;border:2px solid var(--c);border-top-width:5px;border-radius:2px}.cci .iv{width:100%;margin-top:8px;padding:16px;border:0;border-radius:12px;background:var(--c);color:#000;font:900 20px system-ui;box-shadow:0 6px 0 #0008;touch-action:manipulation;user-select:none}.cci .iv.dn{transform:translateY(5px) scale(.97);box-shadow:0 1px 0 #0008}.cci .x{margin-top:12px;border:0;border-radius:8px;padding:8px 18px;background:#444;color:#fff}</style><div class="cci"><h3>Clover Charts Investor</h3><div class="s st"></div><div class="gl"></div><div class="s nf"></div><button type="button" class="iv">INVEST 1</button><button type="button" class="x">Close</button></div>';
-document.body.appendChild(P);
-const q$=s=>P.querySelector(s);
-function paintInv(){const c=cci(),left=c.br-Date.now(),off=left>0,s=Math.ceil(left/1e3);q$(".cci").classList.toggle("off",off);
- q$(".st").textContent=off?"DISABLED "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"OPEN";
- q$(".gl").innerHTML=GOALS.map(([at,n])=>'<div class="g'+(at&&c.t>=at?" on":"")+'"><span class="bx"></span>'+n+'<b>'+(at?fmt(at):"?")+'</b></div>').join("");
- q$(".nf").innerHTML='Invested: '+fmt(c.t)+'<br>Return: +'+Number((c.t*.01).toFixed(2))+' / hour<br><small>You have '+fmt(shards())+' shards</small>'}
 let AC=null;function ding(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const t=AC.currentTime;[880,1320].forEach((f,i)=>{const o=AC.createOscillator(),v=AC.createGain(),a=t+i*.05;o.frequency.value=f;v.gain.setValueAtTime(.05,a);v.gain.exponentialRampToValueAtTime(.001,a+.09);o.connect(v);v.connect(AC.destination);o.start(a);o.stop(a+.1)})}catch(_){}}
 function invest(){const c=cci();if(c.br>Date.now()||shards()<1)return;ding();accrue();Ev().it.cshard--;c.t++;c.uses++;
  const g=GOALS.find(x=>x[0]===c.t);if(g){if(g[2]){const it=Ev().it;it[g[2]]=(it[g[2]]||0)+g[3]}else key=-1;try{toast("Milestone: "+g[1]+"!")}catch(_){}}
  /* first 10 uses are safe, then 1 in 20 to break for one hour */
  if(c.uses>10&&Math.random()<.05){c.br=Date.now()+36e5;try{toast("The Investor broke down!")}catch(_){}}
- saveSoon();paintInv()}
-const iv=q$(".iv"),press=()=>{iv.classList.add("dn");setTimeout(()=>iv.classList.remove("dn"),60);invest()};
-iv.onpointerdown=e=>{if(e.button===0)press()};iv.onclick=e=>{if(e.detail===0)press()};
-q$(".x").onclick=()=>P.style.display="none";
-for(const ev of["wheel","touchstart","touchmove","touchend","pointerdown","pointerup"])P.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
-function invOpen(){K.l=K.r=K.j=0;accrue();paintInv();P.style.display="flex"}
-setInterval(()=>{try{if(!window.mktApi||!Ev())return;accrue();if(P.style.display!=="none")paintInv()}catch(_){}},1000);
-function invDraw(){if(window.DIM2)return;const x=IX-cam.x,y=gy(IX)-cam.y;if(x<-120||x>VW+120)return;const c=cci(),off=c.br>Date.now(),col=off?"#ff2d2d":"#22e55a";
- g.save();g.shadowColor=col;g.shadowBlur=18;g.fillStyle=off?"#7a1010":"#12812f";g.fillRect(x-28,y-92,56,92);g.fillRect(x-34,y-116,68,24);g.shadowBlur=0;g.fillStyle="#000";g.fillRect(x-29,y-112,58,16);g.fillRect(x-22,y-84,44,52);
- g.fillStyle=col;for(let i=0;i<6;i++)g.fillRect(x-18,y-79+i*8,36,4);g.fillRect(x-16,y-22,32,8);g.textAlign="center";g.font="bold 11px system-ui";g.fillText(off?"DISABLED":"OPEN",x,y-100);g.fillText("Clover Charts Investor",x,y-124);g.fillStyle="#fff";g.fillText(fmt(c.t)+" invested",x,y+14);g.restore()}
+ saveSoon()}
+const IW=300,IH=268;let prs=0;
+const press=()=>{prs=performance.now()+120;if(cci().br>Date.now())return;if(shards()<1){try{toast("No Clover Shards")}catch(_){}return}invest()};
+setInterval(()=>{try{if(window.mktApi&&Ev())accrue()}catch(_){}},1000);
+function invDraw(){if(window.DIM2)return;const x=IX-cam.x,y=gy(IX)-cam.y;if(x<-200||x>VW+200)return;
+ const c=cci(),left=c.br-Date.now(),off=left>0,s=Math.ceil(left/1e3),col=off?"#ff2d2d":"#22e55a",l=x-IW/2,t=y-IH,now=performance.now(),dn=now<prs?4:0;
+ const box=(a,b,w,h,f)=>{g.fillStyle=f;g.fillRect(a,b,w,h)},tx=(v,a,b,f,z,al)=>{g.font="800 "+z+"px system-ui";g.textAlign=al||"center";g.fillStyle=f;g.fillText(v,a,b)},
+  disc=(a,b,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(a,b,r,0,7);g.fill()},
+  gear=(a,b,r,d)=>{g.save();g.translate(a,b);g.rotate(off?0:d*now/900);for(let k=0;k<8;k++){g.rotate(Math.PI/4);box(-4,-r-6,8,10,"#8a93a0")}disc(0,0,r,"#8a93a0");disc(0,0,r*.4,"#2b303a");g.restore()};
+ g.save();g.textBaseline="middle";
+ gear(l-6,t+60,18,1);gear(l-6,t+100,12,-1.5);gear(l+IW+6,t+170,18,-1);
+ box(l+30,t-18,14,18,"#555c68");box(l+IW-44,t-18,14,18,"#555c68");disc(x,t-9,9,off?"#ff2d2d":now%900<450?"#22e55a":"#b6ffc9");
+ g.shadowColor=col;g.shadowBlur=22;box(l,t,IW,IH,off?"#5a0d0d":"#0f5a24");g.shadowBlur=0;g.strokeStyle=col;g.lineWidth=4;g.strokeRect(l,t,IW,IH);
+ box(l+6,t+6,IW-12,26,"#000");tx("CLOVER SHARDS INVESTOR",x,t+19,col,16);
+ GOALS.forEach(([at,n],k)=>{const r=t+36+k*15.5,on=c.t>=at;box(l+8,r,IW-16,14,on?"#1fa84a":"#000");tx((on?"\u2714 ":"\u25a1 ")+n,l+13,r+7.5,"#fff",12,"left");tx(fmt(at),l+IW-13,r+7.5,on?"#fff":"#9dffb5",12,"right")});
+ const by=t+210;box(l+8,by,200,52,"#000");
+ tx(off?"DISABLED "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"OPEN",l+14,by+9,col,13,"left");
+ tx("Invested: "+fmt(c.t),l+14,by+22,"#fff",12,"left");
+ tx("Return: +"+Number((c.t*.01).toFixed(2))+" / hour",l+14,by+34,"#fff",12,"left");
+ tx("You have "+fmt(shards())+" shards",l+14,by+46,"#7dff6e",11,"left");
+ const bx=x+98,cy=y-32;disc(bx,cy+4,30,"#111");disc(bx,cy-3+dn,27,off?"#666":"#e02424");tx("INVEST",bx,cy-9+dn,"#fff",13);tx("1",bx,cy+6+dn,"#fff",14);
+ g.restore()}
 const hook=()=>{const G=window.guideDraw;if(!G){setTimeout(hook,300);return}window.guideDraw=tm=>{G(tm);try{draw();invDraw()}catch(e){console.error("[merchant]",e)}}};addEventListener("load",hook);if(document.readyState==="complete")hook();
 const cv=g.canvas;let dn=null;cv.addEventListener("pointerdown",e=>dn=[e.clientX,e.clientY]);
 cv.addEventListener("pointerup",e=>{if(window.DIM2||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>10)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*VW/r.width+cam.x,y=(e.clientY-r.top)*VH/r.height+cam.y;
- const hit=boxes.filter(b=>Math.abs(x-b.x)<b.w/2+4&&y<b.y+4&&y>b.y-b.w-4).sort((a,c)=>a.w-c.w)[0];if(hit)open(hit);else if(Math.abs(x-IX)<80&&y<gy(IX)&&y>gy(IX)-GOALS.length*15-60)invOpen();else if(Math.abs(x-BX2)<40&&y<gy(BX2)&&y>gy(BX2)-90)board()})})();
+ const hit=boxes.filter(b=>Math.abs(x-b.x)<b.w/2+4&&y<b.y+4&&y>b.y-b.w-4).sort((a,c)=>a.w-c.w)[0];if(hit)open(hit);else if(Math.hypot(x-(IX+98),y-(gy(IX)-32))<34)press();else if(Math.abs(x-BX2)<40&&y<gy(BX2)&&y>gy(BX2)-90)board()})})();
 </script>
 <script>/* ---------- Potato Gun ---------- */
 (()=>{let on=false,last=0,prev=0,shots=[];const E=()=>window.mktApi.E(),online=()=>{try{return MP.ws&&MP.ws.readyState===1}catch(_){return false}},tell=t=>{if(online())mpSend({t:"chat",m:"\u00a7pg|"+t})},dim=()=>window.DIM2?2:1;
