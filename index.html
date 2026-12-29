@@ -1674,6 +1674,8 @@ try{SEC.push({n:"かさねてと",rng:-520,srng:565689424949.23,txt:"\u200B",nof
 try{SEC.push({n:miku,rng:-520,srng:565689424949.23,txt:"\u200B",idx2:1,noroll:1,nofx:1,st:{f:["#c8fbff","#00d8e8"],fv:1,s:["#00323a"],sw:4.5,ff:"'Fredoka One',Fredoka,sans-serif",num:{f:["#c8fbff","#00d8e8"],fv:1,s:["#00323a"],sw:3.5,ff:"'Fredoka One',Fredoka,sans-serif"}}});FXD[miku]=["#00e5f0","#008c99"]}catch(__e){console.error("[init-guard]",__e)}
 try{SEC.push({n:"Femboy",rng:-83,srng:8300000000,txt:":3",nofx:1,st:{f:["#ff6cb0","#ffd6ea"],fv:1,s:["#8a2358"],ff:"'Fredoka One',Fredoka,cursive",sw:3.5,num:{f:["#ff6cb0","#ffd6ea"],fv:1,s:["#8a2358"],ff:"'Fredoka One',Fredoka,cursive",sw:3}}});FXD["Femboy"]=["#ff8fc4","#ffd6ea"];}catch(__e){console.error("[init-guard]",__e)}// Dimension 2 secret, rolled only in D2 (rollD2)
 const vhRoll=(num,fn)=>{if(!EN.vh||num%EN.vh)return fn();const o=EN.sl,pc=(o>=1?(o-1)*100:-(1/o-1)*100)+10000;EN.sl=pc>=0?1+pc/100:1/(1-pc/100);try{return fn()}finally{EN.sl=o}};
+/* biome auras: Full Secret, no TRNG, rolled only by SRNG (Secret Luck helps) and only during their biome */
+try{const BM={">>DOWNPOUR>>":"rainyOn","MALFUNCTION":"glitchOn","BYTE":"glitchOn","Rose Samurai":"blossomOn","Sakura Ronin":"blossomOn","TOXIC WASTE":"nuclearOn","BLOODLUST":"bloodOn","--Lucifer--":"horrorOn","666":"horrorOn","The Eye":"nullOn","Andromeda":"cosmicOn"};SEC.forEach(q=>{const f=BM[q.n];if(!f)return;delete q.trng;delete q.noroll;q.when=()=>!!(window[f]&&window[f]())})}catch(__e){console.error("[biome-srng]",__e)}
 const chance=q=>Math.pow(q.srng,1/1.5);
 // check from the rarest; -1 = no secret
 /* cursed. rarity: never helped by secret luck. Luck = base + clover/sprout. Same up to x10, ~3x rarer at x100, ~4x at x200, ~30x at x1,000, LIMIT 50x at x2,000 (smooth monotone curve through these points, in log scale) */
@@ -1685,16 +1687,9 @@ let SORD=[];const rollSec=()=>{if(SORD.length!==SEC.length)SORD=SEC.map((q,i)=>i
 var INVC=null;const hasV=v=>{if(!INVC)INVC=new Set(inv.map(o=>o.v));return INVC.has(v)};// cached: was scanning the whole inventory for every card
 const idxComplete=()=>{for(let i=0;i<=A.findIndex(a=>a[0]==="Vivid");i++)if(!UNL.has(D[i]))return false;return true};// the normal Index from Basic to Vivid is found
 const rollBase=()=>{if(window.DIM2&&window.rollD2)return window.rollD2();{const _L=LK*EN.lk+CLM;if(_L>=1e202){const _li=SEC.findIndex(q=>q.n==="Lol");if(_li>=0)return{b:SEC[_li].rng,k:A.length+_li}}}/* infinite luck (so big the roll is always 1e303+): always Lol, before secrets and fixed-chance auras */if(eq&&secName()==="Bootleg Perlica"&&Math.random()<(window.HC?1/13e6:1/(4e7+36e7*Math.exp(-Math.log10(Math.max(1,variantMultiplier(eq.v)))/3.5)))){const pi=SEC.findIndex(q=>q.n==="P E R L I C A");return{b:SEC[pi].rng,k:A.length+pi}}// PERLICA: only while equipping Bootleg Perlica, 1 in 400M without variant, falling towards 40M with rarer Bootleg Perlica variants, not affected by luck
-{if(window.rainyOn&&window.rainyOn()&&Math.random()<1/1.2e6){const i=SEC.findIndex(q=>q.n===">>DOWNPOUR>>");if(i>=0)return{b:SEC[i].rng,k:A.length+i}}}// >>DOWNPOUR>>: only during Rain, fixed TRNG
-{if(window.glitchOn&&window.glitchOn()&&Math.random()<1/1e6){const mfi=SEC.findIndex(q=>q.n==="MALFUNCTION");if(mfi>=0)return{b:SEC[mfi].rng,k:A.length+mfi}}}// MALFUNCTION: only during the Glitched Moon, fixed 1 in 1,000,000 (TRNG), not affected by luck
-{if(window.glitchOn&&window.glitchOn()&&Math.random()<1/1e3){const byi=SEC.findIndex(q=>q.n==="BYTE");if(byi>=0)return{b:SEC[byi].rng,k:A.length+byi}}}// BYTE: only during the Glitched Moon, fixed 1 in 1,000 (TRNG), not affected by luck
-{if(window.blossomOn&&window.blossomOn()&&Math.random()<1/2e5){const rsi=SEC.findIndex(q=>q.n==="Rose Samurai");if(rsi>=0)return{b:SEC[rsi].rng,k:A.length+rsi}}}// Rose Samurai: only during the Blossom Moon, fixed 1 in 200,000 (TRNG), not affected by luck
 {if(eq&&secName()==="Rubber Duck"&&Math.random()<1/6e5){const i=SEC.findIndex(q=>q.n==="Golden Duck");if(i>=0)return{b:SEC[i].rng,k:A.length+i}}}
 {if(eq&&secName()==="🫩"&&Math.random()<1/12345678){const i=SEC.findIndex(q=>q.n==="Marza");if(i>=0)return{b:SEC[i].rng,k:A.length+i}}}// 🤑: 1 in 12,345,678 (TRNG, not affected by luck), only while 🫩 is equipped
-{if(window.blossomOn&&window.blossomOn()&&Math.random()<1/2e6){const i=SEC.findIndex(q=>q.n==="Sakura Ronin");if(i>=0)return{b:SEC[i].rng,k:A.length+i}}}
 // «ZENITH» moved to Dimension 2 (rolled in rollD2)
-{if(window.nuclearOn&&window.nuclearOn()&&Math.random()<1/5e4){const twi=SEC.findIndex(q=>q.n==="TOXIC WASTE");if(twi>=0)return{b:SEC[twi].rng,k:A.length+twi}}}// TOXIC WASTE: only during the Nuclear Moon, fixed 1 in 50,000 (TRNG), not affected by luck
-{if(window.bloodOn&&window.bloodOn()&&Math.random()<1/265e3){const bli=SEC.findIndex(q=>q.n==="BLOODLUST");if(bli>=0)return{b:SEC[bli].rng,k:A.length+bli}}}// BLOODLUST: only during the Blood Moon, fixed 1 in 265,000 (TRNG), not affected by luck
 {if(window.hasMarza&&window.hasMarza()&&Math.random()<1/1e7){const hi=SEC.findIndex(q=>q.n==="him.");return{b:SEC[hi].rng,k:A.length+hi}}}
 {if(window.hasMarza&&window.hasMarza()){const bhi=SEC.findIndex(q=>q.n==="bootleg him.");if(bhi>=0&&Math.random()<Math.min(1,SLK*EN.sl*CSM/chance(SEC[bhi])))return{b:SEC[bhi].rng,k:A.length+bhi}}}// bootleg him: only while Marza's Blessing is equipped, rolled by its SRNG so Secret Luck helps
 {if(window.hasGrief&&window.hasGrief()){const gi=SEC.findIndex(q=>q.n==="GRIEF");if(gi>=0&&Math.random()<Math.min(1,SLK*EN.sl*CSM/chance(SEC[gi])))return{b:SEC[gi].rng,k:A.length+gi}}}// GRIEF: only while the Grief enchant is equipped, rolled by its SRNG so Secret Luck helps
@@ -1708,19 +1703,15 @@ const rollBase=()=>{if(window.DIM2&&window.rollD2)return window.rollD2();{const 
 {const ei=V.findIndex(x=>x.n==="Endless");if(ei>=0&&hasV(ei)&&Math.random()<1/4444444){const li=SEC.findIndex(q=>q.n==="“4Leaf„");return{b:SEC[li].rng,k:A.length+li}}}// 4Leaf: only while an Endless-variant aura is in the inventory, fixed 1 in 4,444,444, not affected by luck
 {if(Math.random()<1/75000&&idxComplete()){const ci=SEC.findIndex(q=>q.n==="Completionist");if(ci>=0)return{b:SEC[ci].rng,k:A.length+ci}}}// Completionist: only with the normal Index complete, fixed 1 in 75,000 (TRNG), not affected by luck
 {if(Math.random()<1/1e6){const mi=SEC.findIndex(q=>q.n==="🫩");if(mi>=0)return{b:SEC[mi].rng,k:A.length+mi}}}// 🫩: fixed 1 in 1,000,000 (TRNG), not affected by luck
-{if(window.horrorOn&&window.horrorOn()&&Math.random()<1/666e3){const li=SEC.findIndex(q=>q.n==="--Lucifer--");if(li>=0)return{b:SEC[li].rng,k:A.length+li}}}// --Lucifer--: only during the horror biome, fixed 1 in 666,000 (TRNG), not affected by luck
 {if(window.hasEmber&&window.hasEmber()&&Math.random()<1/33333333){const fi=SEC.findIndex(q=>q.n==="EMBERFLOW");if(fi>=0)return{b:SEC[fi].rng,k:A.length+fi}}}// EMBERFLOW: only while the Ember enchant is equipped, fixed 1 in 33,333,333 (TRNG)
 {if(window.hasEmber&&window.hasEmber()&&Math.random()<1/333333){const wi=SEC.findIndex(q=>q.n==="EMBER WRATH");if(wi>=0)return{b:SEC[wi].rng,k:A.length+wi}}}// EMBER WRATH: only while the Ember enchant is equipped, fixed 1 in 333,333 (TRNG), not affected by luck
 {if(window.hasStarCatcher&&window.hasStarCatcher()&&Math.random()<1/5300000){const ni=SEC.findIndex(q=>q.n==="Starnova");if(ni>=0)return{b:SEC[ni].rng,k:A.length+ni}}}// Starnova: only while the Star Catcher enchant is equipped, fixed 1 in 5,300,000 (TRNG), not affected by luck
-{if(window.horrorOn&&window.horrorOn()&&Math.random()<1/666){const si=SEC.findIndex(q=>q.n==="666");if(si>=0)return{b:SEC[si].rng,k:A.length+si}}}// 666: only during the horror biome, fixed 1 in 666 (TRNG), not affected by luck
-{if(window.nullOn&&window.nullOn()&&Math.random()<1/939e3){const ei=SEC.findIndex(q=>q.n==="The Eye");if(ei>=0)return{b:SEC[ei].rng,k:A.length+ei}}}// The Eye: only during the Null Moon, fixed 1 in 939,000 (TRNG), not affected by luck
-{if(window.cosmicOn&&window.cosmicOn()&&Math.random()<1/1.23e6){const ai=SEC.findIndex(q=>q.n==="Andromeda");if(ai>=0)return{b:SEC[ai].rng,k:A.length+ai}}}// Andromeda: only during the Cosmic Moon, fixed 1 in 1,230,000 (TRNG), not affected by luck
 {if(Math.random()<1/1e12){const bi=SEC.findIndex(q=>q.n==="Codebreaker");if(bi>=0)return{b:SEC[bi].rng,k:A.length+bi}}}// Codebreaker: fixed 1 in 1,000,000,000,000 (TRNG), not affected by luck
 {if(Math.random()<1/17.5e6){const ti=SEC.findIndex(q=>q.n==="Tom Pearl");if(ti>=0)return{b:SEC[ti].rng,k:A.length+ti}}}// Tom Pearl: fixed 1 in 17,500,000 (TRNG), not affected by luck
 {if(Math.random()<1/1e5){const mli=SEC.findIndex(q=>q.n==="Mut's Laggy Device");if(mli>=0)return{b:SEC[mli].rng,k:A.length+mli}}}// Mut's Laggy Device: fixed 1 in 100,000 (TRNG), not affected by luck
 {if(Math.random()<1/5e7){const hi=SEC.findIndex(q=>q.n==="hi");if(hi>=0)return{b:SEC[hi].rng,k:A.length+hi}}}// hi: fixed 1 in 50,000,000 (TRNG), not affected by luck
 {if(Math.random()<1/1234567890){const si2=SEC.findIndex(q=>q.n===":)");if(si2>=0)return{b:SEC[si2].rng,k:A.length+si2}}}// :): fixed 1 in 1,234,567,890 (TRNG), not affected by luck
-let s=rollSec();if(s>=0&&SEC[s].n==="Maximum"&&Math.random()<.01){const si=SEC.findIndex(q=>q.n==="Skibidinium");if(si>=0)s=si}/* Skibidinium: 1 in 100 Maximums */if(s>=0)return{b:SEC[s].rng,k:A.length+s};const b=rollRNG();if(b>=1e303)return{b,k:A.length+SEC.findIndex(q=>q.n==="Lol")};const bq=rnd(b);if(bq===1e6)return{b:1e6,k:A.length+SEC.findIndex(q=>q.n==="{The Honored}")};if(bq===1e9)return{b:1e9,k:A.length+SEC.findIndex(q=>q.n==="UNOBTAINABLE")};{const xi=SEC.findIndex(q=>q.ex===bq);if(xi>=0)return{b:bq,k:A.length+xi}}// exact-number rolls (ex): 69 Nice, 404 Label, 454 Mystique, 989 Delusion, 2000 Bootleg Perlica, 10000 Bootleg Lol, 7777 Bootleg The Ethereal
+let s=rollSec();if(s>=0&&SEC[s].n==="Maximum"&&Math.random()<.01){const si=SEC.findIndex(q=>q.n==="Skibidinium");if(si>=0)s=si}/* Skibidinium: 1 in 100 Maximums */if(s>=0)return{b:SEC[s].rng,k:A.length+s};const b=rollRNG();if(b>=1e303)return{b,k:A.length+SEC.findIndex(q=>q.n==="Lol")};const bq=rnd(b);if(bq===1e6)return{b:1e6,k:A.length+SEC.findIndex(q=>q.n==="{The Honored}")};if(bq===1e9)return{b:1e9,k:A.length+SEC.findIndex(q=>q.n==="UNOBTAINABLE")};{const fi=SEC.findIndex(q=>(q.n==="Maximum"||q.n==="-VIRTUAL-")&&q.rng===bq);if(fi>=0)return{b:bq,k:A.length+fi}}/* Maximum / -VIRTUAL-: also by the exact RNG roll */{const xi=SEC.findIndex(q=>q.ex===bq);if(xi>=0)return{b:bq,k:A.length+xi}}// exact-number rolls (ex): 69 Nice, 404 Label, 454 Mystique, 989 Delusion, 2000 Bootleg Perlica, 10000 Bootleg Lol, 7777 Bootleg The Ethereal
  if(bq===1)return{b:SEC[0].rng,k:A.length};// exactly 1.00 RNG = cursed. (second way to get it)
  return{b,k:auraOf(b)}};
 let CS=110,HF=55,GAP=116,BSC=1,TARGET=34;const BKMAX=100;// bulk rolls: up to BKMAX; above 20 the cards shrink
@@ -2303,7 +2294,7 @@ try{{const varBd=i=>{const rr=V[i].m<0?18:rar(V[i].c),Q=RS[rr];return rr===18?WH
  $("xvb").onclick=()=>{const l=$("xvl");l.classList.toggle("open");if(l.classList.contains("open"))requestAnimationFrame(()=>{try{$("xvw").scrollIntoView({block:"start",behavior:"smooth"})}catch(_){$("xvw").scrollIntoView(true)}})}}
 }catch(__e){console.error("[init-guard]",__e)}
 // Secret type: Super Secret = obtained via TRNG (4Leaf, Sunken, PERLICA, Damned); Half-Secret = obtained via an exact RNG number (ex) or a number threshold; Full Secret = obtained via SRNG
-const SUPERSEC=["«ZENITH»",">>DOWNPOUR>>","Marza","+SERENDIPITY+","\u201c4Leaf\u201e","Sunken","P E R L I C A","Damned","him.","UNLIMITED","GRIEF","DOND","Skibidinium","Completionist","⸮Unattainattable⸮","🫩","Codebreaker","MALFUNCTION","BYTE","Rose Samurai","Sakura Ronin","Golden Duck","TOXIC WASTE","BLOODLUST","Andromeda","The Eye","666","--Lucifer--","Mut's Laggy Device","hi",":)","RNGod","EMBER WRATH","EMBERFLOW","Starnova","Chonk","Slim Shady","Basic\u200B","lost.","Bootleg DOND","Tom Pearl","DO NOT SLEEP","-!!-SCARY🚗CAR-!!-","known","yeah","her","EpicSheep"],HALFSEC=["cursed.","sacred.","ASTERION","{The Honored}","UNOBTAINABLE","Lol"];
+const SUPERSEC=["«ZENITH»","Marza","+SERENDIPITY+","\u201c4Leaf\u201e","Sunken","P E R L I C A","Damned","him.","UNLIMITED","GRIEF","DOND","Skibidinium","Completionist","⸮Unattainattable⸮","🫩","Codebreaker","Golden Duck","Mut's Laggy Device","hi",":)","RNGod","EMBER WRATH","EMBERFLOW","Starnova","Chonk","Slim Shady","Basic\u200B","lost.","Bootleg DOND","Tom Pearl","DO NOT SLEEP","-!!-SCARY🚗CAR-!!-","known","yeah","her","EpicSheep"],HALFSEC=["cursed.","sacred.","ASTERION","{The Honored}","UNOBTAINABLE","Lol"];
 const secType=q=>q.d2&&!q.hs?"Dimension 2":SUPERSEC.includes(q.n)?"Super Secret":(q.n!=="\u2605 THE ETHEREAL \u2605"&&q.n!=="-VIRTUAL-"&&(q.ex!=null||HALFSEC.includes(q.n)))?"Half-Secret":"Full Secret";
 const fl2=(x,e)=>Math.floor(x*100+e)/100;/* round DOWN to 2 decimals (tiny epsilon only cancels float noise like 1.15*100) */
 const abbrF=n=>{if(n===window.EVM)return"0";if(n<0)return"-"+abbrF(-n);if(n>=1e36)return abbr(n);if(n<1000)return fmt(fl2(n,1e-9));let i=Math.min(Math.floor(Math.log10(n)/3),11),v=n/Math.pow(10,3*i);if(v>=1000&&i<11){i++;v=n/Math.pow(10,3*i)}return fl2(v,1e-11)+SFX[i]};
@@ -14038,7 +14029,7 @@ function mpMsg(m){
   case"st":if(r)mpApplySt(r,m);break;
   case"eq":if(r){r.en=Array.isArray(m.en)?m.en.slice(0,2):[];r.eq=mpOkEq(m.eq)?{...m.eq}:null;if(r.eq){if(r.eq.hc)r.eq.hc=1;else if(r.eq.e===SN_EP_HC)r.eq.hc=1;else delete r.eq.hc}/* HARDCORE: others see the HARDCORE tag and the right serial epoch (not "old") */r.ut=now}break;
   case"name":if(r){r.name=String(m.name||r.name).slice(0,40);mpUI()}break;
-  case"chat":{if(typeof m.m==="string"&&m.m.startsWith("\u00a7pg|")){if(m.id!==MP.id&&window.ptRemote)window.ptRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7gva|")){if(m.id!==MP.id&&window.gvaRemote)window.gvaRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7fw[pk]\|/.test(m.m)){if(m.id!==MP.id&&window.fwRemote)window.fwRemote(m.m,r&&r.name,m.id,MP.id,mpSend);break}if(typeof m.m==="string"&&/^\u00a7a(wp|xp)\|/.test(m.m)){if(m.id!==MP.id){const p=m.m.split("|");if(String(p[1])===String(MP.id)){if(p[0]==="\u00a7awp"){if(window.admWipeRecv)window.admWipeRecv({id:m.id,to:MP.id,ts:+p[2]||0},r)}else if(window.admXmasRecv)window.admXmasRecv({id:m.id,to:MP.id,op:p[2],n:+p[3],ts:+p[4]||0},r)}}break}if(typeof m.m==="string"&&/^\u00a7lb[br]\|/.test(m.m)){if(m.id!==MP.id&&window.lbRemote)window.lbRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7bio")){if(m.id!==MP.id&&window.bioRemote)window.bioRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprp|")){if(m.id!==MP.id&&window.sprpRemote)window.sprpRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprs")){if(m.id!==MP.id&&window.sprsRemote)window.sprsRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7(enr|fka|fke)\|/.test(m.m)){if(m.id!==MP.id&&window.feedRemote)window.feedRemote(m.m,r);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7trl")){if(m.id!==MP.id&&window.trlRemote)window.trlRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7si[qns]\|/.test(m.m)){if(m.id!==MP.id&&window.snaRemote)window.snaRemote(m.m,m.id);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7spr")){if(m.id!==MP.id&&window.sprRemote)window.sprRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7clv")){if(m.id!==MP.id&&window.clvRemote)window.clvRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7cad")){if(m.id!==MP.id&&window.cadRemote)window.cadRemote(m.m);break}const who=m.id===MP.id?"You":r?r.name:"?",t=String(m.m||"").slice(0,140);mpFeed(who+": "+t);if(r){r.say=t;r.sayT=now+8}break}
+  case"chat":{if(typeof m.m==="string"&&m.m.startsWith("\u00a7pg|")){if(m.id!==MP.id&&window.ptRemote)window.ptRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7gva|")){if(m.id!==MP.id&&window.gvaRemote)window.gvaRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7fw[pk]\|/.test(m.m)){if(m.id!==MP.id&&window.fwRemote)window.fwRemote(m.m,r&&r.name,m.id,MP.id,mpSend);break}if(typeof m.m==="string"&&/^\u00a7a(wp|xp)\|/.test(m.m)){if(m.id!==MP.id){const p=m.m.split("|");if(String(p[1])===String(MP.id)){if(p[0]==="\u00a7awp"){if(window.admWipeRecv)window.admWipeRecv({id:m.id,to:MP.id,ts:+p[2]||0},r)}else if(window.admXmasRecv)window.admXmasRecv({id:m.id,to:MP.id,op:p[2],n:+p[3],ts:+p[4]||0},r)}}break}if(typeof m.m==="string"&&/^\u00a7lb[br]\|/.test(m.m)){if(m.id!==MP.id&&window.lbRemote)window.lbRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7bio")){if(m.id!==MP.id&&window.bioRemote)window.bioRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprp|")){if(m.id!==MP.id&&window.sprpRemote)window.sprpRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprs")){if(m.id!==MP.id&&window.sprsRemote)window.sprsRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7(enr|fka|fke)\|/.test(m.m)){if(m.id!==MP.id&&window.feedRemote)window.feedRemote(m.m,r);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7trl")){if(m.id!==MP.id&&window.trlRemote)window.trlRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7si[qns]\|/.test(m.m)){if(m.id!==MP.id&&window.snaRemote)window.snaRemote(m.m,m.id);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7spr")){if(m.id!==MP.id&&window.sprRemote)window.sprRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7clv")){if(m.id!==MP.id&&window.clvRemote)window.clvRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7cad")){if(m.id!==MP.id&&window.cadRemote)window.cadRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7vc|")){if(m.id!==MP.id&&window.vcRemote)window.vcRemote(m.m,m.id);break}const who=m.id===MP.id?"You":r?r.name:"?",t=String(m.m||"").slice(0,140);mpFeed(who+": "+t);if(r){r.say=t;r.sayT=now+8}break}
   case"asfx":mpHearAura(m,r);break;
   case"sng":if(m.id!==MP.id)sngRecv(m);break;
   case"roll":if(r&&mpPubChat()&&mpOkEq({k:m.k,v:m.v,b:0,r:m.r,score:m.score})){let l=null;try{l=mpRareLine(r.name,{k:m.k,v:m.v,r:m.r,score:m.score},+m.n||0)}catch(e){}if(l)mpFeed(l,1)}break;
@@ -17163,7 +17154,7 @@ function step(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000||0);
   b.vy+=1400*dt;b.y+=b.vy*dt;if(b.y>=floor){b.y=floor;b.vy=b.vy>260?-b.vy*.22:0}done.push(b)}}
 const M=document.createElement("div");M.style.cssText="position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)";document.body.appendChild(M);
 const close=()=>M.style.display="none";M.onclick=e=>{if(e.target===M)close()};
-function open(b){K.l=K.r=K.j=0;M.innerHTML='<div style="width:min(300px,88vw);padding:18px;border-radius:14px;background:#1c1c2b;border:3px solid '+col(b)+';color:#fff;text-align:center;font:700 14px system-ui"><div style="font-size:19px;color:'+col(b)+'">'+name(b)+'</div><div class="mri"><img alt="" src="'+icoSrc(b).src+'" style="width:100%;height:100%"></div><div style="margin:6px">'+(b.it?"Goes to your inventory":b.tk?"Skips the Merchant timer":"x"+fmt(b.m)+" Luck")+'</div><div style="margin:6px;font-size:17px">'+label(b)+'</div><div style="opacity:.8">Rarity: 1 in '+fmt(odds(b))+'</div><div style="margin:10px;color:#7dff6e">Price: '+fmt(b.price)+' Clover Shards</div><div style="opacity:.7;font-size:12px">You have '+fmt(shards())+'</div>'+spBar()+'<button type="button" style="margin:10px 4px 0;padding:9px 18px;border:0;border-radius:8px;background:#16a34a;color:#fff;font:800 14px system-ui">Buy</button><button type="button" style="margin:10px 4px 0;padding:9px 18px;border:0;border-radius:8px;background:#444;color:#fff;font:800 14px system-ui">Close</button></div>';
+function open(b){K.l=K.r=K.j=0;M.innerHTML='<div style="width:min(300px,88vw);padding:18px;border-radius:14px;background:#1c1c2b;border:3px solid '+col(b)+';color:#fff;text-align:center;font:700 14px system-ui"><div style="font-size:19px;color:'+col(b)+'">'+name(b)+'</div><div class="mri"><img alt="" src="'+icoSrc(b).src+'" style="width:100%;height:100%"></div><div style="margin:6px">'+(b.it?"Goes to your inventory":b.tk?"Skips the Merchant timer":"x"+fmt(b.m)+" Luck")+'</div><div style="margin:6px;font-size:17px">'+label(b)+'</div><div style="opacity:.8">Rarity: 1 in '+fmt(odds(b))+'</div><div style="margin:10px;color:#7dff6e">Price: '+fmt(b.price)+' Clover Shards</div><div style="opacity:.7;font-size:12px">You have '+fmt(shards())+'</div>'+'<button type="button" style="margin:10px 4px 0;padding:9px 18px;border:0;border-radius:8px;background:#16a34a;color:#fff;font:800 14px system-ui">Buy</button><button type="button" style="margin:10px 4px 0;padding:9px 18px;border:0;border-radius:8px;background:#444;color:#fff;font:800 14px system-ui">Close</button></div>';
  const bx=M.querySelector(".mri");bx.className="it";boxProps(bx,RI(b));bx.style.cssText+=";margin:6px auto;padding:5px;width:86px;height:86px;box-sizing:border-box;border-width:3px";const[buy,no]=M.querySelectorAll("button");no.onclick=close;if(shards()<b.price){buy.disabled=true;buy.style.opacity=".4"}
  buy.onclick=()=>{if(!boxes.includes(b)||shards()<b.price||!window.mktGive){close();return}const E=Ev();E.it.cshard-=b.price;E.mkt.b.push(b.i);/* 1 Merchant Ticket for every 75 shards spent; the remainder carries over */E.mktSp=(E.mktSp||0)+b.price;const tk=Math.floor(E.mktSp/75);E.mktSp%=75;if(tk){E.it.rst=(E.it.rst||0)+tk;setTimeout(()=>{try{toast("+"+tk+" Merchant Ticket"+(tk>1?"s":""))}catch(_){}},1500)}boxes.splice(boxes.indexOf(b),1);if(b.tk)E.it.rst=(E.it.rst||0)+b.tk;else if(b.it)E.it[b.it.k]=(E.it[b.it.k]||0)+b.qt;else window.mktGive(b.m,b.v,b.a);try{window.mktApi.save();window.mktApi.render()}catch(_){}try{toast("Bought: "+(b.tk||b.it?"":label(b)+" ")+name(b))}catch(_){}close()};M.style.display="flex"}
 /* billboard: the next stock, scrollable with a finger, the mouse wheel or by dragging */
@@ -17204,15 +17195,30 @@ function boardDraw(){const x=BX2-cam.x,y=gy(BX2)-cam.y;if(x<-BW||x>VW+BW)return;
  const n=Math.floor(Ev().mktSp||0),by=top+LH+6;txt(n+" / 75",x,by+14,"#52ffb0",15);g.fillStyle="#24140a";g.fillRect(l+12,by+20,BW-24,7);g.fillStyle="#52ffb0";g.fillRect(l+12,by+20,(BW-24)*Math.min(1,n/75),7);txt("spent for next Merchant Ticket",x,by+39,"#fff",9)}
 const txt=(t,x,y,c,z)=>{g.font="800 "+z+"px system-ui";g.textAlign="center";g.lineWidth=3;g.strokeStyle="#000";g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
 const line=(...p)=>{g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
+/* the merchant rocks on his chair (the runners roll on the ground), hands resting on his lap */
+function rocker(x,y){const a=Math.sin(performance.now()/1000*1.7)*.11,R=42;
+ const curve=(d,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(new Path2D(d))},dot=(px,py,c)=>{g.fillStyle=c;g.beginPath();g.arc(px,py,2.7,0,7);g.fill()};
+ g.save();g.translate(x+R*a,y-R);g.rotate(a);g.translate(0,R);g.lineCap=g.lineJoin="round";
+ /* far arm and leg, behind the chair */
+ curve("M-9 -38L0 -31L7 -25","#15803d",3.2);dot(7,-25,"#15803d");curve("M-10 -21L7 -23L10 -5","#15803d",3.2);
+ curve("M-13 -19L-18 -55","#6b4226",4);curve("M-17 -44L-11 -44M-16 -34L-10 -34","#8a5a32",2.5);
+ curve("M-13 -18L9 -18M-12 -18L-14 -4M7 -18L9 -3","#6b4226",4);
+ curve("M-25 -8Q0 9 25 -8","#4a2a10",4.5);
+ /* body */
+ curve("M-9 -21L-9 -45M-9 -21L11 -22L15 -4L20 -4","#22c55e",3.6);
+ g.strokeStyle="#22c55e";g.lineWidth=3.6;g.beginPath();g.arc(-9,-54,9,0,7);g.stroke();
+ /* armrest, then the near arm: shoulder, elbow down, hand on the thigh */
+ curve("M-15 -29L7 -28M7 -28L7 -18","#8a5a32",3);
+ curve("M-9 -40L-3 -30L4 -23.5","#22c55e",3.6);dot(4,-23.5,"#22c55e");
+ g.restore()}
 function draw(){if(window.DIM2||!window.mktApi||!window.mktRoll)return;step();g.save();g.textBaseline="alphabetic";g.lineCap=g.lineJoin="round";
- const x=MX-cam.x,y=gy(MX)-cam.y;if(x>-120&&x<VW+120){g.strokeStyle="#6b4226";g.lineWidth=4;line(x-16,y-52,x-14,y,x-14,y-18,x+6,y-18,x+6,y);
-  g.strokeStyle="#22c55e";g.lineWidth=3.6;line(x-10,y-20,x-8,y-44);line(x-10,y-20,x+10,y-21,x+12,y);line(x-9,y-38,x+5,y-30,x+15,y-34);g.beginPath();g.arc(x-7,y-53,9,0,7);g.stroke();
+ const x=MX-cam.x,y=gy(MX)-cam.y;if(x>-120&&x<VW+120){rocker(x,y);
   const s=Math.max(0,Math.ceil((state().end-Date.now())/1000));txt("Merchant",x,y-86,"#4ade80",13);txt("Restock "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"),x,y-71,"#fff",11)}
   boardDraw();
   let near=null,hov=null;const r=g.canvas.getBoundingClientRect(),hx=HV?(HV[0]-r.left)*VW/r.width+cam.x:null,hy=HV?(HV[1]-r.top)*VH/r.height+cam.y:null;
   for(const b of boxes){if(HV&&Math.abs(hx-b.x)<b.w/2+14&&hy<b.y+8&&hy>b.y-b.w-14&&(!hov||b.w<hov.w))hov=b;if(Math.abs(P.x-b.x)<b.w/2+14&&P.y>b.y-b.w-20&&P.y-50<b.y&&(!near||b.w<near.w))near=b}
   const sel=hov||near;
-  for(const b of boxes){const l=b.x-b.w/2-cam.x,t=b.y-b.w-cam.y,w=b.w;if(l>VW||l+w<0)continue;crate(l,t,w,b===sel);if(b===sel)pic(b,l+w/2,t+w/2+w*.03,w*.66)}
+  for(const b of boxes){const l=b.x-b.w/2-cam.x,t=b.y-b.w-cam.y,w=b.w;if(l>VW||l+w<0)continue;crate(l,t,w,false)}
   if(sel){const px=Math.max(122,Math.min(VW-122,sel.x-cam.x)),top=Math.max(4,Math.min(sel.y-sel.w-cam.y-sel.w*.3-86,P.y-cam.y-166));g.fillStyle="rgba(15,15,30,.94)";g.fillRect(px-118,top,236,80);g.strokeStyle=col(sel);g.lineWidth=2;g.strokeRect(px-118,top,236,80);
    pic(sel,px-88,top+40,54);g.textAlign="left";const T=(v,y,c,z)=>{g.font="800 "+z+"px system-ui";g.fillStyle=c;g.fillText(v,px-58,top+y,170)};T(name(sel),18,col(sel),12);g.font="800 13px system-ui";vtx(sel,px-58,top+35,170);T("1 in "+fmt(odds(sel)),51,RC(RI(sel)),11);T(fmt(sel.price)+" Clover Shards",68,"#7dff6e",12)}
   g.restore()}
@@ -17275,6 +17281,77 @@ window.ptDraw=()=>{const now=performance.now(),dt=Math.min(.05,(now-prev)/1000||
   /* anyone walking over a potato takes it */if(q.age>.6&&Math.abs(P.x-q.x)<24&&Math.abs(P.y-q.y)<50){const e=E();e.it=e.it||{};e.it.potato=(e.it.potato||0)+1;tell("g|"+q.id);try{window.mktApi.save();window.mktApi.render();toast("+1 Potato")}catch(_){}return false}
   spud(q.x-cam.x,q.y-cam.y,7);return q.age<60});
  if(on){const x=P.x-cam.x+P.dir*16,y=P.y-cam.y-26;g.save();g.fillStyle="#555";g.fillRect(x+(P.dir>0?4:-18),y-4,14,6);g.fillRect(x-3,y+2,6,10);spud(x,y,10);g.restore()}};
+})();
+</script>
+<script>/* ---------- VOICE CHAT (optional, OFF by default): audio goes directly player to player (PeerJS / WebRTC). The game server only passes the voice id ("§vc|" chat messages). Listening needs no microphone: the mic is asked only when you turn it on ---------- */
+(()=>{
+const MAX=12,calls=new Map(),others=new Map();/* calls: voice id -> {c,au,t}; others: player id -> {pid,seen} */
+let on=false,peer=null,pid="",ac=null,silent=null,mic=null,micBusy=false,timer=0,lastHello=0,gen=0;
+const panel=document.getElementById("mpp");if(!panel)return;
+const box=document.createElement("div");box.style.cssText="display:flex;flex-direction:column;gap:6px;border-top:1px solid #fff3;padding-top:8px";
+box.innerHTML='<div class="mpr"><button type="button" id="vcb" style="flex:1"></button><button type="button" id="vcm" style="flex:1"></button></div><div id="vcs" style="font-size:11px;opacity:.8"></div>';
+panel.appendChild(box);
+const vb=box.querySelector("#vcb"),vm=box.querySelector("#vcm"),vs=box.querySelector("#vcs");
+const fl=document.createElement("button");fl.type="button";fl.title="Microphone on / off";
+fl.style.cssText="position:fixed;right:10px;top:calc(140px + env(safe-area-inset-top,0px));z-index:3;display:none;border:2px solid #fff;border-radius:50%;width:40px;height:40px;padding:0;font-size:18px;color:#fff;cursor:pointer";
+document.body.appendChild(fl);
+const linked=()=>!!(MP.id&&MP.ws&&MP.ws.readyState===1),say=t=>mpSend({t:"chat",m:"\u00a7vc|"+t});
+const hello=()=>{if(on&&pid&&linked()){lastHello=Date.now();say("h|"+pid)}};
+function ui(msg){
+ vb.textContent=on?"🔊 Voice chat: ON":"🔇 Voice chat: OFF";vb.style.background=on?"#16a34a":"#4b5563";
+ vm.textContent=mic?"🎤 Mic: ON":"🎤 Mic: OFF";vm.style.background=mic?"#16a34a":"#b91c1c";vm.disabled=!on||micBusy;vm.style.opacity=on?"1":".4";
+ fl.style.display=on?"block":"none";fl.textContent=mic?"🎤":"🔇";fl.style.background=mic?"#16a34a":"#b91c1c";
+ let n=0;for(const x of calls.values())if(x.au&&x.c.open!==false)n++;
+ vs.textContent=msg||(!on?"Turn it on to hear the others":!linked()?"Connect to multiplayer first":!pid?"Starting voice…":"Voice connected with "+n+" player"+(n===1?"":"s"))}
+const out=()=>(mic||silent);
+/* put the mic (or silence) on every call already open, without reconnecting */
+function swap(){const t=out().getAudioTracks()[0];for(const x of calls.values()){try{const s=x.c.peerConnection.getSenders()[0];if(s)s.replaceTrack(t).catch(()=>{})}catch(_){}}}
+function micOff(){if(!mic)return;const m=mic;mic=null;swap();try{m.getTracks().forEach(t=>t.stop())}catch(_){}ui()}
+async function micToggle(){
+ if(!on||micBusy)return;if(mic){micOff();return}
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){toast("Microphone not available: open the game from its https link");return}
+ micBusy=true;ui();const g=gen;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(g!==gen||!on){s.getTracks().forEach(t=>t.stop())}else{mic=s;s.getAudioTracks()[0].onended=()=>{if(mic===s)micOff()};swap()}}
+ catch(e){toast(e&&e.name==="NotAllowedError"?"Microphone blocked: allow it in the browser settings":"Cannot use the microphone")}
+ micBusy=false;ui()}
+function drop(id){const x=calls.get(id);if(!x)return;calls.delete(id);if(x.au){try{x.au.pause();x.au.srcObject=null}catch(_){}}try{x.c.close()}catch(_){}}
+const play=au=>{const p=au.play();if(p&&p.catch)p.catch(()=>{})};
+/* phones can block sound until the next tap: try again then */
+addEventListener("pointerdown",()=>{if(!on)return;try{ac&&ac.state==="suspended"&&ac.resume()}catch(_){}for(const x of calls.values())if(x.au&&x.au.paused)play(x.au)},true);
+function bind(c){const id=c.peer,x={c,au:null,t:Date.now()};calls.set(id,x);
+ c.on("stream",st=>{if(calls.get(id)!==x)return;if(!x.au){x.au=new Audio();x.au.autoplay=true;x.au.playsInline=true}if(x.au.srcObject!==st)x.au.srcObject=st;play(x.au);ui()});
+ const end=()=>{if(calls.get(id)===x){drop(id);ui()}};c.on("close",end);c.on("error",end)}
+/* only one of the two calls (the smaller voice id), so there are never double calls */
+function dial(){if(!on||!peer||!pid||peer.disconnected)return;for(const o of others.values()){if(calls.size>=MAX)break;if(!calls.has(o.pid)&&pid<o.pid){const c=peer.call(o.pid,out(),{metadata:{mp:MP.id}});if(c)bind(c)}}}
+function makePeer(){const g=gen;getIce().then(ice=>{if(g!==gen||!on||peer)return;const p=peer=new Peer(undefined,{debug:0,config:{iceServers:ice}});
+  p.on("open",i=>{if(p!==peer)return;pid=i;hello();dial();ui()});
+  p.on("call",c=>{const mp=c.metadata&&c.metadata.mp;if(p!==peer||calls.size>=MAX||!(others.has(mp)||MP.players.has(mp))){try{c.close()}catch(_){}return}drop(c.peer);bind(c);c.answer(out())});
+  p.on("disconnected",()=>setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)p.reconnect()},2000));
+  p.on("error",()=>{if(p===peer&&p.destroyed){peer=null;pid=""}})})}
+function tick(){
+ if(!MP.want&&!MP.ws){stop();return}/* multiplayer disconnected on purpose */
+ const now=Date.now();if(!peer)makePeer();
+ for(const[id,o]of[...others])if(now-o.seen>40000||(linked()&&!MP.players.has(id))){others.delete(id);drop(o.pid)}
+ for(const[id,x]of[...calls])if(!x.au&&now-x.t>15000)drop(id);else{const s=x.c.peerConnection&&x.c.peerConnection.connectionState;if(s==="failed"||s==="closed")drop(id)}
+ if(now-lastHello>12000)hello();dial();ui()}
+function start(){
+ if(!linked()){toast("Connect to multiplayer first");return}
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!window.Peer||!window.RTCPeerConnection||!AC){toast("Voice chat is not supported here");return}
+ if(!ac){ac=new AC();silent=ac.createMediaStreamDestination().stream}try{ac.resume()}catch(_){}
+ on=true;gen++;makePeer();timer=setInterval(tick,3000);ui()}
+function stop(){
+ if(!on)return;if(linked())say("x");on=false;gen++;clearInterval(timer);micOff();for(const id of[...calls.keys()])drop(id);others.clear();
+ const p=peer;peer=null;pid="";try{p&&p.destroy()}catch(_){}ui()}
+window.vcRemote=(msg,from)=>{
+ if(!on||from==null)return;const a=String(msg).split("|");
+ if(a[1]==="x"){const o=others.get(from);if(o){others.delete(from);drop(o.pid);ui()}return}
+ if(a[1]!=="h"||!/^[A-Za-z0-9_-]{4,64}$/.test(a[2]||""))return;
+ const o=others.get(from),fresh=!o||o.pid!==a[2];if(o&&fresh)drop(o.pid);others.set(from,{pid:a[2],seen:Date.now()});
+ if(fresh){hello();dial()}};
+vb.onclick=()=>on?stop():start();vm.onclick=micToggle;fl.onclick=micToggle;
+addEventListener("pagehide",stop);ui();
 })();
 </script>
 </body>
