@@ -1199,8 +1199,8 @@ const RS=[
 {c:"#ff9a2d",f:"#000",s:["#ff9a2d","#d4640a"],v:1},
 {c:"#3fd45a",f:["#4fe86a","#1a8a38"],fv:1,s:["#35c453","#0f5a22"],v:1},
 {c:"#ff5fa2",f:VR,s:["#a01010","#a05a10","#a09a10","#1f8a35","#1a7fa0","#3a2fa0","#a02a85"]},
-{c:"#5c5c66",f:"#5c5c66",s:["#b4b4be","#8a8a94"]},
-{c:"#fff3a3",f:"#fff3a3",s:["#b89a1e","#e8d35a"],v:1},
+{c:"#6a6a74",f:["#8a8a94","#34343c"],fv:1,s:["#4a4a54","#1e1e24"]},
+{c:"#ffec7a",f:"#ffffff",s:["#ffe566","#fffbe0"],v:1},
 {c:"#2e8b46",f:"#0a2a12",s:["#2f9a4a","#14522a"],v:1},
 {c:"#a82a2a",f:"#2a0508",s:["#b53030","#6a0f12"],v:1},
 {c:"#ff6b78",f:"#3a0a18",s:["#ffffff","#ff6b78"],v:1},{c:"#2a5fff",f:["#6aa0ff","#1a3aa8"],fv:1,s:["#2a5fff","#06103a"],sh:"#2a5fff",v:1},{c:"#0f8a2a",f:["#000000","#1fd050"],fv:1,s:["#1fd050","#000000"],sh:"#2aff5a",v:1},{c:"#3fe86a",f:["#ffffff","#1fd050"],fv:1,s:["#1fd050","#ffffff"],sh:"#7dffa0",v:1},{c:"#f7bbff",f:"#f7bbff",s:["#6a2a7a"],sh:"#f7bbff"},{c:"#d0141e",f:["#ff2a2a","#8a0000"],fv:1,s:["#2a0000"]}].map(q=>({...q,sw:3}));
@@ -2878,8 +2878,8 @@ try{addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;{con
 const PL=[];// no floating platforms: flat ground only
 let WXC=1,ZC=1,UQ=null,UT=0,BA=0,LPX=0,WT=0;const P={x:120,y:GY,vy:0,vx:0,dir:1,t:0,air:false,f:0},K={l:0,r:0,j:0},cam={x:0,y:0},trail=[],dust=[];
 // Teleport button: menu with the start of the world or the Crystal Cavern entrance
-try{{const tb=$("tpb"),tm_=$("tpm"),go=(x,xm)=>{window.XMAS=!!xm;tm_.classList.remove("show");P.x=x;P.vx=0;P.vy=0;P.air=true;P.y=GY+WORLD.h(x)-4;OX=0;OY=0;cam.x=P.x-VW/2;cam.y=P.y-VH*.6;puff(10,P.x,P.y)};
- tb.onclick=e=>{e.stopPropagation();tm_.classList.toggle("show")};$("tp0").onclick=()=>go(120);$("tp1").onclick=()=>go(26450);window.tpGo=go;$("tpmc").onclick=()=>{window.DIM2=false;go(18580)};$("tpiv").onclick=()=>{window.DIM2=false;go(18150)};$("tpw").onclick=()=>{window.DIM2=false;go(2320)};$("tpx").onclick=()=>go(3330,true);$("tps").onclick=()=>{const x=window.sprTp?window.sprTp():null;if(x==null){tm_.classList.remove("show");try{toast("No active sprout right now")}catch(_){}return}go(x)};
+try{{const tb=$("tpb"),tm_=$("tpm"),go=(x,xm)=>{tm_.classList.remove("show");if(window.DIM2){if(window.afkDimLock&&window.afkDimLock())return;window.DIM2=false}window.XMAS=!!xm;P.x=x;P.vx=0;P.vy=0;P.air=true;P.y=GY+WORLD.h(x)-4;OX=0;OY=0;cam.x=P.x-VW/2;cam.y=P.y-VH*.6;puff(10,P.x,P.y)};
+ tb.onclick=e=>{e.stopPropagation();tm_.classList.toggle("show")};$("tp0").onclick=()=>go(120);$("tp1").onclick=()=>go(26450);window.tpGo=go;$("tpmc").onclick=()=>{go(18580)};$("tpiv").onclick=()=>{go(18150)};$("tpw").onclick=()=>{go(2320)};$("tpx").onclick=()=>go(3330,true);$("tps").onclick=()=>{const x=window.sprTp?window.sprTp():null;if(x==null){tm_.classList.remove("show");try{toast("No active sprout right now")}catch(_){}return}go(x)};
  document.addEventListener("pointerdown",e=>{if(tm_.classList.contains("show")&&!tm_.contains(e.target)&&e.target!==tb)tm_.classList.remove("show")})}
 }catch(__e){console.error("[init-guard]",__e)}
 // ---------- WORLD: big night map. Flat ground (no floating platforms), 5 zones, small rivers with bridges, many landmarks ----------
@@ -3775,7 +3775,7 @@ WORLD.wall=(a,b,y)=>window.DIM2?Math.max(X0+40,Math.min(X1-40,b)):Oq.wall(a,b,y)
 ["perch","cap","ceil"].forEach(k=>WORLD[k]=(a,b,c,d)=>window.DIM2?null:Oq[k](a,b,c,d));
 WORLD.draw=tm=>{if(window.DIM2){W2draw(tm);return}Oq.draw(tm);if(!window.XMAS){const x=RX1-cam.x;if(x>-80&&x<VW+80)rk(x,GY-cam.y+WORLD.h(RX1)+2,tm,1.1)}};
 WORLD.front=tm=>{if(window.DIM2){for(let i=0;i<40;i++){const k=1+i%3,x=((i*131.7+Math.sin(tm+i)*10-cam.x*.5*k)%VW+VW)%VW,y=(i*71.3+tm*(8+k*6))%VH;g.fillStyle="rgba(200,205,230,.5)";g.fillRect(x,y,k*.7,k*.7)}return}Oq.front(tm);if(!window.XMAS){const x=RX1-cam.x;if(x>-250&&x<VW+250){const ry=GY-cam.y+WORLD.h(RX1)+2,t1=un()?"Dimension 2":"Sacrifice secrets for fuel";g.save();g.textAlign="center";g.lineJoin="round";g.lineWidth=5;g.strokeStyle="rgba(0,0,20,.9)";g.font="bold 18px system-ui";g.fillStyle="#fff";g.strokeText(t1,x,ry-240);g.fillText(t1,x,ry-240);if(!un()){const s2="Fuel "+abbr(fuel())+" / 1B";g.font="bold 14px system-ui";g.fillStyle="#ffe45a";g.strokeText(s2,x,ry-220);g.fillText(s2,x,ry-220)}g.restore()}}};
-const go2=x=>{window.XMAS=false;window.DIM2=x>=X0;P.x=x;P.vx=0;P.vy=0;P.air=true;P.y=GY+WORLD.h(x)-4;OX=0;OY=0;cam.x=P.x-VW/2;cam.y=P.y-VH*.6;puff(10,P.x,P.y)};
+const go2=(x,force)=>{if(!force&&(x>=X0)!==!!window.DIM2&&window.afkDimLock&&window.afkDimLock())return;window.XMAS=false;window.DIM2=x>=X0;P.x=x;P.vx=0;P.vy=0;P.air=true;P.y=GY+WORLD.h(x)-4;OX=0;OY=0;cam.x=P.x-VW/2;cam.y=P.y-VH*.6;puff(10,P.x,P.y)};
 const st="position:fixed;left:50%;transform:translateX(-50%);top:30%;z-index:500;max-width:86vw;text-align:center;line-height:1.35;padding:12px 18px;border-radius:14px;border:2px solid #fff;background:#3a1ea8;color:#fff;font:700 17px system-ui;box-shadow:0 0 20px #8a7bff;display:none";
 const rb=document.createElement("button");rb.style.cssText=st;document.body.appendChild(rb);
 
@@ -3783,7 +3783,7 @@ const rb=document.createElement("button");rb.style.cssText=st;document.body.appe
 /* STAY IN DIMENSION 2: the world (and the x position) is saved; when the page is reloaded you come back in Dimension 2 */
 {const DK="rngDim2",admOn=()=>{try{const a0=document.getElementById("adm");return !!(a0&&a0._on&&a0._on())}catch(_){return false}};let rdy=false,want=null;
 try{const sv=JSON.parse(localStorage.getItem(DK)||"null");if(sv&&sv.d&&isFinite(+sv.x)&&+sv.x>=X0&&+sv.x<=X1)want=+sv.x}catch(_){}
-const tryGo=()=>{try{if(want==null||window.DIM2||typeof P==="undefined"||!P)return;if(!(un()||admOn()))return;go2(want)}catch(_){}};
+const tryGo=()=>{try{if(want==null||window.DIM2||typeof P==="undefined"||!P)return;if(!(un()||admOn()))return;go2(want,true)}catch(_){}};
 if(want==null)rdy=true;else{[700,1600,3200].forEach(t=>setTimeout(tryGo,t));setTimeout(()=>{rdy=true},3800)}
 const sv2=()=>{if(window._noSave||!rdy||typeof P==="undefined"||!P)return;try{localStorage.setItem(DK,JSON.stringify(window.DIM2?{d:1,x:Math.round(P.x)}:{d:0}))}catch(_){}};
 setInterval(sv2,1000);addEventListener("pagehide",sv2);document.addEventListener("visibilitychange",()=>{if(document.hidden)sv2()})}
@@ -15471,7 +15471,7 @@ const sprUpSnd=()=>{try{if(window._idxSongOn)return;ac();const t=AC.currentTime;
 const sprSpawn=()=>{if(typeof P==="undefined"||SPR.some(q=>!q.adm&&!q.gl))return;const mx=Math.min(WW-400,25900);let x=0;for(let k=0;k<30;k++){x=400+Math.random()*(mx-400);if(!WORLD.inRiver(x))break}SPR.push({x,ph:Math.random()*6.28,on:0,m:0,v:-1,born:performance.now()/1000,t0:0,end:0,tk:0,fl:-9});try{toast("A lucky sprout has spawned")}catch(_){}};
 /* LOCAL sprout (no longer spawns by itself; planted by a Sprout Seed or admin): max 1 at a time; it waits until a roll near it starts it, then lasts SPR_DUR (2 min) */
 // (random local sprouts removed: only the global ones remain)
-window.sprTp=()=>{if(typeof P==="undefined"||!SPR.length)return null;const now=performance.now()/1000;let best=null,bp=9,bd=1e18;for(const q of SPR){if(!q||typeof q.x!=="number"||!!q.d2s!==!!window.DIM2)continue;let pr;if(q.pre)pr=2;else if(q.on){if(now>=q.end)continue;pr=0}else{if(now-q.born<SPR_FALL)continue;pr=1}const d=Math.abs(q.x-P.x);if(pr<bp||(pr===bp&&d<bd)){best=q;bp=pr;bd=d}}return best?best.x:null};/* teleport button: x of the sprout to reach (started first, then waiting, then announced; the nearest one) */
+window.sprTp=()=>{if(typeof P==="undefined"||!SPR.length)return null;const now=performance.now()/1000;let best=null,bp=9,bd=1e18;for(const q of SPR){if(!q||typeof q.x!=="number"||q.d2s)continue;let pr;if(q.pre)pr=2;else if(q.on){if(now>=q.end)continue;pr=0}else{if(now-q.born<SPR_FALL)continue;pr=1}const d=Math.abs(q.x-P.x);if(pr<bp||(pr===bp&&d<bd)){best=q;bp=pr;bd=d}}return best?best.x:null};/* teleport button: x of the sprout to reach (started first, then waiting, then announced; the nearest one) */
 window.sprSeed=()=>{if(window.DIM2){try{toast("Sprouts can't grow in Dimension 2")}catch(_){}return true}if(typeof P==="undefined")return false;const now=performance.now()/1000;if(MP.id&&MP.pub&&SPR.some(q=>!q.adm&&!q.d2s&&!(q.gl&&!q.rs)&&!(q.on&&now>=q.end)))return false;/* public room: max 1 non-global sprout at a time (shared or planted) */if(SPR.some(q=>Math.abs(q.x-P.x)<=SPR_R&&!(q.on&&now>=q.end)))return false;let x=P.x+4*PXM;if(WORLD.inRiver(x))x=P.x-4*PXM;const s=plMake(Date.now()*1000+Math.floor(Math.random()*1000),Math.round(x),0);SPR.push(s);try{toast("A sprout is growing near you")}catch(_){}plSend(s);return true};/* Sprout Seed: the same sprout for everyone in the room (spot, start, luck, variants) */
 /* luck and variants come from a generator seeded with the sprout's id, the start second is sent to the room */
 const plMake=(id,x,Ts)=>{const r=gsRng(id%2147483647+99),m=r()<.05?101+Math.floor(r()*400):1+Math.floor(r()*100),s={x,ph:(id%628)/100,on:0,gl:1,rs:1,sd:1,pid:id,slot:-1,r,dur:SPR_DUR,m,v:-1,born:performance.now()/1000,t0:0,end:0,tk:0,tl:0,fl:-9,steps:0};if(Ts)rsAct(s,Ts);return s};
@@ -16143,7 +16143,7 @@ function wkOpen(n){const cost=WKBOX*n;if(wbBusy)return;if(wbGems()<cost){wbAuto=
  P2("M-28 -80H28V-42H-28Z","#8b5a2b");P2("M28 -80L40 -90V-52L28 -42Z","#6b421d");
  P2("M-28 -80L-40 -94L-10 -96L0 -80Z","#b9813f");P2("M0 -80L14 -96L44 -94L28 -80Z","#b9813f");P2("M0 -80V-42",null,2);
  g.font="800 15px system-ui";g.textAlign="center";g.lineWidth=4;g.strokeStyle="#1b1630";g.fillStyle="#fff";g.strokeText("Worker Box",4,-104);g.fillText("Worker Box",4,-104);g.restore()}}
-function wbTp(){window.DIM2=false;const p=$("ip");if(p)p.classList.remove("show");window.tpGo(WBX-40)}
+function wbTp(){const p=$("ip");if(p)p.classList.remove("show");window.tpGo(WBX-40)}
 function wkRender(l){window.wkApi.trim();const A=window.wkApi,have=(E.it&&E.it.diamond)||0;
  const B=document.createElement("div");B.style.cssText="margin-top:10px;padding:10px;border:2px solid #38bdf8;border-radius:10px;text-align:center;font:700 12px system-ui";B.innerHTML='<div style="font-size:15px;font-weight:800">Worker Box</div><div style="margin:4px 0">Find it in the map, near the start · '+WKBOX+" "+dmdSym(12)+" each · you have "+have+" "+dmdSym(12)+"</div>";
  B.appendChild(wkBtn("Teleport",wbTp));l.appendChild(B);l.appendChild(wbEl("Equipped "+A.count()+" / "+A.max,"margin-top:10px;text-align:center;font:800 13px system-ui"));
@@ -16480,6 +16480,7 @@ window.guideDraw=tm=>{const x=BX-cam.x,y=GY+WORLD.h(BX)-cam.y,n=near()&&!M.class
 (()=>{
 const HC_MS=2700,hcOn=()=>!!(window.HC||($("hcm")&&$("hcm").checked));/* HARDCORE AFK: exactly 1 roll every 2.7 s away, no bulk / roll speed */
 const KEY="fe_afk_last",MIN_MS=60000,MAX_H=24,MAXN=1e7,KEEPMAX=3000;
+window.afkDimLock=()=>{if(!window._afkHcLock)return false;try{toast("You can't change dimension until the AFK rolls are finished")}catch(_){}return true};
 let running=false,pend=0,bankAsk=true;/* bankAsk: offer the saved rolls once at every rejoin */
 /* SAVED AFK ROLLS ("Later"): a number of rolls kept for the next rejoin, separate for Hardcore */
 const bKey=()=>"fe_afk_bank"+(hcOn()?"_hc":""),bank=()=>{try{return Math.max(0,Math.min(MAXN,Math.floor(+localStorage.getItem(bKey())||0)))}catch(_){return 0}};
