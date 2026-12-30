@@ -17252,7 +17252,7 @@ function crate(l,t,w,open){const f=w*.13,R=(c,a,b,d,e)=>{g.fillStyle=c;g.fillRec
 /* clover variant written with its own colours */
 function vtx(b,x,y,max){const st=!b.it&&!b.tk&&V[b.v]&&V[b.v].t,F=st&&st.f,S=st&&st.s,v=label(b);let f=F||col(b);if(Array.isArray(F)){f=g.createLinearGradient(x,0,x+Math.min(max,g.measureText(v).width),0);F.forEach((c,i)=>f.addColorStop(i/Math.max(1,F.length-1),c))}
  g.lineJoin="round";g.lineWidth=3;g.strokeStyle=(S&&S[0])||(F==="#000"?"#fff":"#000");g.strokeText(v,x,y,max);g.fillStyle=f;g.fillText(v,x,y,max)}
-function nextList(){const E=Ev(),q=state(),k=q.k+"|"+E.mktGold+"|"+cci().t+"|"+E.mktSeed;if(k!==nk){nk=k;/* rarest on top (?What? is the lowest); same rarity: higher 1-in-N first */const rk=o=>{const r=RI(o);return r===18?-1:r};nl=gen(q.k+1).sort((a,b)=>rk(b)-rk(a)||odds(b)-odds(a))}return nl}
+function nextList(){const E=Ev(),q=state(),k=q.k+"|"+E.mktGold+"|"+cci().t+"|"+E.mktSeed;if(k!==nk){nk=k;/* rarest on top (?What? is the lowest); same rarity: higher 1-in-N first */const rk=o=>{const r=RI(o);return r===18?-1:r};nl=gen(q.k+1).sort((a,b)=>!!(b.it||b.tk)-!!(a.it||a.tk)||rk(b)-rk(a)||odds(b)-odds(a))/* items and tickets first, then clovers */}return nl}
 function boardDraw(){const x=BX2-cam.x,y=gy(BX2)-cam.y;if(x<-BW||x>VW+BW)return;
  const l=x-BW/2,t=y-BH,s=Math.max(0,Math.ceil((state().end-Date.now())/1000)),L=nextList(),top=t+38,max=Math.max(0,L.length*RH-LH);off=Math.max(0,Math.min(max,off));
  g.fillStyle="#6b4226";g.fillRect(l,t,BW,BH);g.strokeStyle="#2b1707";g.lineWidth=5;g.strokeRect(l,t,BW,BH);
