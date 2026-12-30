@@ -17313,21 +17313,16 @@ function invDraw(){if(window.DIM2)return;const x=IX-cam.x,y=gy(IX)-cam.y;if(x<-2
  const bx=x+98,cy=y-32;disc(bx,cy+3,23,"#111");disc(bx,cy-2+dn,21,off?"#666":"#e02424");tx("INVEST",bx,cy-7+dn,"#fff",10);tx("1",bx,cy+5+dn,"#fff",12);
  g.restore()}
 /* NEXT STOCK WEBHOOK: items with 1 in 1,000+ (Biome Device and up); clovers with 1 in 1,000,000+ or variant {SUPER} (1 in 100,000) and up. Each box is posted once. */
-const SHK="https://discord.com/api/webhooks/1587823531511513191/PyrLhTwMwNPcpUodwOqfFPFdmU_Lxso5M4XNdqbYY93-rVO3frKkOHSIsuhTVaHGi8wk";
-let shWait=Date.now()+15000;/* let the account save load first */
+/* the game sends the Worker the rare items of the next 7 days; the Worker posts each one when its stock starts, even with the game closed */
+let shDone="",shBusy=false,shWait=Date.now()+15000;/* let the account save load first */
 const shRare=b=>b.it?b.it.o>=1000:!b.tk&&(odds(b)>=1e6||!!(V[b.v]&&V[b.v].c>=1e5&&!V[b.v].unob));
-setInterval(()=>{try{const who=window.__dcName&&window.__dcName();if(!who||!window.mktApi||!window.mktRoll||Date.now()<shWait)return;
- const L=nextList(),k=state().k+1;let sent=[];try{sent=JSON.parse(localStorage.getItem("rngStockHook"))||[]}catch(_){}
- const lines=[],keys=[];let len=0;
- for(const b of L){if(!shRare(b))continue;const id=[seed(),k,b.i,name(b)].join("|");if(sent.includes(id))continue;
-  const t="**"+name(b)+'** is in stock for "'+who+'"'+(b.it?"":" with a chance of 1 in "+fmt(odds(b)));
-  if(len+t.length>1900)break;/* the rest goes in the next message */len+=t.length+1;lines.push(t);keys.push(id)}
- if(!lines.length)return;
- const store=a=>{try{localStorage.setItem("rngStockHook",JSON.stringify(a.slice(-300)))}catch(_){}};
- store(sent.concat(keys));shWait=Date.now()+5000;
- fetch(SHK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Merchant",content:lines.join("\n"),allowed_mentions:{parse:[]}})})
-  .then(r=>{if(!r.ok)throw 0}).catch(()=>{shWait=Date.now()+60000;try{store((JSON.parse(localStorage.getItem("rngStockHook"))||[]).filter(x=>!keys.includes(x)))}catch(_){}})
-}catch(e){console.error("[stock hook]",e)}},5000);
+setInterval(async()=>{const au=window.__dcAuth&&window.__dcAuth();if(!au||shBusy||!window.mktApi||!window.mktRoll||Date.now()<shWait)return;shBusy=true;
+ try{const E=Ev(),q=state(),key=[au.name,q.k,q.end,E.mktGold,[100,500,3000,6000].filter(x=>cci().t>=x).length,seed()].join("|");
+  if(key!==shDone){const list=[],now=Date.now();for(let j=1;j<=168&&list.length<200;j++)for(const b of gen(q.k+j))if(shRare(b)&&list.length<200)list.push({in:Math.round(q.end+(j-1)*EVERY-now),n:name(b),c:b.it?"":fmt(odds(b))});
+   const base=WS_URL.replace(/^ws/,"http").replace(/[?#].*$/,"").replace(/\/+$/,"");
+   const r=await fetch(base+"/acct/merchant",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({name:au.name,tok:au.tok,list})});
+   if(!(await r.json()).ok)throw new Error("merchant");shDone=key}
+ }catch(e){shWait=Date.now()+60000;console.error("[stock hook]",e)}finally{shBusy=false}},5000);
 const hook=()=>{const G=window.guideDraw;if(!G){setTimeout(hook,300);return}window.guideDraw=tm=>{G(tm);try{draw();invDraw()}catch(e){console.error("[merchant]",e)}}};addEventListener("load",hook);if(document.readyState==="complete")hook();
 const cv=g.canvas;let dn=null;
 const wp=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*VW/r.width+cam.x,sy:(e.clientY-r.top)*VH/r.height}},onB=e=>{const p=wp(e),y=p.sy+cam.y;return!window.DIM2&&!window.XMAS&&Math.abs(p.x-BX2)<BW/2&&y<gy(BX2)&&y>gy(BX2)-BH},eat=e=>e.stopImmediatePropagation();
