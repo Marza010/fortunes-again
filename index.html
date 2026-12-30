@@ -15565,7 +15565,7 @@ setInterval(()=>{if(typeof P==="undefined")return;const n=Date.now()/1000,f=Math
   try{if(want[k]==="wait"&&el<15)toast("🌱 A lucky sprout has appeared! Roll next to it to start it");else if(want[k]==="act"&&el<10)toast("🌱 A lucky sprout has started!")}catch(_){}}
  SPR.forEach(s=>{if(s.rs&&s.on)gsAdv(s)})},500);
 // ===== DISCORD ALERT 5 MINUTES BEFORE THE GLOBAL SPROUT: posts only "Sprout Alert" to the webhook (no ping). Every open game would send it, so it is sent ONLY by a browser where the admin panel is unlocked (set GS_PING_ANY=true to let every player send it; the browser remembers the slot it already announced). =====
-{const GS_HOOK="h:sprout",GS_ROLE_ID="",GS_PING_ANY=false,GS_PING_LEFT=300,GS_PING_MIN=120;let gsPinged=0,gsBusy=false;window.sprHook=GS_HOOK;/* same webhook for the Dimension 2 sprout alert */
+{const GS_HOOK="h:sprout",GS_ROLE_ID="",GS_PING_ANY=true,GS_PING_LEFT=300,GS_PING_MIN=120;let gsPinged=0,gsBusy=false;window.sprHook=GS_HOOK;/* same webhook for the Dimension 2 sprout alert */
 /* sends from 300s down to 120s before the sprout (a wide window so throttled background tabs / late page loads still catch it); the slot is marked as sent ONLY after Discord accepts the post, so a failed post is retried on the next tick */
 setInterval(()=>{try{if(gsBusy)return;const n=Date.now()/1000,nx=gsSlot()+GS_EVERY,left=nx-n;if(left>GS_PING_LEFT||left<GS_PING_MIN||gsPinged===nx)return;if(!GS_PING_ANY){const am=document.getElementById("adm");if(!(am&&am._on&&am._on()))return}
  let sv=null;try{sv=localStorage.getItem("gsPingSent")}catch(_){}if(sv===String(nx)){gsPinged=nx;return}
