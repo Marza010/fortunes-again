@@ -2742,19 +2742,19 @@ function vbStar(x,t,W,H){const T=Math.PI*2,p=.5+.5*Math.sin(t*2.6),C=W/2;
 // ---------- Femboy star (the cute disguise of Doom Slayer): pastel heart with the blue/pink/white stripes, bow, orbiting hearts and sparkles ----------
 function fbStar(x,t,W,H){const T=Math.PI*2,p=.5+.5*Math.sin(t*2.4),C=W/2,rn=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
  x.save();x.translate(C,H/2);x.lineCap=x.lineJoin="round";
- {const q=x.createRadialGradient(0,0,2,0,0,48);q.addColorStop(0,"rgba(255,182,224,"+(.6+.2*p)+")");q.addColorStop(.55,"rgba(143,216,255,.28)");q.addColorStop(1,"rgba(143,216,255,0)");x.fillStyle=q;x.fillRect(-48,-48,96,96)}
+ {const q=x.createRadialGradient(0,0,2,0,0,48);q.addColorStop(0,"rgba(255,194,224,"+(.6+.2*p)+")");q.addColorStop(.55,"rgba(255,204,230,.28)");q.addColorStop(1,"rgba(255,204,230,0)");x.fillStyle=q;x.fillRect(-48,-48,96,96)}
  const spike=(a,r,w,c)=>{x.save();x.rotate(a);x.fillStyle=c;x.beginPath();x.moveTo(0,-r);x.lineTo(w,-w);x.lineTo(0,0);x.lineTo(-w,-w);x.closePath();x.fill();x.restore()};
- for(let i=0;i<4;i++){spike(i*T/4+t*.3,46,4,"rgba(255,255,255,.8)");spike(i*T/4+T/8-t*.4,34+4*p,3,i%2?"rgba(143,216,255,.8)":"rgba(255,160,214,.85)")}
+ for(let i=0;i<4;i++){spike(i*T/4+t*.3,46,4,"rgba(255,230,242,.8)");spike(i*T/4+T/8-t*.4,34+4*p,3,i%2?"rgba(255,204,230,.8)":"rgba(255,188,220,.85)")}
  const heart=s=>{x.beginPath();x.moveTo(0,s*.95);x.bezierCurveTo(-s*1.55,-s*.05,-s*1,-s*1.25,0,-s*.5);x.bezierCurveTo(s*1,-s*1.25,s*1.55,-s*.05,0,s*.95);x.closePath()};
  x.save();x.translate(0,2+Math.sin(t*2)*1.5);
- x.shadowColor="#ff7fc0";x.shadowBlur=9+4*p;heart(24);x.fillStyle="#fff";x.fill();x.shadowBlur=0;
- x.save();heart(24);x.clip();["#5bcefa","#f5a9b8","#ffffff","#f5a9b8","#5bcefa"].forEach((c,i)=>{x.fillStyle=c;x.fillRect(-40,-21+i*9,80,9.6)});x.restore();
- heart(24);x.strokeStyle="#ff5fa8";x.lineWidth=2.4;x.stroke();x.strokeStyle="#fff";x.lineWidth=.8;x.stroke();
- x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.ellipse(-12,-8,4.2,2.4,-.6,0,T);x.fill();
- x.save();x.translate(-13,-23);x.rotate(-.3);x.fillStyle="#ff7fc0";x.strokeStyle="#fff";x.lineWidth=.8;[-1,1].forEach(s=>{x.beginPath();x.moveTo(0,0);x.lineTo(s*9,-5);x.lineTo(s*9,5);x.closePath();x.fill();x.stroke()});x.beginPath();x.arc(0,0,2.4,0,T);x.fill();x.restore();
+ x.shadowColor="#ffbcdc";x.shadowBlur=9+4*p;heart(24);x.fillStyle="#ffe6f2";x.fill();x.shadowBlur=0;
+ x.save();heart(24);x.clip();["#ffbcdc","#ffd1e8","#ffe6f2","#ffd1e8","#ffbcdc"].forEach((c,i)=>{x.fillStyle=c;x.fillRect(-40,-21+i*9,80,9.6)});x.restore();
+ heart(24);x.strokeStyle="#ffaad2";x.lineWidth=2.4;x.stroke();x.strokeStyle="#ffe6f2";x.lineWidth=.8;x.stroke();
+ x.fillStyle="rgba(255,230,242,.9)";x.beginPath();x.ellipse(-12,-8,4.2,2.4,-.6,0,T);x.fill();
+ x.save();x.translate(-13,-23);x.rotate(-.3);x.fillStyle="#ffbcdc";x.strokeStyle="#ffe6f2";x.lineWidth=.8;[-1,1].forEach(s=>{x.beginPath();x.moveTo(0,0);x.lineTo(s*9,-5);x.lineTo(s*9,5);x.closePath();x.fill();x.stroke()});x.beginPath();x.arc(0,0,2.4,0,T);x.fill();x.restore();
  x.restore();
- for(let i=0;i<6;i++){const a=t*.8+i*T/6,r=39+3*Math.sin(t*2+i);x.save();x.translate(Math.cos(a)*r,Math.sin(a)*r*.9);x.fillStyle=i%2?"#ffb3de":"#8fd8ff";x.strokeStyle="#fff";x.lineWidth=.6;heart(4.2);x.fill();x.stroke();x.restore()}
- for(let i=0;i<9;i++){const a=rn(i)*T,r=14+rn(i+9)*30,tw=.5+.5*Math.sin(t*3.4+i*1.9);x.fillStyle="rgba(255,255,255,"+(.3+.7*tw)+")";x.save();x.translate(Math.cos(a)*r,Math.sin(a)*r);x.rotate(t+i);x.fillRect(-1.6*tw-.4,-.4,3.2*tw+.8,.8);x.fillRect(-.4,-1.6*tw-.4,.8,3.2*tw+.8);x.restore()}
+ for(let i=0;i<6;i++){const a=t*.8+i*T/6,r=39+3*Math.sin(t*2+i);x.save();x.translate(Math.cos(a)*r,Math.sin(a)*r*.9);x.fillStyle=i%2?"#ffbcdc":"#ffd1e8";x.strokeStyle="#ffe6f2";x.lineWidth=.6;heart(4.2);x.fill();x.stroke();x.restore()}
+ for(let i=0;i<9;i++){const a=rn(i)*T,r=14+rn(i+9)*30,tw=.5+.5*Math.sin(t*3.4+i*1.9);x.fillStyle="rgba(255,230,242,"+(.3+.7*tw)+")";x.save();x.translate(Math.cos(a)*r,Math.sin(a)*r);x.rotate(t+i);x.fillRect(-1.6*tw-.4,-.4,3.2*tw+.8,.8);x.fillRect(-.4,-1.6*tw-.4,.8,3.2*tw+.8);x.restore()}
  x.restore()}
 // ---------- Doom Slayer star: hellfire ring, inverted pentagram and the Crucible tip-down ----------
 function dsStar(x,t,W,H){const T=Math.PI*2,p=.5+.5*Math.sin(t*3.3),C=W/2,rn=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
