@@ -13837,7 +13837,7 @@ label:has(#mpu),label:has(#mpn){display:none!important}
  ["mpn","mpr","mpu","mpm","mpmin"].forEach(id=>["keydown","keyup","keypress"].forEach(ev=>$q(id).addEventListener(ev,e=>e.stopPropagation())));
  b.addEventListener("click",()=>p.classList.toggle("show"));$q("mpx").addEventListener("click",()=>p.classList.remove("show"));
  $q("mpc").addEventListener("click",()=>{if(MP.want||MP.ws){mpLs("rngMPoff","1");mpDisconnect()}else{mpLs("rngMPoff",null);MP.slot=1;MP.fail=0;MP.room="public";mpLs("rngMPpriv",null);MP.url=$q("mpu").value.trim();mpConnect()}});
- const chat=()=>{const i=$q("mpm"),t=i.value.trim();if(t&&MP.id&&t[0]!=="\u00a7"){mpSend({t:"chat",m:t});}i.value=""};
+ const chat=()=>{const i=$q("mpm"),t=i.value.trim();if(t&&!MP.id){toast("Not connected: message not sent");return}if(t&&t[0]!=="\u00a7"){mpSend({t:"chat",m:t});}i.value=""};
  $q("mpsend").addEventListener("click",chat);$q("mpm").addEventListener("keydown",e=>{if(e.key==="Enter")chat()});
 })();
 }catch(__e){console.error("[init-guard]",__e)}
@@ -13870,7 +13870,7 @@ try{(function(){
  w.innerHTML=`<div class="mpls" id="mpcr"></div><div class="mpls" id="mpcc"></div><div class="mpin"><input id="mpci" maxlength="140" placeholder="Chat…" autocomplete="off"><button id="mpcs">Send</button></div><button id="mpcbt" type="button" title="Open / close chat">💬</button>`;
  document.body.appendChild(w);
  const i=document.getElementById("mpci");["keydown","keyup","keypress"].forEach(ev=>i.addEventListener(ev,e=>e.stopPropagation()));
- const send=()=>{const t=i.value.trim();if(t&&MP.id&&t[0]!=="\u00a7")mpSend({t:"chat",m:t});i.value=""};
+ const send=()=>{const t=i.value.trim();if(t&&!MP.id){toast("Not connected: message not sent");return}if(t&&t[0]!=="\u00a7")mpSend({t:"chat",m:t});i.value=""};
  document.getElementById("mpcs").addEventListener("click",send);i.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
  document.getElementById("mpcbt").addEventListener("click",()=>{mpCW.open=!mpCW.open;mpCWSync();if(mpCW.open)setTimeout(()=>{try{i.focus()}catch(e){}},0)});
 })();
@@ -14012,7 +14012,8 @@ function mpWsRelay(room){
   myId=Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
  let dead=false,hb=null,pg=null,sock=null,isUp=false,tries=0,down=0,announced=false;const known=new Set(),seen=new Map(),askAt=new Map();
  const emit=m=>ws.onmessage&&ws.onmessage({data:JSON.stringify(m)});
- const pub=o=>{if(sock&&isUp){try{sock.send(JSON.stringify({...o,id:myId}))}catch(e){}}};
+ const queue=[];
+ const pub=o=>{if(o.t==="chat"&&!(sock&&isUp&&sock.readyState===1)&&String(o.m)[0]!=="\u00a7"){queue.push(o);if(queue.length>20)queue.shift();return}if(sock&&isUp){try{sock.send(JSON.stringify({...o,id:myId}))}catch(e){}}};
  const mkP=()=>({id:myId,u:MPU,name:MP.name,eq:mpEq(eq),en:window.enMine?window.enMine():[],st:mpSt()});
  const gone=id=>{seen.delete(id);if(known.delete(id))emit({t:"leave",id})};
  const meet=(p,id,say)=>{if(!p||typeof p!=="object"||known.has(id))return;p.id=id;known.add(id);emit({t:"join",p});if(say)try{mpFeed("Player joined: "+String(p.name||"?").slice(0,40))}catch(e){}};
@@ -14036,6 +14037,7 @@ function mpWsRelay(room){
   if(!pg)pg=setInterval(()=>{if(isUp)pub({t:"ping"})},8000);// keep-alive even when the tab is in the background
   if(!ws.readyState){ws.linked=1;MP.fail=0;_wsBad=0;ws.readyState=1;ws.onopen&&ws.onopen();if(!announced){announced=true;try{mpFeed("Connected to the room!")}catch(e){}}}
   else pub({t:"hello",p:mkP()});// reconnected: introduce myself again
+  queue.splice(0).forEach(pub);
  };
  const connect=()=>{
   if(dead)return;let fin=false,s,to=null;
@@ -14048,12 +14050,18 @@ function mpWsRelay(room){
   s.onopen=()=>{if(fin||dead)return;clearTimeout(to);isUp=true;tries=0;opened()};
   s.onmessage=e=>{if(!fin&&!dead)onMsg(e.data)};
   s.onerror=bad;s.onclose=bad;
+  ws.kick=()=>{if(isUp)bad()};
  };
  ws.send=str=>{let m;try{m=JSON.parse(str)}catch(_){return}
   if(m.t==="join"){emit({t:"welcome",id:myId,players:[]});pub({t:"hello",p:mkP()});return}
   pub(m);
   if(m.t==="chat")emit({...m,id:myId})};
  ws.close=()=>{if(dead)return;dead=true;ws.readyState=3;clearInterval(hb);clearInterval(pg);try{pub({t:"leave"})}catch(e){}const S=sock;setTimeout(()=>{try{S&&S.close()}catch(_){}},250);setTimeout(()=>ws.onclose&&ws.onclose(),0)};
+ let hid=0,beat=Date.now();
+ const back=()=>{if(document.hidden){hid=hid||Date.now();return}const away=hid?Date.now()-hid:0;hid=0;beat=Date.now();if(away>30000&&ws.kick)ws.kick()};
+ document.addEventListener("visibilitychange",back);
+ const wake=setInterval(()=>{const n=Date.now(),gap=n-beat;beat=n;if(gap>90000&&ws.kick)ws.kick()},5000);/* PC or phone was asleep */
+ const stop=ws.close;ws.close=()=>{clearInterval(wake);document.removeEventListener("visibilitychange",back);stop()};
  setTimeout(connect,0);return ws}
 function mpConnect(){
  if(!(window.__dcName&&window.__dcName())){try{mpStatus("Log in with Discord to play")}catch(_){}try{window.gateSync&&window.gateSync()}catch(_){}return}
@@ -16818,8 +16826,13 @@ const who=()=>{try{return(window.__dcName&&window.__dcName())||"A player"}catch(
 const Q={},T={};
 const botName=url=>url===U10?"Stella":url===U8?"Fischl":url===U9?"Captain Flarg":url===U11?"Rin":url===U7?"pluto":url===C.url2?"Rig":url===C.url3?"Lime":"Jake";/* sender name per channel: secret rolls Jake, normal auras Zoink, enchant rolls Lime, enchant misses Stella, HC rolls pluto */
 const post=async(url,embeds)=>{const nm=embeds&&embeds[0]&&embeds[0]._nm;/* _nm: sender name of that embed (normal auras are always sent as Rig, even through the Jake webhook) */const body={username:nm||botName(url),embeds:embeds.map(e=>{if(!e||!e._nm)return e;const r={...e};delete r._nm;return r})};for(let i=0;i<3;i++){const r=await window.hookPost(url.slice(2),JSON.stringify(body).split("\u{1F411}").join("EpicSheep"));if(r.status===429){let w=2;try{w=(await r.json()).retry_after||2}catch(_){}await new Promise(f=>setTimeout(f,Math.ceil(w*1000)+200));continue}return r.ok}return false};
-const flush=async url=>{T[url]=0;const q=Q[url]||[];if(!q.length||!OK(url)){Q[url]=[];return}const b=q.splice(0,1);/* ONE embed per Discord message: messages are never stuck together, they go out one after the other */try{await post(url,b)}catch(_){}if(q.length)T[url]=setTimeout(()=>flush(url),1200)};
-const push=(url,e)=>{if(!OK(url))return;const q=Q[url]||(Q[url]=[]);if(q.length>100)q.shift();q.push(e);if(!T[url])T[url]=setTimeout(()=>flush(url),1500)};
+/* a message that could not be sent stays in the queue (saved in this browser) and is tried again, so AFK finds are not lost */
+const QK="rngDcQueue",qSave=()=>{try{localStorage.setItem(QK,JSON.stringify(Q))}catch(_){}},FAILS={};
+const flush=async url=>{const q=Q[url]||[];if(!q.length||!OK(url)){Q[url]=[];T[url]=0;qSave();return}const b=q[0];/* ONE embed per Discord message: messages are never stuck together, they go out one after the other */let ok=false;try{ok=await post(url,[b])}catch(_){}
+ FAILS[url]=ok?0:(FAILS[url]||0)+1;if(ok||FAILS[url]>=20){const i=q.indexOf(b);if(i>=0)q.splice(i,1);FAILS[url]=0;qSave()}
+ T[url]=q.length?setTimeout(()=>flush(url),FAILS[url]?15000:1200):0};
+const push=(url,e)=>{if(!OK(url))return;const q=Q[url]||(Q[url]=[]);if(q.length>300)q.shift();q.push(e);qSave();if(!T[url])T[url]=setTimeout(()=>flush(url),1500)};
+try{const old=JSON.parse(localStorage.getItem(QK))||{};for(const u in old)if(OK(u)&&Array.isArray(old[u])&&old[u].length){Q[u]=old[u];T[u]=setTimeout(()=>flush(u),5000)}}catch(_){}
 /* border colour by rarity (RNG for normal auras, SRNG for secrets); below 1B the default colour is used */
 const TIERS=[[1e303,0xffd6e7],[1e27,0x9dffb0],[1e24,0x26a352],[1e21,0x3498db],[1e18,0xff7b7b],[1e15,0x8b0000],[1e14,0x1e7b34],[1e12,0xfff3a3],[1e11,0x4f545c],[1e10,0x9b59b6],[1e9,0x2ecc71]];
 const UR_COL=0x0000ff,AS_COL=0xd6f4ff;/* Ultra Rare (100K-<1M): solid strong blue; Ascended (10M-<100M): very pale blue */
