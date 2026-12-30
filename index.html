@@ -17207,8 +17207,10 @@ function step(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000||0);
  const done=[];for(const b of boxes.slice().sort((a,c)=>c.y-a.y)){let floor=gy(b.x);for(const o of done)if(Math.abs(o.x-b.x)<(o.w+b.w)/2-4&&o.y-o.w>=b.y-12)floor=Math.min(floor,o.y-o.w);
   b.vy+=1400*dt;b.y+=b.vy*dt;if(b.y>=floor){b.y=floor;b.vy=b.vy>260?-b.vy*.22:0}done.push(b)}}
 const M=document.createElement("div");M.style.cssText="position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)";document.body.appendChild(M);
-const close=()=>M.style.display="none";M.onclick=e=>{if(e.target===M)close()};
-function open(b){K.l=K.r=K.j=0;M.innerHTML='<div style="width:min(300px,88vw);padding:18px;border-radius:14px;background:#1c1c2b;border:3px solid '+col(b)+';color:#fff;text-align:center;font:700 14px system-ui"><div style="font-size:19px;color:'+col(b)+'">'+name(b)+'</div><div class="mri"><img alt="" src="'+icoSrc(b).src+'" style="width:100%;height:100%;object-fit:contain"></div><div style="opacity:.8">Rarity: 1 in '+fmt(odds(b))+'</div><div style="margin:10px;color:#7dff6e">Price: '+fmt(b.price)+' Clover Shards</div><button type="button" style="margin:10px 4px 0;padding:9px 18px;border:0;border-radius:8px;background:#16a34a;color:#fff;font:800 14px system-ui">Buy</button><button type="button" style="margin:10px 4px 0;padding:9px 18px;border:0;border-radius:8px;background:#444;color:#fff;font:800 14px system-ui">Close</button></div>';
+const close=()=>M.style.display="none";/* MOBILE FIX: after a tap the browser sends a late "click" to whatever is now under the finger, which closed the crate popup at once (or could press Buy). Only accept clicks whose press started on the popup; keyboard clicks have detail 0 */
+let armed=false;M.addEventListener("pointerdown",()=>armed=true,true);M.addEventListener("click",e=>{if(!armed&&e.detail){e.stopImmediatePropagation();e.preventDefault()}},true);
+M.onclick=e=>{if(e.target===M)close()};
+function open(b){K.l=K.r=K.j=0;armed=false;M.innerHTML='<div style="width:min(300px,88vw);padding:18px;border-radius:14px;background:#1c1c2b;border:3px solid '+col(b)+';color:#fff;text-align:center;font:700 14px system-ui"><div style="font-size:19px;color:'+col(b)+'">'+name(b)+'</div><div class="mri"><img alt="" src="'+icoSrc(b).src+'" style="width:100%;height:100%;object-fit:contain"></div><div style="opacity:.8">Rarity: 1 in '+fmt(odds(b))+'</div><div style="margin:10px;color:#7dff6e">Price: '+fmt(b.price)+' Clover Shards</div><button type="button" style="margin:10px 4px 0;padding:9px 18px;border:0;border-radius:8px;background:#16a34a;color:#fff;font:800 14px system-ui">Buy</button><button type="button" style="margin:10px 4px 0;padding:9px 18px;border:0;border-radius:8px;background:#444;color:#fff;font:800 14px system-ui">Close</button></div>';
  const bx=M.querySelector(".mri");bx.className="it";boxProps(bx,RI(b));bx.style.cssText+=";margin:6px auto;padding:5px;width:86px;height:86px;box-sizing:border-box;border-width:3px";const[buy,no]=M.querySelectorAll("button");no.onclick=close;if(shards()<b.price){buy.disabled=true;buy.style.opacity=".4"}
  buy.onclick=()=>{if(!boxes.includes(b)||shards()<b.price||!window.mktGive){close();return}const E=Ev();E.it.cshard-=b.price;E.mkt.b.push(b.i);/* 1 Merchant Ticket for every 75 shards spent; the remainder carries over */E.mktSp=(E.mktSp||0)+b.price;const tk=Math.floor(E.mktSp/75);E.mktSp%=75;if(tk){E.it.rst=(E.it.rst||0)+tk;setTimeout(()=>{try{toast("+"+tk+" Merchant Ticket"+(tk>1?"s":""))}catch(_){}},1500)}boxes.splice(boxes.indexOf(b),1);if(b.tk)E.it.rst=(E.it.rst||0)+b.tk;else if(b.it)E.it[b.it.k]=(E.it[b.it.k]||0)+b.qt;else window.mktGive(b.m,b.v,b.a);try{window.mktApi.save();window.mktApi.render()}catch(_){}try{toast("Bought: "+name(b))}catch(_){}close()};M.style.display="flex"}
 /* billboard: the next stock, scrollable with a finger, the mouse wheel or by dragging */
@@ -17310,6 +17312,22 @@ function invDraw(){if(window.DIM2)return;const x=IX-cam.x,y=gy(IX)-cam.y;if(x<-2
  tx("You have "+fmt(shards())+" shards",l+14,by+46,"#7dff6e",11,"left");
  const bx=x+98,cy=y-32;disc(bx,cy+3,23,"#111");disc(bx,cy-2+dn,21,off?"#666":"#e02424");tx("INVEST",bx,cy-7+dn,"#fff",10);tx("1",bx,cy+5+dn,"#fff",12);
  g.restore()}
+/* NEXT STOCK WEBHOOK: items with 1 in 1,000+ (Biome Device and up); clovers with 1 in 1,000,000+ or variant {SUPER} (1 in 100,000) and up. Each box is posted once. */
+const SHK="https://discord.com/api/webhooks/1587823531511513191/PyrLhTwMwNPcpUodwOqfFPFdmU_Lxso5M4XNdqbYY93-rVO3frKkOHSIsuhTVaHGi8wk";
+let shWait=Date.now()+15000;/* let the account save load first */
+const shRare=b=>b.it?b.it.o>=1000:!b.tk&&(odds(b)>=1e6||!!(V[b.v]&&V[b.v].c>=1e5&&!V[b.v].unob));
+setInterval(()=>{try{const who=window.__dcName&&window.__dcName();if(!who||!window.mktApi||!window.mktRoll||Date.now()<shWait)return;
+ const L=nextList(),k=state().k+1;let sent=[];try{sent=JSON.parse(localStorage.getItem("rngStockHook"))||[]}catch(_){}
+ const lines=[],keys=[];let len=0;
+ for(const b of L){if(!shRare(b))continue;const id=[seed(),k,b.i,name(b)].join("|");if(sent.includes(id))continue;
+  const t="**"+name(b)+'** is in stock for "'+who+'"'+(b.it?"":" with a chance of 1 in "+fmt(odds(b)));
+  if(len+t.length>1900)break;/* the rest goes in the next message */len+=t.length+1;lines.push(t);keys.push(id)}
+ if(!lines.length)return;
+ const store=a=>{try{localStorage.setItem("rngStockHook",JSON.stringify(a.slice(-300)))}catch(_){}};
+ store(sent.concat(keys));shWait=Date.now()+5000;
+ fetch(SHK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Merchant",content:lines.join("\n"),allowed_mentions:{parse:[]}})})
+  .then(r=>{if(!r.ok)throw 0}).catch(()=>{shWait=Date.now()+60000;try{store((JSON.parse(localStorage.getItem("rngStockHook"))||[]).filter(x=>!keys.includes(x)))}catch(_){}})
+}catch(e){console.error("[stock hook]",e)}},5000);
 const hook=()=>{const G=window.guideDraw;if(!G){setTimeout(hook,300);return}window.guideDraw=tm=>{G(tm);try{draw();invDraw()}catch(e){console.error("[merchant]",e)}}};addEventListener("load",hook);if(document.readyState==="complete")hook();
 const cv=g.canvas;let dn=null;
 const wp=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*VW/r.width+cam.x,sy:(e.clientY-r.top)*VH/r.height}},onB=e=>{const p=wp(e),y=p.sy+cam.y;return!window.DIM2&&!window.XMAS&&Math.abs(p.x-BX2)<BW/2&&y<gy(BX2)&&y>gy(BX2)-BH},eat=e=>e.stopImmediatePropagation();
