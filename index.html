@@ -17326,11 +17326,13 @@ function invDraw(){if(window.DIM2)return;const x=IX-cam.x,y=gy(IX)-cam.y;if(x<-2
  g.restore()}
 /* NEXT STOCK WEBHOOK: items with 1 in 1,000+ (Biome Device and up); clovers with 1 in 1,000,000+ or variant {SUPER} (1 in 100,000) and up. Each box is posted once. */
 /* the game sends the Worker the rare items of the next 7 days; the Worker posts each one when its stock starts, even with the game closed */
+/* everything the webhook message shows about one stock (r = rarity index, gives name and border colour) */
+const shInfo=(b,ms,gold)=>{const it=!!b.it,vr=!it&&b.v>=0&&V[b.v];return{in:Math.round(ms),n:name(b),c:fmt(odds(b)),r:RI(b),k:it?"i":"c",p:fmt(b.price),l:it?"":b.m===window.EVM?"1.000666":fmt(b.m),v:vr?String(vdn(b.v)).replace(/[{}]/g,""):"",a:it?"":window.mktAttr(b.a),s:it?"":(TN[b.t]||"").trim(),g:gold?1:0}};
 let shDone="",shBusy=false,shWait=Date.now()+15000;/* let the account save load first */
 const shRare=b=>b.it?b.it.o>=1000:!b.tk&&(odds(b)>=1e6||!!(V[b.v]&&V[b.v].c>=1e5&&!V[b.v].unob));
 setInterval(async()=>{const au=window.__dcAuth&&window.__dcAuth();if(!au||shBusy||!window.mktApi||!window.mktRoll||Date.now()<shWait)return;shBusy=true;
  try{const E=Ev(),q=state(),key=[au.name,q.k,q.end,E.mktGold,[100,500,3000,6000].filter(x=>cci().t>=x).length,seed()].join("|");
-  if(key!==shDone){const list=[],now=Date.now();for(let j=1;j<=168&&list.length<200;j++)for(const b of gen(q.k+j))if(shRare(b)&&list.length<200)list.push({in:Math.round(q.end+(j-1)*EVERY-now),n:name(b),c:b.it?"":fmt(odds(b))});
+  if(key!==shDone){const list=[],now=Date.now();for(let j=1;j<=168&&list.length<200;j++)for(const b of gen(q.k+j))if(shRare(b)&&list.length<200)list.push(shInfo(b,q.end+(j-1)*EVERY-now,E.mktGold===q.k+j));
    const base=WS_URL.replace(/^ws/,"http").replace(/[?#].*$/,"").replace(/\/+$/,"");
    const r=await fetch(base+"/acct/merchant",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({name:au.name,tok:au.tok,list})});
    if(!(await r.json()).ok)throw new Error("merchant");shDone=key}
