@@ -862,7 +862,7 @@ if(isRbw()){const h=tm*70%360;return[HC(h,100,60),HC(h,100,78)]}
  if(!eq||!vc(eq.v)||V[eq.v].z!==1)return d;const S=V[eq.v].s;
  const all=[].concat(S.s||[],S.f||[]).filter(c=>typeof c==="string");let L=all.filter(c=>lum(c)>70);
  if(!L.length)L=all.slice().sort((a,b)=>lum(b)-lum(a)).slice(0,2);if(!L.length)return d;return[L[0],L[1]||L[0]]}
-const rollVar=()=>{{const i=V.findIndex(q=>q.n==="Snowy");if(i>=0&&window.snowOn&&window.snowOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[i].c))return i}{const i=V.findIndex(q=>q.n==="Rainy");if(i>=0&&window.rainyOn&&window.rainyOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[i].c))return i}{const ni=V.findIndex(q=>q.n==="null");if(ni>=0&&window.nullOn&&window.nullOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[ni].c))return ni}{const bli=V.findIndex(q=>q.n==="Blossom");if(bli>=0&&window.blossomOn&&window.blossomOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[bli].c))return bli}{const xi=V.findIndex(q=>q.n==="Cosmic");if(xi>=0&&window.cosmicOn&&window.cosmicOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[xi].c))return xi}{const hi=V.findIndex(q=>q.n==="666666666666666");if(hi>=0&&window.horrorOn&&window.horrorOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[hi].c))return hi}{const gi=V.findIndex(q=>q.n==="Glitch");if(gi>=0&&window.glitchOn&&window.glitchOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[gi].c))return gi}{const bi=V.findIndex(q=>q.n==="Bloody");if(bi>=0&&window.bloodOn&&window.bloodOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[bi].c))return bi}{const ri=V.findIndex(q=>q.n==="Radioactive");if(ri>=0&&window.nuclearOn&&window.nuclearOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[ri].c))return ri}{const ei=V.findIndex(q=>q.n==="Ember");if(ei>=0&&window.hasEmber&&window.hasEmber()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[ei].c))return ei}for(let i=V.length-1;i>=0;i--)if(!V[i].nr&&Math.random()<Math.min(1,VLK*EN.vl/V[i].c))return i;return -1};
+/* variants are tried from the RAREST to the most common (by c, not by position in V), so high variant luck gives the right ones */window.vOrd=()=>{if(window._vOn!==V.length){window._vOn=V.length;window._vO=V.map((q,i)=>i).sort((a,b)=>V[b].c-V[a].c||b-a)}return window._vO};const rollVar=()=>{{const i=V.findIndex(q=>q.n==="Snowy");if(i>=0&&window.snowOn&&window.snowOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[i].c))return i}{const i=V.findIndex(q=>q.n==="Rainy");if(i>=0&&window.rainyOn&&window.rainyOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[i].c))return i}{const ni=V.findIndex(q=>q.n==="null");if(ni>=0&&window.nullOn&&window.nullOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[ni].c))return ni}{const bli=V.findIndex(q=>q.n==="Blossom");if(bli>=0&&window.blossomOn&&window.blossomOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[bli].c))return bli}{const xi=V.findIndex(q=>q.n==="Cosmic");if(xi>=0&&window.cosmicOn&&window.cosmicOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[xi].c))return xi}{const hi=V.findIndex(q=>q.n==="666666666666666");if(hi>=0&&window.horrorOn&&window.horrorOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[hi].c))return hi}{const gi=V.findIndex(q=>q.n==="Glitch");if(gi>=0&&window.glitchOn&&window.glitchOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[gi].c))return gi}{const bi=V.findIndex(q=>q.n==="Bloody");if(bi>=0&&window.bloodOn&&window.bloodOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[bi].c))return bi}{const ri=V.findIndex(q=>q.n==="Radioactive");if(ri>=0&&window.nuclearOn&&window.nuclearOn()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[ri].c))return ri}{const ei=V.findIndex(q=>q.n==="Ember");if(ei>=0&&window.hasEmber&&window.hasEmber()&&Math.random()<Math.min(1,VLK*(window.__bvl||EN.vl)/V[ei].c))return ei}for(const i of window.vOrd())if(!V[i].nr&&Math.random()<Math.min(1,VLK*EN.vl/V[i].c))return i;return -1};
 // ===== NUCLEAR MOON: every second there is a 1 in 5000 chance that a Nuclear Moon rises. It lasts 6 minutes and lets the Radioactive variant (1 in 1,111) be rolled; the sky turns radioactive green with a toxic cloud =====
 const NMK="rngNuclearMoon",NMDUR=360000;let NMEND=0;try{NMEND=Math.min(Date.now()+NMDUR,+localStorage.getItem(NMK)||0)}catch(e){}
 try{window.nuclearOn=()=>NMEND>Date.now()&&!window._afkBulk;
@@ -6894,8 +6894,16 @@ function fxPeak(tm,front){const t=tm,x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,v=eq.v,TP=M
  g.restore()}
 // ---------- new auras: shared helpers, variant colours, song level ----------
 const NFX={};
+function vShade(d,v){// ogni tinta dell'aura diventa la tinta della variante, mantenendo chiaro/scuro
+ const vn=vname(v),p=pc(d);if(vn==="flicker")return"#ffffff";if(!p)return d;
+ const l=rgb2hsl(...p)[2];if(DKT[vn])return DKT[vn][l<.4?2:l<.7?1:0];
+ if(vn==="shiny"||vn==="shiny shiny"||vn==="spectral")return recolor(d,vn,0);
+ const S=V[v].s,pool=[].concat(S.s||[],S.f||[]).map(pc).filter(Boolean).map(q=>rgb2hsl(...q)),col=pool.filter(q=>q[1]>.25&&q[2]>.08&&q[2]<.92).sort((a,b)=>a[2]-b[2]);
+ if(!col.length){const m=pool.reduce((a,q)=>a+q[2],0)/(pool.length||1);return hx(...hsl2rgb(240,.07,m<.35?.04+l*.5:.3+l*.65))}
+ const c=l>.5?col[col.length-1]:col[0];
+ return hx(...hsl2rgb(c[0],Math.max(.6,c[1]),Math.max(.08,Math.min(.86,l))))}
 function nfx(name,file,draw){NFX[name]=function(t,fr){const x=P.x-cam.x,y=P.y-cam.y,v=eq.v,T=Math.PI*2,
- C=(i,d)=>v<0||NOC.includes(vname(v))?d:isRbw()||isDk()?pcl(t,i,d):vcol(v),
+ C=(i,d)=>v<0||NOC.includes(vname(v))?d:isRbw()?pcl(t,i,d):vShade(d,v),
  E=(px,py,rx,ry,c,r=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(px,py,Math.abs(rx),Math.abs(ry),r,0,T);g.fill()},
  G=(px,py,r,c,a)=>{const q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,alpha(c,a));q.addColorStop(1,alpha(c,0));E(px,py,r,r,q)},
  F=(p,c)=>{g.fillStyle=c;g.beginPath();p.forEach((q,i)=>g[i?"lineTo":"moveTo"](q[0],q[1]));g.closePath();g.fill()},
@@ -15095,7 +15103,7 @@ window.admDelRecv=(m,r)=>{try{if(!m||!r)return;const c=String(m.c),md=String(m.m
 window.bountyGive=(m)=>{m=m||1;if(!E.it||typeof E.it!=="object")E.it={};if(!E.pot||typeof E.pot!=="object")E.pot={};E.it.pack=(E.it.pack||0)+10*m;E.it.mega=(E.it.mega||0)+5*m;E.pot.srainbow=(E.pot.srainbow||0)+m;try{save()}catch(_){}try{potHud()}catch(_){}try{render()}catch(_){}return 1};
 window.crystalDrop=(luck)=>{luck=Math.max(0,+luck||1);const out=[];
  const n=1;// a crystal drops at most 1 clover
- const rv=()=>{for(let i=V.length-1;i>=0;i--)if(!V[i].nr&&Math.random()<Math.min(1,luck*10/V[i].c))return i;return -1};// variant: 1/10 Shiny ... 1/10T Shiny Shiny, luck makes it easier
+ const rv=()=>{for(const i of window.vOrd())if(!V[i].nr&&Math.random()<Math.min(1,luck*10/V[i].c))return i;return -1};// variant: 1/10 Shiny ... 1/10T Shiny Shiny, luck makes it easier
  for(let i=0;i<n;i++){const m=window.evm(clvLuck(false).m),v=rv(),a=clvAttr();E.cl.push({id:E.cid++,m,v,a});out.push({txt:(m===window.EVM?"+ Evil Clover x":"+ clover x")+abbr(m)+(v>=0?" "+vdn(v):"")+(a&&CAT[a]?" ["+CAT[a].n+"]":""),col:m===window.EVM&&v<0?"#f87171":clvTxtCol(v)})}
  const DN={1:50,2:500,3:1e3,4:1e4},OD={rngod:100000,warp:20000,cursed:6666,dream:2000,rainbow:3333,srainbow:33333,rain:10000};// per crystal (times its luck): Uncommon 1/50, Rare 1/500, and each special potion has its own odds
  {const hits=POTS.filter(p=>Math.random()<Math.min(1,luck/(OD[p.k]||DN[p.r||1]||50)));// at most 1 potion: if several roll, the rarest wins
@@ -15152,7 +15160,7 @@ window.crystalDrop=(luck)=>{luck=Math.max(0,+luck||1);const out=[];
  // ---- rewards ----
  const potR=r=>{const l=POTS.filter(p=>(p.r||1)===r);return l.length?pk(l):null};
  const gPot=(r,n)=>{const out=[];for(let i=0;i<n;i++){const p=potR(r);if(!p)continue;E.pot[p.k]=(E.pot[p.k]||0)+1;out.push(p.n)}return out};
- const rvar=l=>{for(let i=V.length-1;i>=0;i--)if(!V[i].nr&&Math.random()<Math.min(1,l*10/V[i].c))return i;return -1};
+ const rvar=l=>{for(const i of window.vOrd())if(!V[i].nr&&Math.random()<Math.min(1,l*10/V[i].c))return i;return -1};
  // Clover Pack: 20 clovers, x50-x200 luck, variant luck x100 (at least Shiny). Mega: 20 clovers, x50-x200, variant luck x500 (at least Midas)
  window.qOpenPack=(mega,adm)=>gPack(mega,adm);window.mktGive=(m,v,a)=>{(Q.pend=Q.pend||[]).push({m,v,a,adm:0});sv()};
  const gItem=mega=>{if(!E.it||typeof E.it!=="object")E.it={};const k=mega?"mega":"pack";E.it[k]=(E.it[k]||0)+1;return[mega?"Mega Clover Pack":"Clover Pack"]};
@@ -15223,7 +15231,7 @@ const clvPn=t=>{t=String(t).replace(/,/g,"").trim();const q=/^(-?[\d.]+(?:e[+-]?
 const clvAd=o=>{return 0;const n=Math.max(1,Math.min(20,Math.floor(+o.n)||1));let c=0;
  for(let i=0;i<n&&cp.length<100;i++){let m,v=-1,at;
   if(o.mode==="x"){at=CAT[o.a]?o.a:undefined;m=Math.max(1,Math.min(1.7e308,+o.m||1));v=Number.isInteger(+o.v)&&+o.v>=-1&&+o.v<V.length?+o.v:-1;if(m<100)m=Math.floor(m)}
-  else{at=clvAttr();const sl=Math.max(1,+o.sl||1),vl=Math.max(1,+o.vl||1);m=window.evm(clvLuck(false,sl).m);for(let j=V.length-1;j>=0;j--)if(!V[j].nr&&Math.random()<Math.min(1,vl/V[j].c)){v=j;break}}
+  else{at=clvAttr();const sl=Math.max(1,+o.sl||1),vl=Math.max(1,+o.vl||1);m=window.evm(clvLuck(false,sl).m);for(const j of window.vOrd())if(!V[j].nr&&Math.random()<Math.min(1,vl/V[j].c)){v=j;break}}
   let x=P.x+(Math.random()<.5?-1:1)*(40+Math.random()*160);x=Math.max(400,Math.min(WW-400,x));
   const gy=GY+WORLD.h(x);let y=Math.min(cam.y+140,gy-220);{const q=WORLD.ceil(x);if(q!==null)y=Math.max(y,q+24)}
   cp.push({m,v,a:at,adm:0,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5});c++}
