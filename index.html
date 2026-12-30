@@ -17122,7 +17122,7 @@ function box(side,e){const d=document.createElement("div");d.className="bx";
  d.append(fit(titleCanvas(D[e.k],e.k,17,e.v),150),numCanvas(txt,e.k,14,150,e.v));return d}
 function more(b){const to=Math.min(b.rows.length,b.n+6);for(;b.n<to;b.n++){const e=b.rows[b.n],w=document.createElement("div"),nm=document.createElement("div");w.className="rw";nm.className="nm";nm.textContent="#"+(b.n+1)+" "+e.n;
   let c;try{c=box(b.side,e)}catch(x){c=document.createElement("div");c.className="bx";c.textContent=e.en||D[e.k]}w.append(nm,c);b.ls.appendChild(w)}}
-function fill(b){const rows=top(b.side,TOP),sig=rows.map(e=>rk(b.side,e)+e.n).join();if(sig===b.sig)return;b.sig=sig;const y=b.ls.scrollTop,had=b.n;freeCv(b.ls);b.ls.textContent="";b.rows=rows;b.n=0;
+function fill(b){/* FGEN changes when a web font arrives: the board is redrawn with the real font, like the inventory */const rows=top(b.side,TOP),sig=FGEN+"|"+rows.map(e=>rk(b.side,e)+e.n).join();if(sig===b.sig)return;b.sig=sig;const y=b.ls.scrollTop,had=b.n;freeCv(b.ls);b.ls.textContent="";b.rows=rows;b.n=0;
  if(!rows.length){b.ls.textContent="Nothing on this board yet.";return}do more(b);while(b.n<Math.min(had,rows.length));b.ls.scrollTop=y}
 const BOARDS=BXS_.map(([bx,side,label,col])=>{const el=document.createElement("div");el.className="lbw";el.style.borderColor=col;el.innerHTML="<h4></h4><div class=\"ls\"></div>";el.firstChild.textContent="TOP 100 "+label;el.firstChild.style.color=col;
  const b={bx,side,el,ls:el.lastChild,rows:[],n:0,sig:null,t:0};b.ls.onscroll=()=>{if(b.ls.scrollTop+b.ls.clientHeight>b.ls.scrollHeight-160)more(b)};
