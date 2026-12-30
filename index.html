@@ -15764,9 +15764,9 @@ const icoMulti=(cols,sz)=>{const N=Math.max(2,Math.min(8,cols.length)),A=N===2?[
 const icoAll=(e,sz,msz)=>{let c=icoCols(e);const ac=e.n==="Alpha"&&e.s?Math.min(45,Math.floor(e.s.ac||1)):1;if(ac>1)c=Array(ac).fill(c[0]);/* a merged Alpha shows one icon per Alpha inside it */if(c.length<2)return c.map(q=>icoSvg(q.sc,q.tc,sz,q.n,q.tl,q.fin,q.tb,q.lt,q.sg)).join("");const N=c.length,per=N<=4?N:N<=8?Math.ceil(N/2):Math.ceil(Math.sqrt(N*2)),G=2,SZ=typeof sz==="number"?sz+"px":sz,w="min("+SZ+",calc((100% - "+G*(per-1)+"px)/"+per+"))";
  return '<span style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:'+G+'px;width:100%;min-width:0;max-width:100%">'+c.map(q=>icoSvg(q.sc,q.tc,sz,q.n,q.tl,q.fin,q.tb,q.lt,q.sg).replace("flex:none;display:block;","flex:none;display:block;width:"+w+";height:auto;aspect-ratio:1;")).join("")+'</span>'};
 const icoRow=(e,sz)=>icoAll(e,sz);window.icoRow=icoRow;window.lbEnCard=en=>{const al=/^Alpha x(\d+)$/.exec(en),ps=al?["Alpha"]:en.split(" + "),mu=ps.length>1,ds=ps.map(p=>D0.find(z=>z[0]===p));if(ds.some(z=>!z))return null;
- const e={n:al?"Alpha":en,line:mu?"Merged":ds[0][1],s:al?{ac:+al[1]}:ds[0][2]},odds=window.lbEnX(en),d=document.createElement("div");boxProps(d,rar(odds));
- const nm=enRow(ps.map((p,i)=>enSvg(p,ds[i][1],al?en:p,18,false,false)).join(enSvg("","","+",16,false,false)),4),od=enRow(enSvg(mu?"":e.n,mu?"":e.line,"1 in "+oddsTxt(odds),13,true,true,mu?ds.map((z,i)=>ECO[ps[i]]||LC[z[1]]||"#fff"):null));
- d.innerHTML=enRow(icoRow(e,40))+nm+od;return d};window.shopIcon=name=>{const d=D0.find(z=>z[0]===name);return d?icoRow({n:d[0],line:d[1]},96):""};
+ const e={n:al?"Alpha":en,line:mu?"Merged":ds[0][1],ln:mu?ds.map(z=>z[1]):undefined,s:al?{ac:+al[1]}:ds[0][2]},odds=window.lbEnX(en),d=document.createElement("div");boxProps(d,rar(odds));
+ const od=enRow(enSvg(mu?"":e.n,mu?"":e.line,"1 in "+oddsTxt(odds),13,true,true,mu?ds.map((z,i)=>ECO[ps[i]]||LC[z[1]]||"#fff"):null));
+ d.innerHTML=enRow(icoRow(e,40))+od;return d};/* leaderboard: icons only, never the enchant names */window.shopIcon=name=>{const d=D0.find(z=>z[0]===name);return d?icoRow({n:d[0],line:d[1]},96):""};
 // ---------- Enchant index: every enchant ever found (kept, merged or auto-deleted), by category; the others show only their odds ----------
 const EU=new Set();try{JSON.parse(localStorage.getItem("rngEnUnl")||"[]").forEach(n=>EU.add(n))}catch(e){}
 const euSave=()=>{if(window._noSave)return;try{localStorage.setItem("rngEnUnl",JSON.stringify([...EU]))}catch(e){}};
