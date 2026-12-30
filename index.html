@@ -15758,7 +15758,10 @@ const icoMulti=(cols,sz)=>{const N=Math.max(2,Math.min(8,cols.length)),A=N===2?[
 // merged enchants: the SAME normal icons (grey circle + shards smaller than the circle) side by side, all the same size, scaled down just enough that they all fit in the available width (rows of max 4)
 const icoAll=(e,sz,msz)=>{let c=icoCols(e);const ac=e.n==="Alpha"&&e.s?Math.min(45,Math.floor(e.s.ac||1)):1;if(ac>1)c=Array(ac).fill(c[0]);/* a merged Alpha shows one icon per Alpha inside it */if(c.length<2)return c.map(q=>icoSvg(q.sc,q.tc,sz,q.n,q.tl,q.fin,q.tb,q.lt,q.sg)).join("");const N=c.length,per=N<=4?N:N<=8?Math.ceil(N/2):Math.ceil(Math.sqrt(N*2)),G=2,SZ=typeof sz==="number"?sz+"px":sz,w="min("+SZ+",calc((100% - "+G*(per-1)+"px)/"+per+"))";
  return '<span style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:'+G+'px;width:100%;min-width:0;max-width:100%">'+c.map(q=>icoSvg(q.sc,q.tc,sz,q.n,q.tl,q.fin,q.tb,q.lt,q.sg).replace("flex:none;display:block;","flex:none;display:block;width:"+w+";height:auto;aspect-ratio:1;")).join("")+'</span>'};
-const icoRow=(e,sz)=>icoAll(e,sz);window.icoRow=icoRow;window.shopIcon=name=>{const d=D0.find(z=>z[0]===name);return d?icoRow({n:d[0],line:d[1]},96):""};
+const icoRow=(e,sz)=>icoAll(e,sz);window.icoRow=icoRow;window.lbEnCard=en=>{const al=/^Alpha x(\d+)$/.exec(en),ps=al?["Alpha"]:en.split(" + "),mu=ps.length>1,ds=ps.map(p=>D0.find(z=>z[0]===p));if(ds.some(z=>!z))return null;
+ const e={n:al?"Alpha":en,line:mu?"Merged":ds[0][1],s:al?{ac:+al[1]}:ds[0][2]},odds=window.lbEnX(en),d=document.createElement("div");boxProps(d,rar(odds));
+ const nm=enRow(ps.map((p,i)=>enSvg(p,ds[i][1],al?en:p,18,false,false)).join(enSvg("","","+",16,false,false)),4),od=enRow(enSvg(mu?"":e.n,mu?"":e.line,"1 in "+oddsTxt(odds),13,true,true,mu?ds.map((z,i)=>ECO[ps[i]]||LC[z[1]]||"#fff"):null));
+ d.innerHTML=enRow(icoRow(e,40))+nm+od;return d};window.shopIcon=name=>{const d=D0.find(z=>z[0]===name);return d?icoRow({n:d[0],line:d[1]},96):""};
 // ---------- Enchant index: every enchant ever found (kept, merged or auto-deleted), by category; the others show only their odds ----------
 const EU=new Set();try{JSON.parse(localStorage.getItem("rngEnUnl")||"[]").forEach(n=>EU.add(n))}catch(e){}
 const euSave=()=>{if(window._noSave)return;try{localStorage.setItem("rngEnUnl",JSON.stringify([...EU]))}catch(e){}};
@@ -17056,98 +17059,83 @@ button.pn:active{transform:scale(.94)}
 // ===== LEADERBOARDS (two boards near the start of the map): top 100 players by best normal aura (RNG) and best secret (SRNG). =====
 // There is no central server: every player in the public room broadcasts his own best, everyone merges what he receives and keeps it in this browser (localStorage), and the room host sends the whole table to new players.
 (()=>{
-const KEY="rngLB",MEKEY="rngLBme2",BXA=45,BXS=160,MAXE=400,TOP=100;
+const KEY="rngLB3",MAXE=200,TOP=100;
 const SIDES=["a","s","ma","ms","ha","hs","hma","hms","e"];/* e = global ENCHANTS board (best enchant by total RNG / odds) *//* ha/hs/hma/hms = HARDCORE boards (real RNG/SRNG, not x250): World 1 auras, World 1 secrets, World 2 (Moon) auras, World 2 (Moon) secrets. a = Auras RNG, s = Secrets SRNG, ma = Moon (Dimension 2) auras RNG, ms = Moon (Dimension 2) secrets SRNG */
-const LB={a:new Map(),s:new Map(),ma:new Map(),ms:new Map(),ha:new Map(),hs:new Map(),hma:new Map(),hms:new Map(),e:new Map()};let me={a:null,s:null,ma:null,ms:null,ha:null,hs:null,hma:null,hms:null,e:null},lastKey="",dirty=0,openSide="a",pnl=null;
+const LB=Object.fromEntries(["a","s","ma","ms","ha","hs","hma","hms","e"].map(k=>[k,new Map()]));let sent={},heldKey={},dirty=0;
 const nk=n=>String(n||"").trim().toLowerCase().slice(0,40);
 // every player has a permanent random id, so changing your name renames your row instead of adding a new one
 let MYID="";try{MYID=localStorage.getItem("rngLBid")||"";if(!/^[a-z0-9]{10,24}$/.test(MYID)){MYID=Array.from({length:14},()=>"abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random()*36)]).join("");localStorage.setItem("rngLBid",MYID)}}catch(e){MYID=MYID||"x"+Math.random().toString(36).slice(2,14)}
 if(!MYID.startsWith("v2"))MYID=("v2"+MYID).slice(0,24);/* ids of the new version start with v2: rows sent or saved by old versions are ignored */
 const okId=i=>typeof i==="string"&&/^[a-z0-9]{10,24}$/.test(i),ek=e=>okId(e.i)?e.i:"n:"+nk(e.n);
-const okE=(side0,e)=>{if(side0==="e")return !!e&&typeof e.n==="string"&&e.n.trim()!==""&&typeof e.en==="string"&&!!window.lbEnOk&&window.lbEnOk(e.en,e.x)&&typeof e.x==="number"&&isFinite(e.x)&&e.x>0;const side=String(side0).replace(/^h/,"");return !!e&&typeof e.n==="string"&&e.n.trim()!==""&&Number.isInteger(e.k)&&Number.isInteger(e.v)&&e.v>=-1&&e.v<V.length&&(e.v<0||!!V[e.v])&&typeof e.x==="number"&&isFinite(e.x)&&e.x>0&&(side==="a"?e.k>=0&&e.k<A.length:e.k>=A.length&&e.k<A.length+SEC.length&&(side==="s"||(side==="ma"?!!SEC[e.k-A.length].d2:(!!SEC[e.k-A.length].idx2&&!SEC[e.k-A.length].d2))))};
+const okE=(sd,e)=>{if(!e||typeof e.n!=="string"||!e.n.trim()||typeof e.x!=="number"||!isFinite(e.x)||!(e.x>0))return false;
+ if(sd==="e")return typeof e.en==="string"&&Number.isInteger(e.id)&&e.x>=1e5&&!!window.lbEnOk&&window.lbEnOk(e.en,e.x);
+ const side=sd.replace(/^h/,"");if(!(Number.isInteger(e.sn)&&e.sn>0&&Number.isInteger(e.k)&&Number.isInteger(e.v)&&e.v>=-1&&(e.v<0||!!V[e.v])&&Number.isFinite(e.r)))return false;
+ if(side==="a")return e.k>=0&&e.k<A.length;const q=SEC[e.k-A.length];return !!q&&(side==="s"||(side==="ma"?!!q.d2:!!q.idx2&&!q.d2))};
+const rk=(sd,e)=>sd==="e"?e.i+"|"+e.id:e.k+"|"+e.v+"|"+e.sn;
 const AKEY="rngLBadm";let BAN=new Map(),RS={a:0,s:0,ma:0,ms:0,ha:0,hs:0,hma:0,hms:0,e:0},held=0;/* admin: ban list (id -> {on,ts,n}) and reset time per board; both are synced to everybody and sent to new players by the room host */
 try{const q=JSON.parse(localStorage.getItem(AKEY)||"{}");(q.b||[]).forEach(x=>{if(Array.isArray(x)&&okId(x[0]))BAN.set(x[0],{on:x[1]?1:0,ts:+x[2]||0,n:String(x[3]||"").slice(0,40)})});RS={a:+(q.r&&q.r.a)||0,s:+(q.r&&q.r.s)||0,ma:+(q.r&&q.r.ma)||0,ms:+(q.r&&q.r.ms)||0,ha:+(q.r&&q.r.ha)||0,hs:+(q.r&&q.r.hs)||0,hma:+(q.r&&q.r.hma)||0,hms:+(q.r&&q.r.hms)||0,e:+(q.r&&q.r.e)||0}}catch(e){}
 const admSave=()=>{try{localStorage.setItem(AKEY,JSON.stringify({b:[...BAN].map(([i,o])=>[i,o.on,o.ts,o.n||""]),r:RS}))}catch(e){}};
 const banned=i=>!!i&&!!((BAN.get(i)||{}).on||(BAN.get(i.slice(2))||{}).on);
-function applyBan(i,on,ts,n){const o=BAN.get(i);if(o&&o.ts>ts)return;BAN.set(i,{on:on?1:0,ts,n:n||(o&&o.n)||""});if(on)for(const sd of SIDES){LB[sd].delete(i);LB[sd].delete("v2"+i)}dirty=1;admSave();save()}
-function applyReset(side,ts){for(const x of(side==="b"?SIDES:[side])){if(!(ts>RS[x]))continue;RS[x]=ts;LB[x].clear();held=1}dirty=1;admSave();save()}
-function put(side,e){if(!okE(side,e)||!okId(e.i)||!e.i.startsWith("v2"))return false;if(banned(e.i))return false;const m=LB[side],kk=ek(e),o=m.get(kk),nn=String(e.n).slice(0,40);if(o&&o.x>e.x)return false;if(o&&o.x===e.x&&o.n===nn&&o.k===e.k&&o.v===e.v&&o.en===e.en)return false;const i=okId(e.i)?e.i:undefined;m.set(kk,{i,n:nn,k:e.k,v:e.v,en:e.en,x:e.x});if(i)for(const[q,w]of m)if(q!==kk&&q.startsWith("n:")&&q==="n:"+nk(nn)&&!w.i)m.delete(q);dirty=1;return true}
-const top=(side,n)=>[...LB[side].values()].sort((a,b)=>b.x-a.x).slice(0,n);
-function save(){if(!dirty)return;dirty=0;try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(SIDES.map(sd=>[sd,top(sd,MAXE)]))))}catch(e){}}
-try{const q=JSON.parse(localStorage.getItem(KEY)||"{}");(q.a||[]).forEach(e=>put("a",e));(q.s||[]).forEach(e=>put("s",e));(q.ma||[]).forEach(e=>put("ma",e));(q.ms||[]).forEach(e=>put("ms",e));["ha","hs","hma","hms","e"].forEach(sd=>(q[sd]||[]).forEach(e=>put(sd,e)))}catch(e){}
-try{const q=JSON.parse(localStorage.getItem(MEKEY)||"{}");if(q&&typeof q==="object")me={a:q.a||null,s:q.s||null,ma:q.ma||null,ms:q.ms||null,ha:q.ha||null,hs:q.hs||null,hma:q.hma||null,hms:q.hms||null,e:(q.e&&window.lbEnOk&&window.lbEnOk(q.e.en,q.e.x))?q.e:null};/* clean up: a Dimension 2 aura must never sit in the normal board slot */if(me.a&&!(me.a.k>=0&&me.a.k<A.length))me.a=null;if(me.s&&SEC[me.s.k-A.length]&&SEC[me.s.k-A.length].d2)me.s=null}catch(e){}
+function applyBan(i,on,ts,n){const o=BAN.get(i);if(o&&o.ts>ts)return;BAN.set(i,{on:on?1:0,ts,n:n||(o&&o.n)||""});if(on)for(const sd of SIDES)for(const[q,w]of LB[sd])if(w.i===i||w.i==="v2"+i)LB[sd].delete(q);dirty=1;admSave();save()}
+function applyReset(side,ts){for(const x of(side==="b"?SIDES:[side])){if(!(ts>RS[x]))continue;RS[x]=ts;LB[x].clear();heldKey[x]=sent[x]}dirty=1;admSave();save()}
+function put(sd,e){if(!okE(sd,e)||!okId(e.i)||!e.i.startsWith("v2")||banned(e.i))return;const m=LB[sd],q=rk(sd,e),o=m.get(q),n=String(e.n).slice(0,40);if(o&&o.i===e.i&&o.n===n&&o.x===e.x&&o.r===e.r)return;
+ m.set(q,{i:e.i,n,k:e.k,v:e.v,sn:e.sn,r:e.r,en:e.en,id:e.id,x:e.x});dirty=1;if(m.size>MAXE){for(const[z]of[...m].sort((a,b)=>b[1].x-a[1].x).slice(TOP))m.delete(z)}}
+const top=(sd,n)=>[...LB[sd].values()].sort((a,b)=>b.x-a.x).slice(0,n);
+function save(){if(!dirty)return;dirty=0;try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(SIDES.map(sd=>[sd,top(sd,TOP)]))))}catch(e){}}
+try{const q=JSON.parse(localStorage.getItem(KEY)||"{}");SIDES.forEach(sd=>(q[sd]||[]).forEach(e=>put(sd,e)))}catch(e){}
 const myName=()=>{try{return mpWho()}catch(e){return MP.name}};
-// my best (kept even if the aura is deleted or traded away)
-function scanMine(){const b=Object.fromEntries(SIDES.map(sd=>[sd,me[sd]]));let ch=0;const up=(sd,k,v,x)=>{if(!b[sd]||x>b[sd].x){b[sd]={k,v,x};ch=1}};
- try{for(const o of inv){if(!o||!Number.isInteger(o.k)||o.pw||typeof snOld==="function"&&snOld(o))continue;const q=o.k>=A.length?SEC[o.k-A.length]:null,v=Number.isInteger(o.v)?o.v:-1;
-  if(o.hc){/* HARDCORE aura: own boards, with the REAL RNG / SRNG (r and score are stored x250) */if(q&&q.d2){const x=Math.min(o.r/250,1.7e308);if(x>0&&isFinite(x))up("hma",o.k,v,x);continue}const sc=window.isSK(o.k),hv=Math.min((sc?o.score:o.r)/250,1.7e308);if(!(hv>0)||!isFinite(hv))continue;if(sc){up("hs",o.k,v,hv);if(q&&q.idx2)up("hms",o.k,v,hv)}else up("ha",o.k,v,hv);continue}/* hardcore never counts for the normal boards */
-  if(q&&q.d2){const x=Math.min(o.r,1.7e308);if(x>0&&isFinite(x))up("ma",o.k,v,x);continue}/* Moon (Dimension 2) aura: RNG */
-  const sec=window.isSK(o.k),val=Math.min(sec?o.score:o.r,1.7e308);if(!(val>0)||!isFinite(val))continue;
-  if(sec){up("s",o.k,v,val);if(q&&q.idx2)up("ms",o.k,v,val)}/* Moon (Dimension 2) secret: SRNG, it also counts for the normal secret board */else up("a",o.k,v,val)}}catch(e){}
- try{const eb=window.lbEnBest&&window.lbEnBest();if(eb&&(!b.e||eb.x>b.e.x)){b.e={en:eb.n,x:eb.x};ch=1}}catch(e){}/* best enchant (kept even if the enchant is merged or deleted later) */
- if(ch){me=b;try{localStorage.setItem(MEKEY,JSON.stringify(me))}catch(e){}}}
+/* every item I own that has a serial (enchants: 1 in 100,000 or rarer) */
+function scanMine(){const L=Object.fromEntries(SIDES.map(sd=>[sd,[]])),add=(sd,o,v,x,r)=>{x=Math.min(x,1.7e308);if(x>0)L[sd].push({k:o.k,v,sn:o.sn,x,r:Math.min(r,1.7e308)})};
+ try{for(const o of inv){if(!o||!Number.isInteger(o.k)||!(o.sn>0)||o.pw||typeof snOld==="function"&&snOld(o))continue;const q=o.k>=A.length?SEC[o.k-A.length]:null,v=Number.isInteger(o.v)?o.v:-1,h=o.hc?250:1,p=o.hc?"h":"",r=o.r/h;
+  if(q&&q.d2){add(p+"ma",o,v,r,r);continue}if(window.isSK(o.k)){add(p+"s",o,v,o.score/h,r);if(q&&q.idx2)add(p+"ms",o,v,o.score/h,r)}else add(p+"a",o,v,r,r)}}catch(e){}
+ try{for(const e of E.inv){if(!e||e.ev||typeof e.n!=="string"||!Number.isInteger(e.id))continue;const en=e.n==="Alpha"&&e.s&&e.s.ac>1?"Alpha x"+Math.min(45,e.s.ac):e.n,x=window.lbEnX(en);if(x>=1e5)L.e.push({en,id:e.id,x})}}catch(e){}
+ for(const sd of SIDES)L[sd]=L[sd].sort((a,b)=>b.x-a.x).slice(0,TOP);return L}
 const pubOn=()=>!!(MP.id&&MP.pub&&MP.ws&&MP.ws.readyState===1);
-function lbSelf(force){scanMine();const n=myName();const mk=b=>b?b.k+":"+b.v+":"+(b.en||"")+":"+b.x:"";const key=n+"|"+SIDES.map(sd=>mk(me[sd])).join("|");{if(held&&!force&&key===lastKey){save();return}held=0}
- for(const sd of SIDES)if(me[sd])put(sd,{i:MYID,n,...me[sd]});
- for(const side of SIDES){const b=me[side],m=LB[side];if(b)for(const[q,w]of m)if(q!==MYID&&!w.i&&w.k===b.k&&w.v===b.v&&w.en===b.en&&w.x===b.x)m.delete(q)}/* clean up the old rows that my earlier names left behind */
- if(pubOn()&&(force||key!==lastKey)){lastKey=key;mpSend(Object.assign({t:"lb",i:MYID},Object.fromEntries(SIDES.map(sd=>[sd,me[sd]]))))}save()}
+let sentId="";
+function lbSelf(force){const L=scanMine(),n=myName();if(sentId!==MP.id){sentId=MP.id;force=1}
+ for(const sd of SIDES){const key=n+JSON.stringify(L[sd]);if(!force&&heldKey[sd]===key)continue;L[sd].forEach(e=>put(sd,{i:MYID,n,...e}));
+  if(pubOn()&&(force||sent[sd]!==key)){if(L[sd].length)mpSend({t:"lb",i:MYID,sd,rows:L[sd]});sent[sd]=key}else if(!pubOn())sent[sd]=undefined}save()}
 window.lbSelf=lbSelf;
-window.lbRecv=(m,r)=>{if(!MP.pub)return;
- if(m.t==="lb"){if(!r)return;const n=r.name,i=m.i;for(const sd of SIDES){const z=m[sd];if(z)put(sd,{i,n,k:z.k,v:z.v,en:z.en,x:z.x})}}
- else if(m.t==="lbf"){
-  if(m.rs&&typeof m.rs==="object")for(const x of SIDES){const t=+m.rs[x]||0;if(t>RS[x]){RS[x]=t;LB[x].clear();held=1;dirty=1}}
-  if(Array.isArray(m.ban)){m.ban.slice(0,300).forEach(z=>{const q=String(z).split(":");if(okId(q[0]))applyBan(q[0],q[1]==="1",+q[2]||0)})}admSave();
-  const fresh=x=>((m.rs&&+m.rs[x])||0)>=RS[x];/* a table older than the last reset is ignored */
-  for(const sd of SIDES)if(fresh(sd))(Array.isArray(m[sd])?m[sd].slice(0,MAXE):[]).forEach(e=>e&&put(sd,{i:e.i,n:e.n,k:e.k,v:e.v,en:e.en,x:e.x}))}
- save();if(pnl&&pnl.classList.contains("show"))render()};
-// the room host sends the whole table to each new player
-window.lbOnJoin=p=>{if(!p||!MP.pub||!MP.ws||!MP.ws.host)return;const pk=e=>({i:e.i,n:e.n,k:e.k,v:e.v,en:e.en,x:e.x});mpSend(Object.assign({t:"lbf",to:p.id},Object.fromEntries(SIDES.map(sd=>[sd,top(sd,MAXE).map(pk)])),{rs:RS,ban:[...BAN].map(([i,o])=>i+":"+o.on+":"+o.ts)}))};
-window.lbRemote=str=>{const q=String(str).split("|");if(q[0]==="\u00a7lbb"&&okId(q[1]))applyBan(q[1],q[2]==="1",+q[3]||0);else if(q[0]==="\u00a7lbr"&&(SIDES.includes(q[1])||q[1]==="b"))applyReset(q[1],+q[2]||0);else return;if(pnl&&pnl.classList.contains("show"))render();try{window.lbAdmUi&&window.lbAdmUi()}catch(_){}};
-window.lbAdm={rows:()=>{const r=[];for(const sd of SIDES)for(const e of top(sd,MAXE))r.push({side:sd,i:e.i,n:e.n,k:e.k,v:e.v,en:e.en,x:e.x});return r},bans:()=>[...BAN].filter(([i,o])=>o.on).map(([i,o])=>({i,n:o.n})),
- ban:(i,on,n)=>{if(!okId(i))return;const ts=Date.now();applyBan(i,on,ts,n);if(MP.id)mpSend({t:"chat",m:"\u00a7lbb|"+i+"|"+(on?1:0)+"|"+ts});if(pnl&&pnl.classList.contains("show"))render()},
- reset:sd=>{const ts=Date.now();applyReset(sd,ts);if(MP.id)mpSend({t:"chat",m:"\u00a7lbr|"+sd+"|"+ts});if(pnl&&pnl.classList.contains("show"))render()}};
+window.lbRecv=(m,r)=>{if(!MP.pub||!SIDES.includes(m.sd)||!Array.isArray(m.rows)){if(m.t!=="lbf"||!MP.pub)return}
+ if(m.t==="lb"){if(r)m.rows.slice(0,TOP).forEach(e=>e&&put(m.sd,{...e,i:m.i,n:r.name}))}
+ else if(m.t==="lbf"){if(m.rs)for(const x of SIDES){const t=+m.rs[x]||0;if(t>RS[x]){RS[x]=t;LB[x].clear();dirty=1}}
+  if(Array.isArray(m.ban))m.ban.slice(0,300).forEach(z=>{const q=String(z).split(":");if(okId(q[0]))applyBan(q[0],q[1]==="1",+q[2]||0)});admSave();
+  if(SIDES.includes(m.sd)&&Array.isArray(m.rows)&&((m.rs&&+m.rs[m.sd])||0)>=RS[m.sd])m.rows.slice(0,TOP).forEach(e=>e&&put(m.sd,e))}save()};
+window.lbOnJoin=p=>{if(!p||!MP.pub||!MP.ws||!MP.ws.host)return;SIDES.forEach((sd,j)=>setTimeout(()=>{const rows=top(sd,TOP);if(j&&!rows.length)return;mpSend({t:"lbf",to:p.id,sd,rows,rs:RS,ban:[...BAN].map(([i,o])=>i+":"+o.on+":"+o.ts)})},j*300))};
+window.lbRemote=str=>{const q=String(str).split("|");if(q[0]==="\u00a7lbb"&&okId(q[1]))applyBan(q[1],q[2]==="1",+q[3]||0);else if(q[0]==="\u00a7lbr"&&(SIDES.includes(q[1])||q[1]==="b"))applyReset(q[1],+q[2]||0);else return;try{window.lbAdmUi&&window.lbAdmUi()}catch(_){}};
+window.lbAdm={rows:()=>{const r=[];for(const sd of SIDES)for(const e of top(sd,TOP))r.push({side:sd,...e});return r},bans:()=>[...BAN].filter(([i,o])=>o.on).map(([i,o])=>({i,n:o.n})),
+ ban:(i,on,n)=>{if(!okId(i))return;const ts=Date.now();applyBan(i,on,ts,n);if(MP.id)mpSend({t:"chat",m:"\u00a7lbb|"+i+"|"+(on?1:0)+"|"+ts})},
+ reset:sd=>{const ts=Date.now();applyReset(sd,ts);if(MP.id)mpSend({t:"chat",m:"\u00a7lbr|"+sd+"|"+ts})}};
 setInterval(()=>{try{lbSelf(0)}catch(e){}},3000);addEventListener("pagehide",()=>{try{save()}catch(e){}});
-// ---- text ----
-const nmOf=e=>{if(e.en)return e.en;const sec=e.k>=A.length,sc=sec?SEC[e.k-A.length]:null,vn=e.v>=0&&V[e.v]?(V[e.v].d||V[e.v].n).replace(/[{}]/g,""):"",an=(sc&&sc.n&&!/^-?[\d,.]+/.test(sc.n)?sc.n:D[e.k])||"?";return(vn?vn+" ":"")+an};
-const numOf=(x,sec)=>(x===9999999999.99?"9,999,999,999.99":x<1e21?Math.floor(x+1e-9).toLocaleString("en-US"):idxN(x))+(sec?" SRNG":" RNG");
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-// ---- panel ----
-const st=document.createElement("style");st.textContent=`#lbp{position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font:600 13px system-ui}#lbp.show{display:flex}
-#lbp .lbbx{width:min(480px,94vw);max-height:86vh;display:flex;flex-direction:column;background:#12141e;color:#fff;border-radius:14px;padding:12px;gap:8px;box-shadow:0 10px 40px #000a}
-#lbp .lbhd{display:flex;justify-content:space-between;align-items:center;font-size:16px}#lbp .lbxx{cursor:pointer;padding:0 6px}
-#lbp .lbtb{display:flex;gap:6px}#lbp .lbtb button{flex:1;border:0;border-radius:8px;padding:8px;font:700 13px system-ui;color:#fff;background:#ffffff22;cursor:pointer}#lbp .lbtb button.on{background:#3b82f6}
-#lbp .lbls{overflow:auto;display:flex;flex-direction:column;gap:3px}#lbp .lbrw{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:8px;background:#ffffff0d}
-#lbp .lbrw{border-left:4px solid transparent}#lbp .lbrw.g1{background:linear-gradient(90deg,#fbbf2433,#fbbf240d);border-left:4px solid #fbbf24}#lbp .lbrw.g1 .lbrk,#lbp .lbrw.g1 .lbpl b{color:#fcd34d;opacity:1}
-#lbp .lbrw.g2{background:linear-gradient(90deg,#cbd5e133,#cbd5e10d);border-left:4px solid #cbd5e1}#lbp .lbrw.g2 .lbrk,#lbp .lbrw.g2 .lbpl b{color:#e2e8f0;opacity:1}
-#lbp .lbrw.g3{background:linear-gradient(90deg,#cd7f3233,#cd7f320d);border-left:4px solid #cd7f32}#lbp .lbrw.g3 .lbrk,#lbp .lbrw.g3 .lbpl b{color:#e0a060;opacity:1}
-#lbp .lbrw.me{outline:1px solid #3b82f6}#lbp .lbrw.me:not(.g1):not(.g2):not(.g3){background:#3b82f633}#lbp .lbrk{width:34px;opacity:.7}#lbp .lbpl{flex:1;min-width:0}#lbp .lbpl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbp .lbpl i{font-style:normal;font-size:12px;opacity:.85}#lbp .lbvl{font-size:12px;text-align:right;white-space:nowrap;color:#fde68a}
-#lbnb{position:fixed;left:50%;bottom:calc(170px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:none;border:0;border-radius:12px;padding:10px 16px;font:700 14px system-ui;color:#fff;background:#3b82f6;box-shadow:0 4px 18px #0006;cursor:pointer}
-#lbp .lbft{font-size:11px;opacity:.6;font-weight:500}`;document.head.appendChild(st);
-pnl=document.createElement("div");pnl.id="lbp";pnl.innerHTML=`<div class="lbbx"><div class="lbhd"><span id="lbt"></span><span class="lbxx" id="lbx">✕</span></div><div class="lbls" id="lbl"></div><div class="lbft">Top 100 players and their best aura or enchant (Hardcore boards show the real RNG, not x250; the Enchants board counts every enchant, merged ones included, except those obtained from events). Updated by the players connected in the public room.</div></div>`;document.body.appendChild(pnl);
-const nbtn=document.createElement("button");nbtn.id="lbnb";nbtn.type="button";document.body.appendChild(nbtn);nbtn.onclick=()=>{const b=nearest();if(b)open(b[1])};
-const TT={a:"Top 100 Auras (RNG)",s:"Top 100 Secret Auras (SRNG)",ma:"Top 100 Moon Auras (RNG)",ms:"Top 100 Moon Secret Auras (SRNG)",ha:"Top 100 HARDCORE Auras (RNG)",hs:"Top 100 HARDCORE Secret Auras (SRNG)",hma:"Top 100 HARDCORE Moon Auras (RNG)",hms:"Top 100 HARDCORE Moon Secret Auras (SRNG)",e:"Top 100 Enchants (RNG)"};
-function render(){const side=openSide,sec=side==="s"||side==="ms"||side==="hs"||side==="hms"; const tt=document.getElementById("lbt");tt.textContent=TT[side]||TT.a;tt.style.color=side[0]==="h"?"#ff4b4b":side==="e"?"#fde047":"";
- const rows=top(side,TOP),mk=nk(myName()),l=document.getElementById("lbl");
- l.innerHTML=rows.length?rows.map((e,i)=>`<div class="lbrw${i<3?" g"+(i+1):""}${(e.i?e.i===MYID:nk(e.n)===mk)?" me":""}"><span class="lbrk">#${i+1}</span><span class="lbpl"><b>${esc(e.n)}</b><i${side==="e"&&window.lbEnCol?` style="color:${esc(window.lbEnCol(e.en))}"`:""}>${esc(nmOf(e))}</i></span><span class="lbvl">${esc(numOf(e.x,sec))}</span></div>`).join(""):'<div class="lbrw">No players on this board yet.</div>'}
-function open(side){openSide=side;try{lbSelf(0)}catch(e){}render();pnl.classList.add("show");try{K.l=K.r=K.j=0}catch(e){}}
-const close=()=>pnl.classList.remove("show");
-document.getElementById("lbx").onclick=close;pnl.onclick=e=>{if(e.target===pnl)close()};
-/* the two Moon boards stand in Dimension 2 (the Moon starts at x 30000) next to the rocket */
-const BXS_=[[BXA,"a","AURAS","#fbbf24"],[BXS,"s","SECRETS","#c084fc"],[30520,"ma","MOON AURAS","#7dd3fc"],[30680,"ms","MOON SECRETS","#a78bfa"],[920,"ha","HARDCORE\nAURAS","#ff3b3b"],[1030,"hs","HARDCORE\nSECRETS","#ff3b3b"],[30840,"hma","HARDCORE\nMOON AURAS","#ff3b3b"],[31000,"hms","HARDCORE\nMOON SECRETS","#ff3b3b"],[410,"e","ENCHANTS","#fde047"],[31160,"e","ENCHANTS","#fde047"]];/* global ENCHANTS board: one in World 1 and one in World 2, same table *//* the 4 red HARDCORE boards: World 1 at x 920 / 1030, World 2 (Moon) next to the other two */
-const bxOn=bx=>bx<30000||!!window.DIM2,/* Moon boards (x >= 30000) exist only in World 2 */near=bx=>Math.abs(P.x-bx)<90&&Math.abs(P.y-(GY+WORLD.h(bx)))<160,nearest=()=>BXS_.filter(q=>bxOn(q[0])&&near(q[0])).sort((a,b)=>Math.abs(P.x-a[0])-Math.abs(P.x-b[0]))[0];
-addEventListener("keydown",e=>{if(pnl.classList.contains("show")){if(e.key==="Escape")close();e.stopImmediatePropagation();return}
- if((e.key==="e"||e.key==="E")&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){const b=nearest();if(b){open(b[1]);e.stopImmediatePropagation()}}},true);
-const cv=g.canvas;let dn=null;cv.addEventListener("pointerdown",e=>dn=[e.clientX,e.clientY]);
-cv.addEventListener("pointerup",e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>10)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*VW/r.width+cam.x,y=(e.clientY-r.top)*VH/r.height+cam.y;for(const b of BXS_){if(!bxOn(b[0]))continue;const gy=GY+WORLD.h(b[0]);if(Math.abs(x-b[0])<42&&y>gy-104&&y<gy+8){open(b[1]);break}}});
-// ---- the two boards in the world ----
-window.lbDraw=tm=>{{const nb0=nearest(),want=nb0&&!pnl.classList.contains("show")?"block":"none";if(nbtn.style.display!==want)nbtn.style.display=want;if(nb0){const t="Open "+(TT[nb0[1]]||TT.a);if(nbtn.textContent!==t)nbtn.textContent=t}}
- for(const[bx,side,label,col]of BXS_){if(!bxOn(bx))continue;const x=bx-cam.x;if(x<-120||x>VW+120)continue;const y=GY+WORLD.h(bx)-cam.y,z=1,nb=nearest(),n=!!nb&&nb[0]===bx&&!pnl.classList.contains("show");
- g.save();g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(x,y,34*z,4*z,0,0,7);g.fill();g.translate(x,y);g.scale(z,z);g.lineJoin=g.lineCap="round";
- g.strokeStyle="#3b2a18";g.lineWidth=5;g.beginPath();g.moveTo(-24,0);g.lineTo(-24,-46);g.moveTo(24,0);g.lineTo(24,-46);g.stroke();
- g.fillStyle="#1b1d2c";g.strokeStyle=col;g.lineWidth=3;g.beginPath();if(g.roundRect)g.roundRect(-40,-96,80,54,8);else g.rect(-40,-96,80,54);g.fill();g.stroke();
- g.textAlign="center";g.fillStyle=col;if(label.indexOf("\n")>=0){const ls=label.split("\n");g.font="bold 12px system-ui";g.fillText("TOP 100",0,-82);g.font="bold 9px system-ui";g.fillText(ls[0],0,-70);g.fillText(ls[1],0,-59);g.font="bold 10px system-ui";g.fillStyle="#fff";g.fillText(side==="hs"||side==="hms"?"SRNG":"RNG",0,-47)}else{g.font="bold 15px system-ui";g.fillText("TOP 100",0,-74);g.font="bold "+(label.length>9?9:12)+"px system-ui";g.fillText(label,0,-58);g.font="bold 10px system-ui";g.fillStyle="#fff";g.fillText(side==="s"||side==="ms"?"SRNG":"RNG",0,-46)}
- g.restore();
- if(n){g.save();g.font="bold 12px system-ui";g.textAlign="center";g.lineJoin="round";g.lineWidth=3;g.strokeStyle="rgba(0,0,20,.85)";g.fillStyle="#fff";const t="Press E";g.strokeText(t,x,y-96*z-8);g.fillText(t,x,y-96*z-8);g.restore()}}};
+// ---- physical boards: scrollable lists standing in the world ----
+const st=document.createElement("style");st.textContent=`.lbw{position:fixed;left:0;top:0;width:280px;height:300px;transform-origin:0 0;z-index:2;display:none;flex-direction:column;box-sizing:border-box;background:#1b1d2c;border:5px solid;border-radius:14px;color:#fff;font:700 13px system-ui;overflow:hidden}
+.lbw h4{margin:0;padding:7px;text-align:center;font:900 15px system-ui}.lbw .ls{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 6px 6px}
+.lbw .rw{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #fff2}.lbw .nm{width:92px;flex:none;overflow-wrap:anywhere}
+.lbw .bx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 3px;border-radius:10px;overflow:hidden}.lbw .bx svg{max-width:100%;height:auto}.lbw .bx canvas{max-width:100%}`;document.head.appendChild(st);
+const BW=250,BH=268,LIFT=62;
+const BXS_=[[130,"a","AURAS","#fbbf24"],[460,"s","SECRETS","#c084fc"],[1400,"e","ENCHANTS","#fde047"],[1670,"ha","HARDCORE AURAS","#ff3b3b"],[1940,"hs","HARDCORE SECRETS","#ff3b3b"],
+ [30520,"ma","MOON AURAS","#7dd3fc"],[30790,"ms","MOON SECRETS","#a78bfa"],[31060,"hma","HARDCORE MOON AURAS","#ff3b3b"],[31330,"hms","HARDCORE MOON SECRETS","#ff3b3b"],[31600,"e","ENCHANTS","#fde047"]];
+const bxOn=bx=>bx<30000||!!window.DIM2;
+function box(side,e){const d=document.createElement("div");d.className="bx";
+ if(side==="e"){const c=window.lbEnCard&&window.lbEnCard(e.en);if(c){c.classList.add("bx");return c}d.textContent=e.en;return d}
+ d.style.background=varBg(e.v,e.k);const txt=e.k>=A.length?String(auraRngText(e.k,e.r)):fmt(e.r)+" RNG";
+ d.append(fit(titleCanvas(D[e.k],e.k,17,e.v),150),numCanvas(txt,e.k,14,150,e.v));return d}
+function more(b){const to=Math.min(b.rows.length,b.n+6);for(;b.n<to;b.n++){const e=b.rows[b.n],w=document.createElement("div"),nm=document.createElement("div");w.className="rw";nm.className="nm";nm.textContent="#"+(b.n+1)+" "+e.n;
+  let c;try{c=box(b.side,e)}catch(x){c=document.createElement("div");c.className="bx";c.textContent=e.en||D[e.k]}w.append(nm,c);b.ls.appendChild(w)}}
+function fill(b){const rows=top(b.side,TOP),sig=rows.map(e=>rk(b.side,e)+e.n).join();if(sig===b.sig)return;b.sig=sig;const y=b.ls.scrollTop,had=b.n;freeCv(b.ls);b.ls.textContent="";b.rows=rows;b.n=0;
+ if(!rows.length){b.ls.textContent="Nothing on this board yet.";return}do more(b);while(b.n<Math.min(had,rows.length));b.ls.scrollTop=y}
+const BOARDS=BXS_.map(([bx,side,label,col])=>{const el=document.createElement("div");el.className="lbw";el.style.borderColor=col;el.innerHTML="<h4></h4><div class=\"ls\"></div>";el.firstChild.textContent="TOP 100 "+label;el.firstChild.style.color=col;
+ const b={bx,side,el,ls:el.lastChild,rows:[],n:0,sig:null,t:0};b.ls.onscroll=()=>{if(b.ls.scrollTop+b.ls.clientHeight>b.ls.scrollHeight-160)more(b)};
+ ["pointerdown","pointerup","touchstart","touchmove","touchend","wheel","mousedown","click"].forEach(v=>el.addEventListener(v,ev=>ev.stopPropagation(),{passive:true}));document.body.appendChild(el);return b});
+let last=0;
+window.lbDraw=()=>{last=performance.now();const cv=g.canvas,r=cv.getBoundingClientRect(),kx=r.width/VW,ky=r.height/VH;
+ for(const b of BOARDS){const x=b.bx-cam.x,gy=GY+WORLD.h(b.bx)-cam.y,vis=bxOn(b.bx)&&x>-BW/2&&x<VW+BW/2;
+  if(!vis){if(b.el.style.display!=="none")b.el.style.display="none";continue}
+  g.save();g.strokeStyle="#3b2a18";g.lineWidth=7;g.beginPath();g.moveTo(x-90,gy);g.lineTo(x-90,gy-LIFT-4);g.moveTo(x+90,gy);g.lineTo(x+90,gy-LIFT-4);g.stroke();g.restore();
+  if(last-b.t>1000){b.t=last;fill(b)}
+  const sc=BW/280;b.el.style.display="flex";b.el.style.height=BH/sc+"px";b.el.style.transform="translate("+(r.left+(x-BW/2)*kx)+"px,"+(r.top+(gy-LIFT-BH)*ky)+"px) scale("+sc*kx+","+sc*ky+")"}};
+/* the game stops calling lbDraw in the Christmas World: hide the boards there */
+setInterval(()=>{if(performance.now()-last>400)for(const b of BOARDS)b.el.style.display="none"},300);
 })();
 </script>
 <div id="feIntro" style="display:none;position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff;align-items:center;justify-content:center;text-align:center;flex-direction:column;font-family:Orbitron,'Russo One','Arial Black',system-ui,sans-serif;opacity:0;transition:opacity 1.2s ease">
