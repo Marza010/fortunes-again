@@ -520,7 +520,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 @media(max-height:520px){#touch-jump-button{bottom:calc(45px + env(safe-area-inset-bottom,0px));width:62px;height:62px;}}
 @property --ex{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes ex19{to{--ex:360deg}}
-.it.ex19,.xvo.ex19{--bd:conic-gradient(from var(--ex),#ffff70,#30f0ff,#ffff70,#30f0ff,#ffff70)!important;animation:ex19 .7s linear infinite}
+.it.ex19,.xvo.ex19{animation:ex19 .7s linear infinite}
 .xvo.ex19{background:linear-gradient(#3a3a42,#3a3a42) padding-box,var(--bd) border-box!important}
 #dt .it.ex19{animation:pnPop .22s ease-out,ex19 .7s linear infinite!important}
 </style>
@@ -1230,7 +1230,9 @@ function buildCard(o,cs,mx){mx=mx||270;const rr=rarO(o.k,o.v,o.score),d=document
  const sc=document.createElement("div");sc.className="rc";sc.appendChild(fit(rarCanvas(rr,cs?(rr===18?"★":(rr+1)+"★"):"★".repeat(rr+1),18),mx));
  d.appendChild(rc);d.appendChild(t);d.appendChild(sc);return d}
 const fit=(c,m)=>{const w=parseFloat(c.style.width),h=parseFloat(c.style.height);if(w>m){c.style.width=m+"px";c.style.height=h*m/w+"px"}return c};
-const boxProps=(d,rr,k)=>{const Q=RS[rr];d.classList.toggle("ex19",rr===19);if(rr>=14&&rr<=16)d.style.setProperty("--ac",rr===16?"#b8ffcc":rr===15?"#2aff5a":"#2a5fff");d.style.setProperty("--c",rr===17?"#f7bbff":Q.c);d.style.setProperty("--bd",rr===19?"linear-gradient(45deg,#30f0ff,#ffff70)":rr===18?WHATBD:rr===8?"linear-gradient(135deg,"+VR.join(",")+")":rr===17?"linear-gradient(90deg,#f7bbff,#fcdfff 50%,#f7bbff)":"linear-gradient(180deg,"+(Q.s.length>1?Q.s:[Q.s[0],Q.s[0]]).join(",")+")")};
+/* rotating border for EVERY rarity, each with its own colours (single-colour rarities alternate with a lighter shade) */
+const rotBd=rr=>{let c=rr===19?["#ffff70","#30f0ff"]:rr===18?["#ff2a2a","#5a0000"]:rr===8?VR:rr===17?["#f7bbff","#fcdfff"]:RS[rr].s;if(c.length<2)c=[c[0],`color-mix(in srgb,${c[0]} 35%,#fff)`];if(c.length===2)c=[...c,...c];return"conic-gradient(from var(--ex),"+[...c,c[0]].join(",")+")"};
+const boxProps=(d,rr,k)=>{const Q=RS[rr];d.classList.add("ex19");if(rr>=14&&rr<=16)d.style.setProperty("--ac",rr===16?"#b8ffcc":rr===15?"#2aff5a":"#2a5fff");d.style.setProperty("--c",rr===17?"#f7bbff":Q.c);d.style.setProperty("--bd",rotBd(rr))};
 function renderDt(){const m=$("dt");if(!sel||!inv.includes(sel)){sel=null;if(!window._xdOpen)m.style.display="none";return}window._xdOpen=false;
  const o=sel,on=o===eq,d=document.createElement("div");d.className="it"+(on?" on":"");boxProps(d,rarO(o.k,o.v,o.score),o.k);
  const rc=document.createElement("div");rc.className="rc";rc.appendChild(rarCanvas(rarO(o.k,o.v,o.score)));
@@ -2311,9 +2313,9 @@ let XV=-2;// -2 = All (any variant counts), -1 = Normal, >=0 = that variant
 function varCanvas(v,fs=16,txt){const S=V[v].t,T=txt==null?vdn(v):txt,d=devicePixelRatio||1,c=document.createElement("canvas"),x=c.getContext("2d");x.font=styledFont(`bold ${fs}px system-ui`,S);const tw=x.measureText(T).width,w=Math.ceil(tw)+16,h=fs+12;
  c.width=w*d;c.height=h*d;c.style.cssText=`position:static;inset:auto;width:${w}px;height:${h}px;display:block;max-width:none;flex:none`;
  x.setTransform(d,0,0,d,0,0);x.font=`bold ${fs}px system-ui`;x.textAlign="center";const o=g;g=x;try{aura(T,w/2,fs+4,0,tw,S,1)}finally{g=o}return c}
-try{{const varBd=i=>{const rr=V[i].n==="Bum"?19:V[i].m<0?18:rar(V[i].c),Q=RS[rr];return rr===19?"linear-gradient(45deg,#30f0ff,#ffff70)":rr===18?WHATBD:rr===8?"linear-gradient(135deg,"+VR.join(",")+")":rr===17?"linear-gradient(90deg,#f7bbff,#fcdfff 50%,#f7bbff)":"linear-gradient(180deg,"+(Q.s.length>1?Q.s:[Q.s[0],Q.s[0]]).join(",")+")"};// variant box border follows the rarity tier, exactly like auras
+try{{const varBd=i=>rotBd(V[i].n==="Bum"?19:V[i].m<0?18:rar(V[i].c));// variant box border follows the rarity tier, exactly like auras
  let GS=new Set();const xvGot=()=>{const g=new Set();UV.forEach(n=>{n=String(n);g.add(n.slice(n.lastIndexOf("|")+1).toLowerCase())});return g};// variants not found yet are hidden in the picker: only their rarity number is shown
- const boxBd=(b,i)=>{b.classList.toggle("ex19",i>=0&&V[i].n==="Bum");if(i>=0){b.style.border="2px solid transparent";b.style.background=`linear-gradient(#3a3a42,#3a3a42) padding-box,${varBd(i)} border-box`}else{b.style.border="";b.style.background=""}};
+ const boxBd=(b,i)=>{b.classList.toggle("ex19",i>=0);if(i>=0){b.style.setProperty("--bd",varBd(i));b.style.border="2px solid transparent";b.style.background=`linear-gradient(#3a3a42,#3a3a42) padding-box,var(--bd) border-box`}else{b.style.border="";b.style.background=""}};
  const lab=(i,txt)=>{if(i>=0)return varCanvas(i);const t=document.createElement("span");t.textContent=txt;t.style.cssText="font:700 15px system-ui;color:#fff";return t};
  const mk=(label,i)=>{const b=document.createElement("button");b.type="button";b.className="xvo"+(i===XV?" sel":"");boxBd(b,i);if(i>=0&&!GS.has(V[i].n.toLowerCase())){b.style.cssText+=";justify-content:center;cursor:default;opacity:.85";const n=document.createElement("span");n.style.cssText="font:800 15px system-ui;color:#b4b4be";n.textContent=idxN(V[i].m<=0?V[i].m:V[i].c);b.appendChild(n);return b}b.appendChild(lab(i,label));if(i>=0)b.appendChild(varCanvas(i,15,V[i].m===0?"0":V[i].m<0?idxN(V[i].m)+" RNG":idxN(V[i].c)));b.onclick=()=>{XV=i;xvDraw();$("xvl").classList.remove("open");upd()};return b};
  window.xvDraw=()=>{GS=xvGot();if(XV>=0&&!GS.has(V[XV].n.toLowerCase()))XV=-1;const l=$("xvl");l.innerHTML="";l.appendChild(mk("All",-2));l.appendChild(mk("Normal (no variant)",-1));{const o=window.xvSort();o.forEach(i=>l.appendChild(mk(V[i].n,i)))}const b=$("xvb");b.innerHTML="";boxBd(b,XV);b.appendChild(lab(XV,XV===-2?"All":"Normal (no variant)"))};
@@ -16224,11 +16226,11 @@ function wkOpen(n){const cost=WKBOX*n;if(wbBusy)return;if(wbGems()<cost){wbAuto=
   hint.textContent="";
   const next=()=>{if(done)return;done=true;clearTimeout(t);add(x);i++;i<n?one():end()};
   skip=null;if(!x.isNew){hint.textContent="Tap to skip";skip=next}
-  t=setTimeout(()=>{stage.textContent="";const c=wkTile(x.w);c.style.width="140px";c.style.animation="wbPop .45s ease-out";if(x.isNew)stage.appendChild(wbEl("NEW WORKER!","color:#ffe45a;font-size:20px"));stage.appendChild(c);if(x.isNew)hint.textContent="First time: it cannot be skipped";t=setTimeout(next,3500)},1500)};
+  t=setTimeout(()=>{stage.textContent="";const c=wkTile(x.w);c.style.width="140px";c.style.animation="wbPop .45s ease-out,ex19 .7s linear infinite";if(x.isNew)stage.appendChild(wbEl("NEW WORKER!","color:#ffe45a;font-size:20px"));stage.appendChild(c);if(x.isNew)hint.textContent="First time: it cannot be skipped";t=setTimeout(next,3500)},1500)};
  /* several boxes: all on screen together, opening in a cascade 0.1 s apart */
  const all=()=>{head.textContent=n+" Worker Boxes";stage.style.display="none";
   const cells=got.map(()=>{const b=wbEl("\u{1F4E6}","width:72px;min-height:90px;display:flex;align-items:center;justify-content:center;font-size:44px;animation:wbShake .5s linear infinite");row.appendChild(b);return b});
-  const show=k=>{const x=got[k],c=wkTile(x.w);c.style.width="72px";c.style.animation="wbPop .1s ease-out";c.querySelector("svg").setAttribute("width","48");c.querySelector("svg").setAttribute("height","48");if(x.isNew)c.appendChild(wbEl("NEW!","color:#ffe45a;font-size:12px"));cells[k].replaceWith(c);if(k<n-1)t=setTimeout(()=>show(k+1),100);else end()};
+  const show=k=>{const x=got[k],c=wkTile(x.w);c.style.width="72px";c.style.animation="wbPop .1s ease-out,ex19 .7s linear infinite";c.querySelector("svg").setAttribute("width","48");c.querySelector("svg").setAttribute("height","48");if(x.isNew)c.appendChild(wbEl("NEW!","color:#ffe45a;font-size:12px"));cells[k].replaceWith(c);if(k<n-1)t=setTimeout(()=>show(k+1),100);else end()};
   t=setTimeout(()=>show(0),1500)};
  n>1?all():one()}
 {const d0=WORLD.draw;WORLD.draw=tm=>{d0(tm);const n=wbNear(),want=n&&!wbM&&!wbBusy?"block":"none";if(wbAsk.style.display!==want)wbAsk.style.display=want;if(!n&&wbM)wbClose();
