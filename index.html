@@ -13956,7 +13956,7 @@ function mpRareLine(name,o,n,all){/* all=2: admin fake message, no minimum */
  const sec=window.isSK(o.k),sc=sec?SEC[o.k-A.length]:null,val=sec?o.score:o.r,av=Math.abs(val);
  if(all!==2&&!(av>=(all?1e9:mpMin())))return null;
  let tier=mpTier(av);
- const neg=o.v>=0&&!!V[o.v]&&V[o.v].m<0;if(neg)tier="?What?";if(window.exP?.(o.k,o.v))tier="Exclusive";if(rarO(o.k,o.v,o.score)===18)tier="?What?";if(rarO(o.k,o.v,o.score)===21)tier="Unobtainable";if(rarO(o.k,o.v,o.score)===22)tier="Common";if(rarO(o.k,o.v,o.score)===20)tier="\u2588".repeat(6);/* negative variant: always ?What? and a negative number */
+ const neg=o.v>=0&&!!V[o.v]&&V[o.v].m<0;if(neg)tier="?What?";if(window.exP?.(o.k,o.v))tier="Exclusive";if(rarO(o.k,o.v,o.score)===18)tier="?What?";if(rarO(o.k,o.v,o.score)===21)tier="Unobtainable";if(rarO(o.k,o.v,o.score)===22)tier="Common";if(rarO(o.k,o.v,o.score)===20)tier="[REDACTED]";/* negative variant: always ?What? and a negative number */
  const vn=o.v>=0&&V[o.v]?(V[o.v].d||V[o.v].n).replace(/[{}]/g,""):"",an=(sc&&sc.n&&!/^-?[\d,.]+/.test(sc.n)?sc.n:D[o.k]),nm=(vn?vn+" ":"")+an;
  const num=val===9999999999.99?"9,999,999,999.99":av<1e21?(neg||val<0?"-":"")+Math.floor(av+1e-9).toLocaleString("en-US"):idxN(neg?-av:val);
  return"🌟 "+tier+" "+(sec?"Secret":"Aura")+" Rolled — "+name+" just rolled "+nm+(window.hidP?.(o.k,o.v)&&!sec?"":" ("+num+(sec?" SRNG":" RNG")+")")+(n>0?" · 🎲 "+Number(n).toLocaleString("en-US")+" rolls":"");
