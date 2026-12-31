@@ -13416,7 +13416,7 @@ function cheekyFace(x,y,tm){const TP=Math.PI*2,c=eq&&vc(eq.v)?`rgb(${whatCol(tm)
 const wideTag=()=>!!eq&&["Marza","EpicSheep","yeah"].includes(secName());
 function wideRng(x,y){const n=secName(),im=n==="yeah"?yeahTint(eq.v>=0?eq.v:-1,performance.now()/1000):n==="Marza"?window.__marzaImg:window.__sheepImg;if(!im||!(im.naturalWidth||im.width))return;if(n==="yeah")g.drawImage(im,0,100,280,74,x-55,y+9,110,26);/* yeah: only the wide bottom rectangle */else g.drawImage(im,x-55,y+9,110,26)}
 function drawTag(tm,rm){
- g.save();g.translate(0,-FL*ZC);{const sx=P.x-cam.x,sy=P.y-cam.y;g.translate(sx,sy);g.scale(ZC,ZC);g.translate(-sx,-sy)}if(eq){const hp=tagAt(),x=hp.x,y=hp.y-(secName()==="Fafaa"?48:0)-(wideTag()?22:0)-(secName()==="Guardian"?24:(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0),t1=D[eq.k],t2=ensureRngLabel(auraRngText(eq.k,storedAuraRng(eq)),eq.k);g.save();
+ g.save();g.translate(0,-FL*ZC);{const sx=P.x-cam.x,sy=P.y-cam.y;g.translate(sx,sy);g.scale(ZC,ZC);g.translate(-sx,-sy)}if(eq){const hp=tagAt(),x=hp.x,y=hp.y-(secName()==="Fafaa"?48:0)-(secName()==="...Resignation..."?14:0)-(wideTag()?22:0)-(secName()==="Guardian"?24:(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0),t1=D[eq.k],t2=ensureRngLabel(auraRngText(eq.k,storedAuraRng(eq)),eq.k);g.save();
   g.textAlign="center";g.font="bold 15px system-ui";const w=Math.max(g.measureText(t1).width,g.measureText(t2).width)+16;
   if(secName()==="- HYPER -"){// Legacy HYPER equipped: flat colour-cycling text with glow, no outline, rng line above the name
    const hu=performance.now()/3000%1*360,cl=`hsl(${hu},100%,60%)`;
