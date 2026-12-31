@@ -1720,7 +1720,7 @@ window.rsgHit=it=>!!it&&!it.nf&&(it.k<A.length?A[it.k][1]>=5e9:!!SEC[it.k-A.leng
 window.rsgAdd=it=>{if(window.DIM2)return;if(window.rsgHit(it))window.rsgSet(0);else if(window.rsgActive())window.rsgSet(window.rsgGet()+1)};
 const vhRoll=(num,fn)=>{if(!EN.vh||num%EN.vh)return fn();const o=EN.sl,pc=(o>=1?(o-1)*100:-(1/o-1)*100)+10000;EN.sl=pc>=0?1+pc/100:1/(1-pc/100);try{return fn()}finally{EN.sl=o}};
 /* biome auras: Full Secret, no TRNG, rolled only by SRNG (Secret Luck helps) and only during their biome */
-try{const BM={">>DOWNPOUR>>":"rainyOn","MALFUNCTION":"glitchOn","BYTE":"glitchOn","Rose Samurai":"blossomOn","Sakura Ronin":"blossomOn","TOXIC WASTE":"nuclearOn","BLOODLUST":"bloodOn","--Lucifer--":"horrorOn","666":"horrorOn","The Eye":"nullOn","Andromeda":"cosmicOn"};SEC.forEach(q=>{const f=BM[q.n];if(!f)return;delete q.trng;delete q.noroll;q.when=()=>!!(window[f]&&window[f]())})}catch(__e){console.error("[biome-srng]",__e)}
+try{const BM={">>DOWNPOUR>>":"rainyOn","Kraken":"rainyOn","MALFUNCTION":"glitchOn","BYTE":"glitchOn","Rose Samurai":"blossomOn","Sakura Ronin":"blossomOn","TOXIC WASTE":"nuclearOn","BLOODLUST":"bloodOn","--Lucifer--":"horrorOn","666":"horrorOn","The Eye":"nullOn","Andromeda":"cosmicOn"};SEC.forEach(q=>{const f=BM[q.n];if(!f)return;delete q.trng;delete q.noroll;q.when=()=>!!(window[f]&&window[f]())})}catch(__e){console.error("[biome-srng]",__e)}
 const chance=q=>Math.pow(q.srng,1/1.5);
 // check from the rarest; -1 = no secret
 /* cursed. rarity: never helped by secret luck. Luck = base + clover/sprout. Same up to x10, ~3x rarer at x100, ~4x at x200, ~30x at x1,000, LIMIT 50x at x2,000 (smooth monotone curve through these points, in log scale) */
@@ -16972,7 +16972,7 @@ const pan=document.createElement("div");pan.id="bty";pan.className="pn";document
 const left=()=>{const n=new Date(),e=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1),s=Math.max(0,Math.floor((e-n)/1000));return String(Math.floor(s/3600)).padStart(2,"0")+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 
 // biome/moon-exclusive auras: where they can be found (equip-only auras are not biomes, so they are not listed)
-const BIO={">>DOWNPOUR>>":"Rain","MALFUNCTION":"Glitched Moon","BYTE":"Glitched Moon","-^Network^-":"Glitched Moon","Rose Samurai":"Blossom Moon","Sakura Ronin":"Blossom Moon","TOXIC WASTE":"Nuclear Moon","BLOODLUST":"Blood Moon","Andromeda":"Cosmic Moon","The Eye":"Null Moon","666":"666666666666666 biome","--Lucifer--":"666666666666666 biome"};
+const BIO={">>DOWNPOUR>>":"Rain","Kraken":"Rain","MALFUNCTION":"Glitched Moon","BYTE":"Glitched Moon","-^Network^-":"Glitched Moon","Rose Samurai":"Blossom Moon","Sakura Ronin":"Blossom Moon","TOXIC WASTE":"Nuclear Moon","BLOODLUST":"Blood Moon","Andromeda":"Cosmic Moon","The Eye":"Null Moon","666":"666666666666666 biome","--Lucifer--":"666666666666666 biome"};
 const NOLBL=new Set(["DOND","Damned","Kanye","=VANGUARD OF WORLDS="]);
 // same box as the Index / Inventory: rarity, styled name, RNG inside the box, stars, then SRNG + biome underneath
 const tile=b=>{const k=b.k,q=k>=A.length?SEC[k-A.length]:null,rr=rarO(k,-1,b.val);
