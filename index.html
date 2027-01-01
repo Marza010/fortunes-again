@@ -15877,11 +15877,11 @@ let sprN=0;setInterval(()=>{if(typeof P==="undefined")return;sprN++;const now=pe
  for(let i=SPR.length-1;i>=0;i--){const s=SPR[i];
   if(s.gl)continue;// the global sprout is handled by its own clock-driven loop below
   if(s.on){if(now>=s.end+SPR_FADE){SPR.splice(i,1);continue}if(now>=s.end)continue;
-   const n=Math.min(240,Math.max(1,Math.floor((now-s.tk)/.5)));s.tk+=n*.5;
+   const n=Math.min(480,Math.max(0,Math.floor((now-s.tk)/.25)));s.tk+=n*.25;
    if(s.tl==null)s.tl=s.tk;{const nl=Math.min(120,Math.floor(now-s.tl+.05));if(nl>0){s.tl+=nl;let lu=0;for(let k=0;k<nl;k++)if(Math.random()<.05){s.m=Math.max(s.m+1,Math.round(s.m*1.1));lu++}if(lu){s.lu=now;sprUpSnd()}}}// every second (unchanged): 1 in 20 chance that the sprout's luck multiplier grows by +10% (rounded to a whole number, at least +1)
    for(let k=0;k<n;k++){let up=-1;for(const j of SPRUP){if(V[j].c<=V[s.v].c)break;if(window.hrnd()<1/V[j].c){up=j;break}}
     if(up>=0){s.v=up;s.fl=now;try{toast("🌱 Lucky Sprout became "+vdn(up)+"!")}catch(_){}}}}
-  }},500);
+  }},250);
 
 // ===== LUCKY SPROUTS SURVIVE LEAVING THE GAME: they are saved (times converted to the real clock) and restored on return. A started sprout keeps running while you are away (its luck and variant catch up by themselves, and it ends at its normal time); a sprout nobody started yet is still there. Global and admin sprouts are not saved (the global one comes back by its own clock) =====
 {const KEY="rngSprouts",TF=["born","t0","end","tk","tl","fl","lu"],
@@ -15897,10 +15897,10 @@ const gsRng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math
 const gsMake=(S,el)=>{const r=gsRng(S%2147483647+12345),pn=performance.now()/1000,m=r()<.05?101+Math.floor(r()*400):1+Math.floor(r()*100);
  return{x:gsX(),ph:(S%628)/100,on:1,gl:1,slot:S,r,m,v:Math.max(0,V.findIndex(q=>q.n==="Shiny")),born:pn-el-SPR_FALL,t0:pn-el,end:pn-el+GS_DUR,tk:0,tl:0,fl:-9,steps:0}};
 const gsPre=(S,left)=>{const pn=performance.now()/1000;return{x:gsX(),ph:(S%628)/100,on:0,gl:1,pre:1,slot:S,m:0,v:-1,born:pn,t0:pn+left,end:0,tk:0,tl:0,fl:-9,steps:0}};// waiting sprout: visible 10 minutes before the start, t0 = the moment it starts
-// advance the sprout to the current moment: every second a 1 in 20 chance of +10% luck (at least +1), every half second a chance to turn into a rarer variant (same rules as the normal sprout)
-const gsAdv=s=>{const el=Math.min(s.dur||GS_DUR,Date.now()/1000-(s.st||s.slot)),n=Math.floor(el/.5),live=n-s.steps<=4;
+// advance the sprout to the current moment: every second a 1 in 20 chance of +10% luck (at least +1), every 0.25 seconds a chance to turn into a rarer variant (same rules as the normal sprout)
+const gsAdv=s=>{const el=Math.min(s.dur||GS_DUR,Date.now()/1000-(s.st||s.slot)),n=Math.floor(el/.25),live=n-s.steps<=8;
  while(s.steps<n){s.steps++;const pn=performance.now()/1000;
-  if(s.steps%2===0&&s.r()<.05){s.m=Math.max(s.m+1,Math.round(s.m*1.1));if(live){s.lu=pn;sprUpSnd()}}
+  if(s.steps%4===0&&s.r()<.05){s.m=Math.max(s.m+1,Math.round(s.m*1.1));if(live){s.lu=pn;sprUpSnd()}}
   for(const j of SPRUP){if(V[j].c<=V[s.v].c)break;if(s.r()<1/V[j].c){s.v=j;if(live){s.fl=pn;try{toast((s.rs?"🌱 Lucky Sprout became ":"🌍 Global Sprout became ")+vdn(j)+"!")}catch(_){}}break}}}};
 const gsBan=document.createElement("div");gsBan.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;pointer-events:none;display:none;padding:8px 18px;border-radius:12px;background:rgba(10,40,16,.82);border:2px solid #7dff6a;color:#eaffea;font:800 18px system-ui,sans-serif;letter-spacing:.5px;text-shadow:0 0 8px #3fe05a;box-shadow:0 0 18px rgba(80,255,110,.45);white-space:nowrap";
 document.body.appendChild(gsBan);
@@ -15910,7 +15910,7 @@ setInterval(()=>{if(typeof P==="undefined")return;const n=Date.now()/1000,S=gsSl
  if(s&&(s.slot!==tg||(s.pre&&act))&&!(s.on&&!s.pre&&performance.now()/1000<s.end+SPR_FADE)){SPR.splice(SPR.indexOf(s),1);s=null}// wrong slot, or the waiting sprout has just started: replace it
  if(!s&&tg){if(act){gsDone=S;s=gsMake(S,el);if(el<60)try{toast("🌍 GLOBAL SPROUT has started! Go to the start of the map")}catch(_){}}else s=gsPre(nx,nx-n);SPR.push(s)}
  if(s&&!s.pre)gsAdv(s);
- if(pre){gsBan.textContent="🌍 GLOBAL SPROUT — STARTING IN "+sprFmt(Math.ceil(nx-n));gsBan.style.display=window.DIM2?"none":"block"}else gsBan.style.display="none"},500);
+ if(pre){gsBan.textContent="🌍 GLOBAL SPROUT — STARTING IN "+sprFmt(Math.ceil(nx-n));gsBan.style.display=window.DIM2?"none":"block"}else gsBan.style.display="none"},250);
 // ===== SHARED LUCKY SPROUTS: besides the global one every 2 hours, every real second (same for every player) there is a 1 in 900 chance (decided by a random generator seeded with that second, so it is identical for everyone) that a sprout spawns. It is visible 30 s before ("STARTING IN"), then starts already started and lasts exactly 2 minutes; same spot, luck and variant upgrades for every player. =====
 const RS_DEN=[900,900,600,400,300],rsN=()=>1/* same chance for everybody: it must NOT depend on how many players I see */,RS_DUR=120,RS_WAIT=300,rsRaw=(T,n)=>gsRng(T%2147483647+777)()<1/RS_DEN[n],RS_SEG=3600,RS_GAP=RS_WAIT+RS_DUR,RS_C={},RS_ST=(()=>{/* the start times of shared sprouts are saved: after a reload a sprout that already started (or ended) must not come back as a waiting one */const o={};try{const a=JSON.parse(localStorage.getItem("rngRsSt")||"{}"),n=Date.now()/1000;for(const k in a){const v=+a[k];if(isFinite(+k)&&isFinite(v)&&n-v<7200)o[k]=v}}catch(_){}return o})(),rsSaveSt=()=>{if(window._noSave)return;try{localStorage.setItem("rngRsSt",JSON.stringify(RS_ST))}catch(_){}};// chance per second: 1/900 for everybody
 // max 1 shared sprout at a time: inside each fixed 1-hour block (same for everyone) a raw hit is accepted only if the previous accepted one is at least 150 s (30 s wait + 2 min) before; the first 150 s of a block are skipped so nothing can overlap with the previous block
@@ -15939,7 +15939,7 @@ setInterval(()=>{if(typeof P==="undefined")return;const n=Date.now()/1000,f=Math
  for(const k in want){const T=+k;if(SPR.some(s=>s.rs&&!s.sd&&s.slot===T))continue;const el=n-T;
   SPR.push(rsMake(T,want[k]==="act"?RS_ST[T]:0));
   try{if(want[k]==="wait"&&el<15)toast("🌱 A lucky sprout has appeared! Roll next to it to start it");else if(want[k]==="act"&&el<10)toast("🌱 A lucky sprout has started!")}catch(_){}}
- SPR.forEach(s=>{if(s.rs&&s.on)gsAdv(s)})},500);
+ SPR.forEach(s=>{if(s.rs&&s.on)gsAdv(s)})},250);
 // ===== DISCORD ALERT 5 MINUTES BEFORE THE GLOBAL SPROUT: posts only "Sprout Alert" to the webhook (no ping). Every open game would send it, so it is sent ONLY by a browser where the admin panel is unlocked (set GS_PING_ANY=true to let every player send it; the browser remembers the slot it already announced). =====
 {const GS_HOOK="h:sprout",GS_ROLE_ID="",GS_PING_ANY=true,GS_PING_LEFT=300,GS_PING_MIN=120;let gsPinged=0,gsBusy=false;window.sprHook=GS_HOOK;/* same webhook for the Dimension 2 sprout alert */
 /* sends from 300s down to 120s before the sprout (a wide window so throttled background tabs / late page loads still catch it); the slot is marked as sent ONLY after Discord accepts the post, so a failed post is retried on the next tick */
